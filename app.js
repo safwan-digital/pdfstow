@@ -957,7 +957,7 @@ async function peBuildLines(pg,pageIdx){
   if((pg.rotate||0)!==0){if(pe){pe.lineCache[pageIdx]={lines:[],hasText:false,mostSize:12,images:[],rot:pg.rotate};if(pe.page===pageIdx){pe.lines=[];pe.hasText=false;pe.mostSize=12;pe.images=[]}}return}
   try{const tc=await pg.getTextContent();tc.items.forEach(it=>{it._fontName=peFontName(pg,it)});lines=peComputeLines(tc);hasText=lines.length>0;mostSize=peMostSize(lines);
     const cv=$('peCanvas');if(cv)lines.forEach(l=>{l.cover=peSampleFrom(cv,l.fx,l.fTop,l.fw,l.fh,pe.pageW,pe.pageH);const ink=peDetectInk(cv,l,pe.pageW,pe.pageH);if(ink){l.ink=ink;l.inkCss=peRgbHex(ink)}});
-    /* Ink snap (v4.7.40): some producers' fonts make the browser's
+    /* Ink snap (v4.7.41): some producers' fonts make the browser's
        preview paint the words LOWER than the text layer's baseline —
        Safwan's customs letter (IBM Plex Sans) paints ~0.8em low on
        screen while the saved file is perfectly placed. Boxes and

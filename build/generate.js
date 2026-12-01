@@ -208,7 +208,7 @@ const SECTIONS = {
     </section>`,
   contact: `<section class="glass" id="contact">
       <h1>Contact</h1>
-      <p>Questions, feedback, or a bug to report? Email us at <a href="mailto:info@safwan.digital">info@safwan.digital</a>, reach out on Instagram, or open an issue on GitHub — where you can also read every line of code and suggest a tool:</p>
+      <p>Questions, feedback, or a bug to report? Email us at <a href="mailto:info@pdfstow.com">info@pdfstow.com</a>, reach out on Instagram, or open an issue on GitHub — where you can also read every line of code and suggest a tool:</p>
       <p><a href="https://www.instagram.com/safwan.digital" target="_blank" rel="noopener">@safwan.digital on Instagram</a></p>
       <p><a href="https://github.com/safwan-digital/pdfstow" target="_blank" rel="noopener">PDFStow on GitHub</a></p>
       <h2>Send a message</h2>
@@ -220,14 +220,14 @@ const SECTIONS = {
         <p><button class="btn primary" type="submit">Send message</button> <button class="btn" type="button" id="copyEmailBtn">Copy our email address</button></p>
         <p id="contactNote">How this works: pressing Send message opens your own email app with your message filled in, addressed to us — you press Send there. Nothing is stored on this site, and no form service is involved.</p>
       </form>
-      <script>(function(){var form=document.getElementById('contactForm');var note=document.getElementById('contactNote');var copyBtn=document.getElementById('copyEmailBtn');copyBtn.addEventListener('click',function(){var done=function(){copyBtn.textContent='Copied — info@safwan.digital';};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('info@safwan.digital').then(done,done);}else{done();}});form.addEventListener('submit',function(e){e.preventDefault();var v=function(n){var el=form.elements.namedItem(n);return el?el.value.trim():'';};var subject=v('subject')||'Message from the pdfstow.com contact form';var body='Name: '+(v('name')||'-')+'\\nEmail: '+v('email')+'\\n\\n'+v('message');note.textContent='Your email app should now open with your message ready — press Send there to finish. If nothing opened, use the Copy button and write to info@safwan.digital.';window.location.href='mailto:info@safwan.digital?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);});})();</script>
+      <script>(function(){var form=document.getElementById('contactForm');var note=document.getElementById('contactNote');var copyBtn=document.getElementById('copyEmailBtn');copyBtn.addEventListener('click',function(){var done=function(){copyBtn.textContent='Copied — info@pdfstow.com';};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('info@pdfstow.com').then(done,done);}else{done();}});form.addEventListener('submit',function(e){e.preventDefault();var v=function(n){var el=form.elements.namedItem(n);return el?el.value.trim():'';};var subject=v('subject')||'Message from the pdfstow.com contact form';var body='Name: '+(v('name')||'-')+'\\nEmail: '+v('email')+'\\n\\n'+v('message');note.textContent='Your email app should now open with your message ready — press Send there to finish. If nothing opened, use the Copy button and write to info@pdfstow.com.';window.location.href='mailto:info@pdfstow.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);});})();</script>
     </section>`
 };
 const TRUST_PAGES = [
   { slug: 'about', title: 'About PDFStow — Free PDF Tools That Run in Your Browser', desc: 'PDFStow is a free set of 32+ PDF tools that runs entirely in your browser — no uploads, no account. Made by Safwan Digital. Here is how it works.', sections: ['about'] },
   { slug: 'privacy', title: 'PDFStow Privacy — Your Files Never Leave Your Device', desc: 'Your files are never uploaded: every PDFStow tool runs 100% in your browser. What the hosting, library and analytics services can see, in plain words.', sections: ['privacy'] },
   { slug: 'terms', title: 'Terms of Use — PDFStow', desc: 'The simple terms for using PDFStow\u2019s free tools: free for personal and business use, only change documents you own, and keep your own copies.', sections: ['terms'] },
-  { slug: 'contact', title: 'Contact — PDFStow', desc: 'Questions, feedback or a bug to report? Email PDFStow at info@safwan.digital, reach out on Instagram at @safwan.digital, or open an issue on GitHub — the full source code is public.', sections: ['contact'] }
+  { slug: 'contact', title: 'Contact — PDFStow', desc: 'Questions, feedback or a bug to report? Email PDFStow at info@pdfstow.com, reach out on Instagram at @safwan.digital, or open an issue on GitHub — the full source code is public.', sections: ['contact'] }
 ];
 for (const p of TRUST_PAGES) {
   const body = p.sections.map(s => SECTIONS[s]).join('\n    ');
@@ -310,7 +310,7 @@ let llms = fs.readFileSync(path.join(ROOT, 'seo-drafts', 'llms.txt'), 'utf8');
 llms = llms.replace('- [All PDFStow tools](https://pdfstow.com/tools/): The full list of 32+ tools.',
   '- [All PDFStow tools](https://pdfstow.com/): The home page lists all 32+ tools, with search.');
 llms = llms.replace('- [About, Privacy and Terms](https://pdfstow.com/trust/): How PDFStow works, why files are never uploaded, and the terms of use. PDFStow is made by Safwan Digital (safwan.digital). Contact: Instagram @safwan.digital or the GitHub repo.',
-  '- [About PDFStow](https://pdfstow.com/about/): What PDFStow is and how it works. PDFStow is made by Safwan Digital (safwan.digital).\n- [Privacy](https://pdfstow.com/privacy/): Why files are never uploaded, and what hosting, library and analytics services can see.\n- [Terms](https://pdfstow.com/terms/): The simple terms of use.\n- [Contact](https://pdfstow.com/contact/): Email info@safwan.digital, Instagram @safwan.digital or the GitHub repo.');
+  '- [About PDFStow](https://pdfstow.com/about/): What PDFStow is and how it works. PDFStow is made by Safwan Digital (safwan.digital).\n- [Privacy](https://pdfstow.com/privacy/): Why files are never uploaded, and what hosting, library and analytics services can see.\n- [Terms](https://pdfstow.com/terms/): The simple terms of use.\n- [Contact](https://pdfstow.com/contact/): Email info@pdfstow.com, Instagram @safwan.digital or the GitHub repo.');
 llms = llms.replace('- [Text to PDF](https://pdfstow.com/text-to-pdf/): Turn plain text into a clean PDF.',
   '- [PDF Editor](https://pdfstow.com/pdf-editor/): Edit the words in a PDF line by line, add text, images and a signature — all in one place.');
 llms = llms.replace('https://github.com/safwan-digital/aurelia-pdf', 'https://github.com/safwan-digital/pdfstow');

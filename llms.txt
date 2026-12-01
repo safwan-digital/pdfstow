@@ -67,7 +67,7 @@ Key facts:
 - [About PDFStow](https://pdfstow.com/about/): What PDFStow is and how it works. PDFStow is made by Safwan Digital (safwan.digital).
 - [Privacy](https://pdfstow.com/privacy/): Why files are never uploaded, and what hosting, library and analytics services can see.
 - [Terms](https://pdfstow.com/terms/): The simple terms of use.
-- [Contact](https://pdfstow.com/contact/): Email info@safwan.digital, Instagram @safwan.digital or the GitHub repo.
+- [Contact](https://pdfstow.com/contact/): Email info@pdfstow.com, Instagram @safwan.digital or the GitHub repo.
 - [Source code on GitHub](https://github.com/safwan-digital/pdfstow): The complete public source code — the no-upload claim can be verified here.
 
 ## Optional
