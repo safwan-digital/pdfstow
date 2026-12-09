@@ -31,9 +31,14 @@ const LAZY_LIBS={
  jszip:{url:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',integrity:'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG',global:'JSZip',label:'The ZIP library'},
  xlsx:{url:'xlsx.full.min.js',integrity:'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT',global:'XLSX',label:'The spreadsheet library'},
  mammoth:{url:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',integrity:'sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz',global:'mammoth',label:'The Word library'},
- tesseract:{url:'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',integrity:'sha384-Ptw8HCYAWF6vIop6WuGxfSCiDCIzUWqjrHYfx8Vd0S4CMBaicAdBh2y+Ufle664A',global:'Tesseract',label:'The OCR library'}};
+ tesseract:{url:'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',integrity:'sha384-Ptw8HCYAWF6vIop6WuGxfSCiDCIzUWqjrHYfx8Vd0S4CMBaicAdBh2y+Ufle664A',global:'Tesseract',label:'The OCR library'},
+ fontkit:{url:'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',integrity:'sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn',global:'fontkit',label:'The font library'},
+ widefont:{url:'wide-font.js',integrity:'sha384-TOrWu01FkOjFTjyZZZOWq31eFkuxC6ycuoqD2DqJV5dEFwRCoI0aFYy5TjOUmqrN',global:'PDFSTOW_WIDE_FONT_B64',label:'The wide-coverage font'}};
 const libPromises={};
-function loadLib(key){const L=LAZY_LIBS[key];if(!L)return Promise.resolve();if(window[L.global]){if(L.after)L.after();return Promise.resolve()}if(libPromises[key])return libPromises[key];libPromises[key]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.url;if(L.integrity){s.integrity=L.integrity;s.crossOrigin='anonymous'}s.onload=()=>{if(L.after)L.after();res()};s.onerror=()=>{delete libPromises[key];showLibFailure(L.label);rej(new Error(L.label+' failed to load — check your connection and reload the page.'))};document.head.appendChild(s)});return libPromises[key]}
+function loadLib(key){const L=LAZY_LIBS[key];if(!L)return Promise.resolve();if(window[L.global]){if(L.after)L.after();return Promise.resolve()}if(libPromises[key])return libPromises[key];libPromises[key]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.url;/* SRI + CORS only for CDN (remote) libraries: a same-origin script
+   (xlsx, wide-font) with integrity/crossOrigin fails on file:// — Chrome
+   blocks the CORS fetch from origin 'null'. Same-origin files are ours,
+   so skipping SRI there loses nothing. */if(L.integrity&&/^https?:\/\//.test(L.url)){s.integrity=L.integrity;s.crossOrigin='anonymous'}s.onload=()=>{if(L.after)L.after();res()};s.onerror=()=>{delete libPromises[key];showLibFailure(L.label);rej(new Error(L.label+' failed to load — check your connection and reload the page.'))};document.head.appendChild(s)});return libPromises[key]}
 /* Per-tool library needs (v4.7.2). processTool() awaits ensureToolLibs()
    before dispatching; the preview paths (buildVisual, probePdf) await
    ensurePdfJs() themselves; openTool() prefetches the set in the
@@ -433,7 +438,53 @@ function done(msg,extraHtml,headOpt){setProg(1,'Done');$('status').textContent=m
 function infoDone(msg){setProg(0);$('progWrap').classList.add('hidden');$('status').textContent=msg;toast(msg)}
 async function bytes(f){return new Uint8Array(await f.arrayBuffer())}
 function parseRanges(str,total){const out=new Set(); if(!str||!str.trim())return null; str.split(',').map(s=>s.trim()).filter(Boolean).forEach(p=>{if(p.includes('-')){let[a,b]=p.split('-').map(x=>parseInt(x)); if(isNaN(a))a=1; if(isNaN(b)||p.trim().endsWith('-'))b=total; for(let i=Math.max(1,a);i<=Math.min(total,b);i++)out.add(i-1)}else{const n=parseInt(p);if(n>=1&&n<=total)out.add(n-1)}});return [...out].sort((a,b)=>a-b)}
-function wrapText(text,font,size,maxW){const words=text.split(/\s+/);const lines=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(font.widthOfTextAtSize(t,size)>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines}
+function wrapText(text,font,size,maxW){
+  /* A single word wider than the line is split into fitting chunks first,
+     so it wraps instead of running off the page (Add Text long text fix). */
+  const words=[];text.split(/\s+/).forEach(w=>{
+    if(!w||font.widthOfTextAtSize(w,size)<=maxW){words.push(w);return}
+    let rest=w;while(rest&&font.widthOfTextAtSize(rest,size)>maxW){
+      let n=1;while(n<rest.length&&font.widthOfTextAtSize(rest.slice(0,n+1),size)<=maxW)n++;
+      words.push(rest.slice(0,n));rest=rest.slice(n)}
+    if(rest)words.push(rest)});
+  const lines=[];let line='';for(const w of words){const t=line?line+' '+w:w;if(font.widthOfTextAtSize(t,size)>maxW&&line){lines.push(line);line=w}else line=t}if(line)lines.push(line);return lines}
+/* Add Text long text overflow (Bug Queue): edit-pdf used to draw the whole
+   string on one line, so long text ran off the page with a success message.
+   drawWrappedText wraps it to the room left from the anchor point to the
+   page edge — in the direction the text runs, given the page rotation —
+   and shifts the block so no line crosses the opposite edge either.
+   rot is the page rotation (0/90/180/270); the text is drawn rotated by
+   it, exactly as displayToPdfPoint + drawText did before. */
+function drawWrappedText(p,text,font,size,x,y,rot,color){
+  const {width:W,height:H}=p.getSize();const M=36;const lh=size*1.2;
+  /* Run direction (along the text) and line direction (to the next line),
+     in unrotated page space: a rotated page's text runs up / left / down. */
+  const run=rot===90?[0,1]:rot===180?[-1,0]:rot===270?[0,-1]:[1,0];
+  const ln=rot===90?[1,0]:rot===180?[0,1]:rot===270?[-1,0]:[0,-1];
+  const dimRun=run[0]?W:H,dimLine=ln[0]?W:H;
+  const aRun=run[0]?x:y,aLine=ln[0]?x:y;
+  /* Room from the anchor to the page edge along the run direction. */
+  let avail=(run[0]>0||run[1]>0)?dimRun-aRun-M:aRun-M;
+  let ax=x,ay=y;
+  if(avail<120){ /* Clicked too close to the edge: pull the anchor back so
+      at least a word's worth of line fits, instead of starting off the
+      page (a word wider than the line still breaks — see wrapText). */
+    if(run[0]>0)ax=W-M-120;else if(run[0]<0)ax=M+120;
+    else if(run[1]>0)ay=H-M-120;else ay=M+120;
+    avail=120}
+  const lines=wrapText(text,font,size,Math.max(20,avail));
+  /* Shift the whole block along the line direction so the first line's
+     ascenders and the last line's descenders both stay on the page.
+     s is the coordinate along the line direction (s = d * u, where u is
+     x or y and d is +1/-1): the block spans s0-size*.8 .. s0+(n-1)*lh,
+     and the page spans sMin..sMax along that axis. */
+  const d=ln[0]||ln[1];
+  const s0=d*aLine,sMin=d>0?M:-(dimLine-M),sMax=d>0?dimLine-M:-M;
+  const lo=s0-size*.8,hi=s0+(lines.length-1)*lh+size*.2;
+  let shift=0;if(lo<sMin)shift+=sMin-lo;if(hi+shift>sMax)shift-=hi+shift-sMax;
+  const ox=ax+ln[0]*shift,oy=ay+ln[1]*shift;
+  lines.forEach((l,li)=>{p.drawText(l,{x:ox+ln[0]*li*lh,y:oy+ln[1]*li*lh,size,font,color,rotate:degrees(rot)})});
+  return lines}
 async function textToPdfDoc(text,title='Document'){const doc=await PDFDocument.create();const font=await doc.embedFont(StandardFonts.Helvetica);let page=doc.addPage([595,842]);let y=800;const addPage=()=>{page=doc.addPage([595,842]);y=800}; text.split(/\n/).forEach(raw=>{const lines=raw===''?['']:wrapText(raw,font,11,495);lines.forEach(l=>{if(y<50)addPage();page.drawText(l,{x:50,y,size:11,font,color:rgb(.1,.1,.1)});y-=16})});doc.setTitle(title);return doc}
 async function extractText(pdfBytes,onProg){const pdf=await GD({data:pdfBytes.slice()}).promise;let pages=[];for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let lastY=null,lastEndX=null,line='',lines=[];tc.items.forEach(it=>{const y=it.transform[5];if(lastY!==null&&Math.abs(y-lastY)>2){lines.push(line);line='';lastEndX=null}
     /* Preserve wide horizontal gaps as multi-space breaks so PDF to Excel can
@@ -475,8 +526,9 @@ function clearSig(){const c=$('sigpad');sigCtx&&sigCtx.clearRect(0,0,c.width,c.h
 /* ================= Visual page manager + placement editors =================
    All overlay positions are stored as fractions of the page (0..1), so preview
    size / device width never matter. PDF y-axis is flipped at stamp time:
-   pdfY = pageH - (fy + fh) * pageH. Placement assumes page rotation 0 —
-   pages with existing rotation are an edge limit (noted in TEST-REPORT). */
+   pdfY = pageH - (fy + fh) * pageH. Edit and Annotate are rotation-aware
+   (displayToPdfPoint, below) — Sign, Redact and the PDF Editor still
+   assume page rotation 0 (the editor pauses on rotated pages). */
 const VISUAL_PM={'remove-pages':'remove','extract-pages':'extract','organize':'organize','rotate':'rotate'};
 const EDITOR_TOOLS=['crop','sign-pdf','edit-pdf','annotate','redact','pdf-editor'];
 let pm=null, ed=null, pe=null, peFail=null, visualSeq=0;
@@ -614,6 +666,50 @@ async function renderEdPage(){
   drawEdOverlay();if(ed&&ed.kind==='crop')syncCropOpts();
 }
 function fracFromEvent(e){const r=$('edOverlay').getBoundingClientRect();return{fx:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),fy:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}}
+/* Rotation-aware placement (Bug Queue: Add Text on rotated pages).
+   The preview canvas is rendered by PDF.js with the page's /Rotate
+   applied, so a click's fractions are DISPLAY fractions; pdf-lib
+   stamps in UNROTATED page space, and text drawn unrotated there
+   reads sideways on a rotated page. Convert the display point to
+   unrotated PDF points (y from the bottom) and return the page's
+   rotation so the caller can draw the text rotated by it — it then
+   reads left-to-right exactly where the user clicked. */
+function displayToPdfPoint(page,fx,fy){
+  const {width:W,height:H}=page.getSize();
+  const rot=((page.getRotation&&page.getRotation().angle)||0)%360;
+  let ux,uy; // unrotated fractions, uy measured from the TOP
+  if(rot===90){ux=fy;uy=1-fx}
+  else if(rot===180){ux=1-fx;uy=1-fy}
+  else if(rot===270){ux=1-fy;uy=fx}
+  else{ux=fx;uy=fy}
+  return{x:ux*W,y:(1-uy)*H,rot};
+}
+/* Wide-coverage font (Bug Queue: Add Text special characters).
+   Helvetica is WinAnsi-only, so ₹ (U+20B9), ✓ (U+2713) and friends
+   throw "WinAnsi cannot encode …" — the raw library error users saw.
+   When the text has a character Helvetica cannot encode, the whole
+   string switches to a subset DejaVu Sans (wide-font.js, same origin,
+   51 KB: ASCII + Latin-1 + punctuation + currency + arrows + ✓✔✗★)
+   via @pdf-lib/fontkit. Both load lazily and only for such text, so
+   plain text still uses Helvetica and normal files stay small.
+   Characters neither font has (emoji, CJK…) still fail — with a
+   plain-language message naming them, never the raw library error. */
+let wideFontBytes=null,wideKitFont=null;
+function unsupportedChars(text,font){const bad=[];for(const ch of text){if(bad.indexOf(ch)>=0)continue;if(ch.codePointAt(0)<32)continue;/* control chars (\n, \t…) are never drawn as glyphs — textToPdfDoc splits on \n and wrapText splits on \s+ — so they must not trip the font switch (else every multi-line doc fails: the \n itself has no glyph in either font) */try{font.encodeText(ch)}catch(e){bad.push(ch)}if(bad.length>=3)break}return bad}
+function wideFontError(bad){const n=bad.length,shown=bad.map(c=>'"'+c+'"').join(', ');return 'The character'+(n>1?'s':'')+' '+shown+' can\'t be added — this font doesn\'t have '+(n>1?'them':'it')+'. Remove '+(n>1?'them':'it')+', or spell '+(n>1?'them':'it')+' out, and try again.'}
+async function fontForText(doc,text,helv){
+  const bad=unsupportedChars(text,helv);if(!bad.length)return helv;
+  try{
+    await loadLib('widefont');
+    if(!wideFontBytes){const bin=atob(window.PDFSTOW_WIDE_FONT_B64||'');wideFontBytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)wideFontBytes[i]=bin.charCodeAt(i)}
+    await loadLib('fontkit');
+    doc.registerFontkit(window.fontkit);
+    if(!wideKitFont)wideKitFont=await window.fontkit.create(wideFontBytes);
+    const stillBad=bad.filter(ch=>!wideKitFont.hasGlyphForCodePoint(ch.codePointAt(0)));
+    if(stillBad.length)throw new Error(wideFontError(stillBad));
+    return await doc.embedFont(wideFontBytes);
+  }catch(e){if(e.message&&/can't be added/.test(e.message))throw e;throw new Error(wideFontError(bad))}
+}
 function drawEdOverlay(){
   if(!ed||ed._dragging)return;const ov=$('edOverlay');if(!ov)return;ov.innerHTML='';
   if(ed.kind==='sign-pdf'){if(!sigDrawn||!sigArt)return;const b=document.createElement('div');b.className='sigbox';b.id='sigBox';b.style.left=(ed.signPos.fx*100)+'%';b.style.top=(ed.signPos.fy*100)+'%';b.style.width=(ed.signW*100)+'%';const img=document.createElement('img');img.src=sigArt.toDataURL('image/png');img.alt='Your signature';b.appendChild(img);ov.appendChild(b);
@@ -672,7 +768,8 @@ function attachStageHandlers(){
    headers, footers, letterheads, images and untouched lines are
    never re-drawn.
    Positions are fractions of the page, like the other visual editors;
-   placement assumes page rotation 0 (same stated limit as Sign/Edit).
+   placement assumes page rotation 0 (same stated limit as Sign;
+   Edit and Annotate are rotation-aware since the Dec 2026 fix).
    Font mapping: the PDF.js font name picks the closest pdf-lib
    standard family (Courier/Times/Helvetica + Bold/Italic variants)
    and the detected size and baseline are reused, so a re-typed line
@@ -1417,7 +1514,7 @@ async function processTool(){
     }
     if(pe.pn.on){const font=await getFont('Helvetica');doc.getPages().forEach((p,i)=>{const {width:W}=p.getSize();const label=String(pe.pn.start+i);const tw=font.widthOfTextAtSize(label,10);let x=(W-tw)/2;if(pe.pn.pos==='bottom-left')x=36;if(pe.pn.pos==='bottom-right')x=W-tw-36;p.drawText(label,{x,y:24,size:10,font,color:rgb(.25,.25,.25)})})}
     const nChanges=pe.ops.length+(pe.pn.on?1:0);await saveDoc(doc,baseName(f)+'-edited.pdf');return done('Your edited PDF is ready — '+nChanges+' change'+(nChanges===1?'':'s')+' applied.'+(peFormOk?' It includes '+peFormOk+' fillable form field'+(peFormOk===1?'':'s')+'.':'')+(peFormFail?' ('+peFormFail+' form field'+(peFormFail===1?'':'s')+' could not be added.)':'')+(peLinkOk?' '+peLinkOk+' clickable link'+(peLinkOk===1?'':'s')+' added.':''))}
-  if(id==='split'){const items=[];if(opt('mode')==='pick'){if(!(pm&&pm.mode==='pick'&&pm.sel.size))throw new Error('Tap at least one page in the preview above first.');const idx=[...pm.sel].sort((a,b)=>a-b);const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-picked.pdf');return done('Extracted '+idx.length+' picked page(s) as one PDF.')}if(opt('mode')==='each'){for(let i=0;i<total;i++){const d=await PDFDocument.create();const [p]=await d.copyPages(doc,[i]);d.addPage(p);items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-page-'+(i+1)+'.pdf'});tick(i+1,total,'Splitting PDF')}}else{const ranges=opt('ranges').split(',').map(s=>s.trim()).filter(Boolean);for(let r=0;r<ranges.length;r++){const idx=parseRanges(ranges[r],total);if(!idx)continue;const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-part-'+(r+1)+'.pdf'})}}if(!items.length)throw new Error('No valid ranges — check the ranges under Advanced options (e.g. 1-3, 4-6).');await zipOut(items,baseName(f)+'-split.zip');return done('Split into '+items.length+' file(s)'+(items.length>1?' — downloaded as one ZIP file.':'.'))}
+  if(id==='split'){const items=[];if(opt('mode')==='pick'){if(!(pm&&pm.mode==='pick'&&pm.sel.size))throw new Error('Tap at least one page in the preview above first.');const idx=[...pm.sel].sort((a,b)=>a-b);const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-picked.pdf');return done('Extracted '+idx.length+' picked page(s) as one PDF.')}if(opt('mode')==='each'){for(let i=0;i<total;i++){const d=await PDFDocument.create();const [p]=await d.copyPages(doc,[i]);d.addPage(p);items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-page-'+(i+1)+'.pdf'});tick(i+1,total,'Splitting PDF')}}else{const ranges=opt('ranges').split(',').map(s=>s.trim()).filter(Boolean);for(let r=0;r<ranges.length;r++){const idx=parseRanges(ranges[r],total);if(!idx||!idx.length)continue;const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-part-'+(r+1)+'.pdf'})}}if(!items.length)throw new Error('No valid ranges — check the ranges under Advanced options (e.g. 1-3, 4-6).');await zipOut(items,baseName(f)+'-split.zip');return done('Split into '+items.length+' file(s)'+(items.length>1?' — downloaded as one ZIP file.':'.'))}
   if(id==='remove-pages'){const rm=new Set((pm&&pm.mode==='remove'&&pm.sel.size)?[...pm.sel]:(parseRanges(opt('pages'),total)||[]));if(!rm.size)throw new Error('Tap pages in the preview above to mark them for removal — or type page numbers under Advanced options.');if(rm.size>=total)throw new Error('You cannot remove every page — keep at least one.');const keep=doc.getPageIndices().filter(i=>!rm.has(i));const nd=await PDFDocument.create();(await nd.copyPages(doc,keep)).forEach(p=>nd.addPage(p));await saveDoc(nd,baseName(f)+'-trimmed.pdf');return done('Removed '+rm.size+' page(s). '+keep.length+' remain.')}
   if(id==='extract-pages'){let idx=null;if(pm&&pm.mode==='extract'&&pm.sel.size)idx=[...pm.sel].sort((a,b)=>a-b);else if(opt('pages').trim())idx=parseRanges(opt('pages'),total);if(!idx||!idx.length)throw new Error('Tap at least one page in the preview above first — or type page numbers under Advanced options.');const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-extract.pdf');return done('Extracted '+idx.length+' page(s) into a new PDF.')}
   if(id==='organize'){
@@ -1442,13 +1539,15 @@ async function processTool(){
   if(id==='watermark'){const font=await doc.embedFont(StandardFonts.HelveticaBold);const text=opt('text').trim();if(!text)throw new Error('Type the watermark text first.');const size=parseFloat(opt('size'))||42;const op=Math.min(.6,Math.max(.05,parseFloat(opt('opacity'))||.25));const pos=opt('position');const ang=pos==='center'?35:0,th=ang*Math.PI/180,cos=Math.cos(th),sin=Math.sin(th);doc.getPages().forEach(p=>{const {width,height}=p.getSize();let sz=size,tw=font.widthOfTextAtSize(text,sz);if(tw>width-48){sz=size*(width-48)/tw;tw=font.widthOfTextAtSize(text,sz)}let cx=width/2;if(pos.includes('left'))cx=tw/2+36;if(pos.includes('right'))cx=width-tw/2-36;let cy=height/2;if(pos.startsWith('top'))cy=height-sz*.8;if(pos.startsWith('bottom'))cy=sz*.9;const ox=tw/2,oy=sz*.35;p.drawText(text,{x:cx-(cos*ox-sin*oy),y:cy-(sin*ox+cos*oy),size:sz,font,color:rgb(.55,.6,.7),opacity:op,rotate:degrees(ang)})});const outBytes=await doc.save();download(new Blob([outBytes],{type:'application/pdf'}),baseName(f)+'-watermarked.pdf');const prevHtml=await firstPagePreview(outBytes);return done('Watermark added at the '+POS_WORDS[pos]+' of every page.',prevHtml)}
   if(id==='edit-pdf'||id==='annotate'){
     const text=opt('text').trim();if(!text)throw new Error(id==='edit-pdf'?'Type the text you want to add first.':'Type your note text first.');
-    let pi=(parseInt(opt('page'))||1)-1;let px=50,py=700,rect=null;
+    let pi=(parseInt(opt('page'))||1)-1;let px=50,py=700,rect=null,textRot=0;
     if(ed&&ed.kind===id){
-      if(id==='edit-pdf'){if(!ed.marker)throw new Error('Click on the page preview above to choose where the text goes.');pi=ed.marker.page;const s=doc.getPage(pi).getSize();px=ed.marker.fx*s.width;py=s.height-ed.marker.fy*s.height}
-      if(id==='annotate'){if(!ed.rect)throw new Error('Drag a rectangle on the page preview above to place your note.');pi=ed.rect.page;const s=doc.getPage(pi).getSize();rect={x:ed.rect.fx*s.width,y:s.height-(ed.rect.fy+ed.rect.fh)*s.height,w:ed.rect.fw*s.width,h:ed.rect.fh*s.height}}}
-    if(pi<0||pi>=total)throw new Error('Page out of range.');const p=doc.getPage(pi);const font=await doc.embedFont(StandardFonts.Helvetica);
-    if(id==='annotate'){const lines0=wrapText(text,font,11,Math.max(40,(rect?rect.w:220)-16));const w=rect?rect.w:Math.max(140,Math.min(320,font.widthOfTextAtSize(text,11)+24)),h=rect?rect.h:Math.max(30,lines0.length*13+14),x=rect?rect.x:50,y=rect?rect.y:650;const lines=wrapText(text,font,11,Math.max(40,w-16));p.drawRectangle({x,y,width:w,height:h,color:rgb(1,.93,.55),opacity:.95});lines.forEach((l,li)=>p.drawText(l,{x:x+8,y:y+h-15-li*13,size:11,font,color:rgb(.05,.05,.05)}));await saveDoc(doc,baseName(f)+'-annotated.pdf');return done('Note added to page '+(pi+1)+(rect?' where you drew it.':'.'))}
-    p.drawText(text,{x:px,y:py,size:parseFloat(opt('size'))||18,font,color:rgb(.05,.05,.05)});await saveDoc(doc,baseName(f)+'-edited.pdf');return done('Text added to page '+(pi+1)+(ed&&ed.marker?' where you clicked.':'.'))}
+      if(id==='edit-pdf'){if(!ed.marker)throw new Error('Click on the page preview above to choose where the text goes.');pi=ed.marker.page;const pt=displayToPdfPoint(doc.getPage(pi),ed.marker.fx,ed.marker.fy);px=pt.x;py=pt.y;textRot=pt.rot}
+      if(id==='annotate'){if(!ed.rect)throw new Error('Drag a rectangle on the page preview above to place your note.');pi=ed.rect.page;const pg=doc.getPage(pi);const c1=displayToPdfPoint(pg,ed.rect.fx,ed.rect.fy),c2=displayToPdfPoint(pg,ed.rect.fx+ed.rect.fw,ed.rect.fy+ed.rect.fh);rect={x:Math.min(c1.x,c2.x),y:Math.min(c1.y,c2.y),w:Math.abs(c2.x-c1.x),h:Math.abs(c2.y-c1.y),rot:c1.rot}}}
+    if(pi<0||pi>=total)throw new Error('Page out of range.');const p=doc.getPage(pi);let font=await doc.embedFont(StandardFonts.Helvetica);font=await fontForText(doc,text,font);
+    if(id==='annotate'){const lines0=wrapText(text,font,11,Math.max(40,(rect?rect.w:220)-16));const w=rect?rect.w:Math.max(140,Math.min(320,font.widthOfTextAtSize(text,11)+24)),h=rect?rect.h:Math.max(30,lines0.length*13+14),x=rect?rect.x:50,y=rect?rect.y:650;const lines=wrapText(text,font,11,Math.max(40,w-16));p.drawRectangle({x,y,width:w,height:h,color:rgb(1,.93,.55),opacity:.95});const rot=rect?rect.rot:0;const {width:pW,height:pH}=p.getSize();const dW=(rot===90||rot===270)?pH:pW,dH=(rot===90||rot===270)?pW:pH;lines.forEach((l,li)=>{const lp=rect?displayToPdfPoint(p,ed.rect.fx+8/dW,ed.rect.fy+(15+li*13)/dH):{x:x+8,y:y+h-15-li*13,rot:0};p.drawText(l,{x:lp.x,y:lp.y,size:11,font,color:rgb(.05,.05,.05),rotate:degrees(rot)})});await saveDoc(doc,baseName(f)+'-annotated.pdf');return done('Note added to page '+(pi+1)+(rect?' where you drew it.':'.'))}
+    const size=parseFloat(opt('size'))||18;
+    drawWrappedText(p,text,font,size,px,py,textRot,rgb(.05,.05,.05));
+    await saveDoc(doc,baseName(f)+'-edited.pdf');return done('Text added to page '+(pi+1)+(ed&&ed.marker?' where you clicked.':'.'))}
   if(id==='sign-pdf'){if(!sigDrawn||!sigArt)throw new Error('Create your signature first — draw it, type it, or upload a picture — then drag it into place on the preview.');
     const blob=await new Promise(r=>sigArt.toBlob(r,'image/png'));const img=await doc.embedPng(new Uint8Array(await blob.arrayBuffer()));const aspect=sigArt.height/sigArt.width;
     let pi=total-1,x=null,y=null,wPt=180;
