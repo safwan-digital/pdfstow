@@ -25,20 +25,28 @@ const GD=opts=>pdfjsLib.getDocument({isEvalSupported:false,...opts});
    and rejects, so the calling tool stops with a clear message instead
    of running half-equipped. */
 const PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+/* Same-origin lazy files (wide-font.js, xlsx) must resolve against
+   app.js's own location, NOT the page: tool pages live in subfolders
+   (/pdf-editor/, /edit-pdf/…), so a bare 'wide-font.js' 404s there
+   and ₹ text failed with a misleading "font doesn't have it" —
+   found by the Editor ₹ harness (2026-12-10), which drives the real
+   /pdf-editor/ page instead of the homepage SPA. Homepage and
+   file:// keep working: there app.js sits beside the files. */
+const APP_BASE=(()=>{try{const src=document.currentScript&&document.currentScript.src;return src?src.replace(/[^/]*$/,''):''}catch(e){return ''}})();
 const LAZY_LIBS={
  pdflib:{url:'https://unpkg.com/pdf-lib-plus-encrypt@1.1.0/dist/pdf-lib-plus-encrypt.min.js',integrity:'sha384-3Vtx+d/EbRfd0HOhIWT43lRjbbmpzXlIjVW9jorWQoodg/CiZLtori41Pt0Klz5P',global:'PDFLib',label:'The PDF library'},
  pdfjs:{url:'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',integrity:'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e',global:'pdfjsLib',label:'The PDF viewer library',after:()=>{if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER}},
  jszip:{url:'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',integrity:'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG',global:'JSZip',label:'The ZIP library'},
- xlsx:{url:'xlsx.full.min.js',integrity:'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT',global:'XLSX',label:'The spreadsheet library'},
+ xlsx:{url:APP_BASE+'xlsx.full.min.js',integrity:'sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT',global:'XLSX',label:'The spreadsheet library'},
  mammoth:{url:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',integrity:'sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz',global:'mammoth',label:'The Word library'},
  tesseract:{url:'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',integrity:'sha384-Ptw8HCYAWF6vIop6WuGxfSCiDCIzUWqjrHYfx8Vd0S4CMBaicAdBh2y+Ufle664A',global:'Tesseract',label:'The OCR library'},
  fontkit:{url:'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',integrity:'sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn',global:'fontkit',label:'The font library'},
- widefont:{url:'wide-font.js',integrity:'sha384-TOrWu01FkOjFTjyZZZOWq31eFkuxC6ycuoqD2DqJV5dEFwRCoI0aFYy5TjOUmqrN',global:'PDFSTOW_WIDE_FONT_B64',label:'The wide-coverage font'}};
+ widefont:{url:APP_BASE+'wide-font.js',integrity:'sha384-TOrWu01FkOjFTjyZZZOWq31eFkuxC6ycuoqD2DqJV5dEFwRCoI0aFYy5TjOUmqrN',global:'PDFSTOW_WIDE_FONT_B64',label:'The wide-coverage font'}};
 const libPromises={};
 function loadLib(key){const L=LAZY_LIBS[key];if(!L)return Promise.resolve();if(window[L.global]){if(L.after)L.after();return Promise.resolve()}if(libPromises[key])return libPromises[key];libPromises[key]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.url;/* SRI + CORS only for CDN (remote) libraries: a same-origin script
    (xlsx, wide-font) with integrity/crossOrigin fails on file:// — Chrome
    blocks the CORS fetch from origin 'null'. Same-origin files are ours,
-   so skipping SRI there loses nothing. */if(L.integrity&&/^https?:\/\//.test(L.url)){s.integrity=L.integrity;s.crossOrigin='anonymous'}s.onload=()=>{if(L.after)L.after();res()};s.onerror=()=>{delete libPromises[key];showLibFailure(L.label);rej(new Error(L.label+' failed to load — check your connection and reload the page.'))};document.head.appendChild(s)});return libPromises[key]}
+   so skipping SRI there loses nothing. */if(L.integrity&&/^https?:\/\//.test(L.url)){s.integrity=L.integrity;s.crossOrigin='anonymous'}s.onload=()=>{if(L.after)L.after();res()};s.onerror=()=>{delete libPromises[key];showLibFailure(L.label);rej(userError(L.label+' failed to load — check your connection and reload the page.'))};document.head.appendChild(s)});return libPromises[key]}
 /* Per-tool library needs (v4.7.2). processTool() awaits ensureToolLibs()
    before dispatching; the preview paths (buildVisual, probePdf) await
    ensurePdfJs() themselves; openTool() prefetches the set in the
@@ -340,16 +348,33 @@ function startJob(){busy=true;jobCancelled=false;const btn=$('processBtn');btn.d
 function endJob(){const pr1=$('progBar')&&$('progBar').parentElement;if(pr1)pr1.classList.remove('indet');$('cancelBtn')&&$('cancelBtn').classList.add('hidden');busy=false;clearTimeout(jobWatchdog);const btn=$('processBtn');btn.disabled=false;updateActionLabel()}
 const CANCELLABLE=new Set(['scan','compress','pdf-to-jpg','pdf-to-png','ocr','images-to-pdf','unlock','pdf-to-word','pdf-to-excel','pdf-to-text','pdf-to-markdown','summarize','compare']);
 $('cancelBtn').addEventListener('click',()=>{jobCancelled=true;$('status').textContent='Cancelling…';if(ocrWorker){const w=ocrWorker;ocrWorker=null;try{w.terminate()}catch(e){}}if(ocrCancelReject){const r=ocrCancelReject;ocrCancelReject=null;r(cancelError())}});
-window.addEventListener('unhandledrejection',e=>{if(busy){const fe=friendlyError(e.reason);setErrorStatus(fe);setProg(0);$('progWrap').classList.add('hidden');endJob()}});
+window.addEventListener('unhandledrejection',e=>{if(busy){reportError(e.reason);const fe=friendlyError(e.reason);setErrorStatus(fe);setProg(0);$('progWrap').classList.add('hidden');endJob()}});
 function setErrorStatus(fe){$('status').innerHTML=icon('triangle-alert',16)+' '+esc(fe)}
-function friendlyError(e){const m=(e&&e.message)||'';
+/* Plain-words errors everywhere (Safwan, 2026-12-10 — ease-of-use item 1).
+   The old friendlyError passed any short message through unless it matched
+   a denylist, so raw library text ("WinAnsi cannot encode \u20B9", pdf-lib
+   and pdf.js internals) could still reach the user. Now it is an ALLOWLIST:
+   only messages WE wrote — thrown via userError() — are shown as-is. Every
+   other error is mapped to a plain sentence saying what happened and what
+   to do next; the raw text never reaches the screen. The real error still
+   goes to the console and to Sentry (reportError), so debugging and error
+   tracking keep the truth — only the user-facing words change. */
+function userError(msg){const e=new Error(msg);e.__user=true;return e}
+function reportError(e){if(!e||e.__cancelled||e.__user)return;try{console.error(e)}catch(_){}try{if(window.Sentry&&Sentry.captureException)Sentry.captureException(e)}catch(_){}}
+function friendlyError(e){
   if(e&&e.__cancelled)return 'Cancelled — nothing was changed.';
-  if(!m.trim())return 'Something went wrong with that file. Please try a different PDF — or a smaller, simpler one.';
-  if(/Incorrect password|PasswordException|Invalid password/i.test(m))return 'That password didn\'t work. Check it and try again.';
-  if(/is encrypted|EncryptedPDF/i.test(m))return 'This PDF is password-protected. If you know the password, the Unlock PDF tool can take the protection off first.';
-  if(/No password given/i.test(m))return 'This PDF needs its password — enter it above and try again.';
-  if(m.length<140&&!/TypeError|Cannot read|Cannot access|undefined is|null is|is not a function|NetworkError|Failed to fetch|Failed to parse|Invalid PDF|No PDF header|offset|line:\s?\d|col:\s?\d|pdf-lib|EncryptedPDF|stack|https?:\/\/|fake worker|load script|importScripts/i.test(m))return m;
-  return 'Something went wrong with that file. Please try a different PDF — or a smaller, simpler one.'}
+  if(e&&e.__user&&e.message)return e.message;
+  const m=String((e&&e.message)||e||''),name=(e&&e.name)||'',tool=(typeof current!=='undefined'&&current&&current.id)||'';
+  if(/incorrect password|invalid password|wrong password/i.test(m))return 'That password didn\'t work. Check it and try again.';
+  if(name==='PasswordException'||/no password given|needs? (a |its )?password|password[- ]protected|is encrypted|EncryptedPDF/i.test(m))return 'This PDF is password-protected. Remove the password first — the Unlock PDF tool can help if you know it — then try again.';
+  if(/cannot encode|WinAnsi|encodeText|no glyph|glyph.*(missing|not)|character.*not (supported|available)/i.test(m))return 'Some characters in this text can\'t be printed by this tool\'s fonts. Remove special symbols or emoji and try again.';
+  if(name==='RangeError'||/out of memory|allocation failed|invalid array length|array buffer|too large|maximum (call stack|size)|memory/i.test(m))return 'This file is too large for this device to handle here. Try a smaller file — under about 50 MB works best on phones.';
+  if(/failed to fetch|network|load script|importScripts|fake worker|failed to load|loading chunk|dynamically imported/i.test(m))return 'Part of PDFStow couldn\'t load. Check your connection, reload the page, and try again.';
+  if(/timed? ?out/i.test(m))return 'That took too long on this device. Try again with a smaller file, or fewer pages.';
+  if(tool==='word-to-pdf'&&/central directory|zip|docx|mammoth|not a valid/i.test(m))return 'We couldn\'t read this Word file. It may be damaged, or it may not really be a .docx file — save it again as .docx and try again.';
+  if((tool==='images-to-pdf'||tool==='scan')&&/image|decode|jpg|jpeg|png|soi|signature/i.test(m))return 'We couldn\'t read that image. Try a JPG or PNG photo instead.';
+  if(/invalid pdf|no pdf header|failed to load pdf|InvalidPDF|missing pdf|not a pdf|corrupt|damaged|unexpected (eof|end)|invalid object|xref|trailer|parse/i.test(m))return 'We couldn\'t read this file. It may be damaged — try another copy, or the Repair PDF tool.';
+  return 'Something went wrong with this file. Please try again — or try a different copy of the file.'}
 
 /* ================= Tool setup & options ================= */
 function optFieldHTML(o){
@@ -371,6 +396,9 @@ function wirePasswordWidgets(){document.querySelectorAll('[data-eye]').forEach(b
     const ch=$('pwhelp_confirm');if(ch){if(cf.value&&v!==cf.value)ch.innerHTML='<div class="pwmatch bad">Passwords don\'t match yet</div>';else if(cf.value&&v===cf.value)ch.innerHTML='<div class="pwmatch good">'+icon('check',14)+' Passwords match</div>';else ch.innerHTML=''}};
   if(pw)pw.addEventListener('input',check);if(cf)cf.addEventListener('input',check)}
 const LAZY_FOR={'word-to-pdf':'mammoth','pdf-to-excel':'xlsx','ocr':'tesseract'};
+/* One-line deal under the dropzone (Safwan, 2026-12-10): the same plain
+   promise on every tool, plus that tool's honest limit where it has one. */
+const DEAL_LIMITS={'ocr':'English only, 5 pages at a time by default.','compress':'The smaller copy is image-based.','html-to-pdf':'Beta — text-based, layout is simplified.','word-to-pdf':'Beta — text-based, layout is simplified.','pdf-to-word':'Beta — text-based, layout is simplified.','pdf-to-excel':'Beta — table layout is not preserved.','pdf-to-markdown':'Beta — structure is approximate.','pdf-editor':'Editing is paused on rotated pages.','protect':'There is no recovery if you forget the password.','unlock':'You need the current password for a locked file.'};
 function openTool(id){current=TOOLS.find(t=>t.id===id);files=[];scanState.clear();metaLoaded=false;if(!PAGE_TOOL){/* v4.6.1: the address bar takes the tool's clean path, exactly like
      its standalone page — never a hash. file:// (local QC harness only)
      cannot change path via the History API, so it keeps the legacy hash
@@ -380,6 +408,7 @@ function openTool(id){current=TOOLS.find(t=>t.id===id);files=[];scanState.clear(
   const n=$('toolNote'); if(current.note){n.textContent=current.note;n.classList.toggle('tag',current.note.trim().split(/\s+/).length<=3);n.classList.remove('hidden')}else n.classList.add('hidden');
   $('fileInput').accept=current.accept;$('fileInput').multiple=!!current.multiple;
   $('acceptHint').textContent='Accepts: '+current.accept+(current.multiple?' · multiple files':' · single file')+' · works best under ~50 MB per file on phones';
+  const deal=$('dealLine');if(deal)deal.textContent='Free. No sign-up. Your files never leave your device.'+(DEAL_LIMITS[current.id]?' '+DEAL_LIMITS[current.id]:'');
   $('sigWrap').classList.toggle('hidden',!current.sig); if(current.sig){initSig();const sw=$('sigWrap'),vw=$('visualWrap');if(sw&&vw&&vw.parentNode&&vw.previousElementSibling!==sw)vw.parentNode.insertBefore(sw,vw)}
   let optsHtml=(current.opts||[]).map(optFieldHTML).join('');
   if(current.id==='scan')optsHtml='<div class="scan-actions"><label class="btn primary" for="scanCamInput">'+icon('camera',16)+' Take a photo</label><input id="scanCamInput" type="file" accept="image/*" capture="environment" class="hidden"><label class="btn secondary" for="fileInput">'+icon('plus',16)+' Add photos</label><p class="pm-hint">On a phone, “Take a photo” opens your camera. Your photos are processed on this device and never uploaded.</p></div>'+optsHtml;
@@ -405,7 +434,9 @@ $('fileInput').addEventListener('change',e=>{addFiles([...e.target.files]);e.tar
 function addFiles(list){if(!list||!list.length)return;const acc=((current&&current.accept)||'').split(',').map(a=>a.trim().toLowerCase()).filter(Boolean);
   const bad=acc.length?list.find(f=>!acc.some(a=>f.name.toLowerCase().endsWith(a))):null;
   if(bad){const ext=(bad.name.split('.').pop()||'').toUpperCase();toast('That tool needs '+acc.map(a=>a.replace('.','').toUpperCase()).join(' or ')+' — \u201c'+bad.name+'\u201d is a '+ext+' file, so it was not added.')}
-  const good=acc.length?list.filter(f=>acc.some(a=>f.name.toLowerCase().endsWith(a))):list.slice();
+  let good=acc.length?list.filter(f=>acc.some(a=>f.name.toLowerCase().endsWith(a))):list.slice();
+  const empty=good.find(f=>!f.size);
+  if(empty){toast('\u201c'+empty.name+'\u201d is empty (0 bytes), so it was not added. Choose the real file and try again.');good=good.filter(f=>f.size)}
   if(!good.length)return;
   const big=good.find(f=>f.size>100*1048576),big50=good.find(f=>f.size>50*1048576);
   if(big)toast('\u201c'+big.name+'\u201d is very large ('+fmt(big.size)+') — processing may be slow or run out of memory on this device.');
@@ -485,7 +516,7 @@ function drawWrappedText(p,text,font,size,x,y,rot,color){
   const ox=ax+ln[0]*shift,oy=ay+ln[1]*shift;
   lines.forEach((l,li)=>{p.drawText(l,{x:ox+ln[0]*li*lh,y:oy+ln[1]*li*lh,size,font,color,rotate:degrees(rot)})});
   return lines}
-async function textToPdfDoc(text,title='Document'){const doc=await PDFDocument.create();const font=await doc.embedFont(StandardFonts.Helvetica);let page=doc.addPage([595,842]);let y=800;const addPage=()=>{page=doc.addPage([595,842]);y=800}; text.split(/\n/).forEach(raw=>{const lines=raw===''?['']:wrapText(raw,font,11,495);lines.forEach(l=>{if(y<50)addPage();page.drawText(l,{x:50,y,size:11,font,color:rgb(.1,.1,.1)});y-=16})});doc.setTitle(title);return doc}
+async function textToPdfDoc(text,title='Document'){const doc=await PDFDocument.create();let font=await doc.embedFont(StandardFonts.Helvetica);font=await fontForText(doc,text,font);let page=doc.addPage([595,842]);let y=800;const addPage=()=>{page=doc.addPage([595,842]);y=800}; text.split(/\n/).forEach(raw=>{const lines=raw===''?['']:wrapText(raw,font,11,495);lines.forEach(l=>{if(y<50)addPage();page.drawText(l,{x:50,y,size:11,font,color:rgb(.1,.1,.1)});y-=16})});doc.setTitle(title);return doc}
 async function extractText(pdfBytes,onProg){const pdf=await GD({data:pdfBytes.slice()}).promise;let pages=[];for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let lastY=null,lastEndX=null,line='',lines=[];tc.items.forEach(it=>{const y=it.transform[5];if(lastY!==null&&Math.abs(y-lastY)>2){lines.push(line);line='';lastEndX=null}
     /* Preserve wide horizontal gaps as multi-space breaks so PDF to Excel can
        split columns on them (audit fix #7); normal word gaps stay one space. */
@@ -693,10 +724,24 @@ function displayToPdfPoint(page,fx,fy){
    via @pdf-lib/fontkit. Both load lazily and only for such text, so
    plain text still uses Helvetica and normal files stay small.
    Characters neither font has (emoji, CJK…) still fail — with a
-   plain-language message naming them, never the raw library error. */
-let wideFontBytes=null,wideKitFont=null;
+   plain-language message naming them, never the raw library error.
+   ONE-FONT RULE (2026-12-10, same logic as the Editor's peEncodable):
+   one font draws the whole string, so the string is drawn only if
+   ONE font covers EVERY character. Checking only the non-WinAnsi
+   characters against the wide font let a mix like "Š ₹" through —
+   Š is WinAnsi-only (not in the DejaVu subset), ₹ is wide-only, so
+   drawing the string in DejaVu printed Š as a missing-glyph box
+   with a success message. Now every character is checked against
+   the wide font's actual cmap (hasGlyphForCodePoint — the same
+   coverage PE_WIDE_RANGES records for the Editor gate), and a mix
+   neither font covers is refused in plain words instead. This is
+   the single choke point: Add Text, Annotate, Watermark,
+   textToPdfDoc (HTML/Word/Text → PDF) and Editor save all draw
+   user text through here. */
+let wideFontBytes=null,wideKitFont=null;const wideEmbedded=new WeakMap();
 function unsupportedChars(text,font){const bad=[];for(const ch of text){if(bad.indexOf(ch)>=0)continue;if(ch.codePointAt(0)<32)continue;/* control chars (\n, \t…) are never drawn as glyphs — textToPdfDoc splits on \n and wrapText splits on \s+ — so they must not trip the font switch (else every multi-line doc fails: the \n itself has no glyph in either font) */try{font.encodeText(ch)}catch(e){bad.push(ch)}if(bad.length>=3)break}return bad}
 function wideFontError(bad){const n=bad.length,shown=bad.map(c=>'"'+c+'"').join(', ');return 'The character'+(n>1?'s':'')+' '+shown+' can\'t be added — this font doesn\'t have '+(n>1?'them':'it')+'. Remove '+(n>1?'them':'it')+', or spell '+(n>1?'them':'it')+' out, and try again.'}
+function mixedFontError(winOnly,wideOnly){const q=a=>a.slice(0,3).map(c=>'"'+c+'"').join(', ');return 'The characters '+q(winOnly)+' and '+q(wideOnly)+' can\'t be printed together — no single font here has both. Remove one kind, or spell it out, and try again. Symbols like ₹ and ✓ work on their own.'}
 async function fontForText(doc,text,helv){
   const bad=unsupportedChars(text,helv);if(!bad.length)return helv;
   try{
@@ -705,10 +750,24 @@ async function fontForText(doc,text,helv){
     await loadLib('fontkit');
     doc.registerFontkit(window.fontkit);
     if(!wideKitFont)wideKitFont=await window.fontkit.create(wideFontBytes);
-    const stillBad=bad.filter(ch=>!wideKitFont.hasGlyphForCodePoint(ch.codePointAt(0)));
-    if(stillBad.length)throw new Error(wideFontError(stillBad));
-    return await doc.embedFont(wideFontBytes);
-  }catch(e){if(e.message&&/can't be added/.test(e.message))throw e;throw new Error(wideFontError(bad))}
+    /* Every character against the wide font, not just the ones
+       Helvetica rejected — a WinAnsi-only character hiding in a
+       ₹ string is exactly the missing-glyph-box case. */
+    const missingWide=[];for(const ch of text){if(ch.codePointAt(0)<32||missingWide.indexOf(ch)>=0)continue;if(!wideKitFont.hasGlyphForCodePoint(ch.codePointAt(0)))missingWide.push(ch)}
+    if(missingWide.length){
+      /* Characters NEITHER font has (emoji, CJK…) are named as
+         before; if every missing character is one Helvetica CAN
+         print, it is a pure mix ("Š ₹") — say so plainly instead
+         of claiming Š can't be added (on its own it can). */
+      const neither=missingWide.filter(ch=>{try{helv.encodeText(ch);return false}catch(e){return true}});
+      if(neither.length)throw userError(wideFontError(neither.slice(0,3)));
+      throw userError(mixedFontError(missingWide,bad));
+    }
+    /* One embedded copy per document, however many ₹ strings it
+       draws (an Editor save can have many edit ops). */
+    if(!wideEmbedded.has(doc))wideEmbedded.set(doc,doc.embedFont(wideFontBytes));
+    return await wideEmbedded.get(doc);
+  }catch(e){if(e&&e.__user)throw e;throw userError(wideFontError(bad))}
 }
 function drawEdOverlay(){
   if(!ed||ed._dragging)return;const ov=$('edOverlay');if(!ov)return;ov.innerHTML='';
@@ -807,13 +866,29 @@ function peFontFam(fontName){const n=(fontName||'').toLowerCase();if(/courier|mo
 function peFontStd(fam,bold,ital){if(fam==='TimesRoman')return 'TimesRoman'+(bold?'Bold':'')+(ital?'Italic':'');return fam+(bold?'Bold':'')+(ital?'Oblique':'')}
 function peFontCss(fontName){const n=(fontName||'').toLowerCase();if(/courier|mono/.test(n))return "'Courier New',monospace";if(/times|roman|serif|georgia|garamond/.test(n))return "'Times New Roman',Times,serif";return 'Helvetica,Arial,sans-serif'}
 function peFontName(pg,it){try{const o=pg.commonObjs.get(it.fontName);if(o&&o.name)return o.name}catch(e){}return ''}
-/* pdf-lib's standard fonts print WinAnsi (CP1252) characters only.
-   Words in scripts outside it (Arabic, Chinese, most emoji…) cannot
-   be re-typed: drawing them would throw at save time and lose every
-   change in that save. The editor checks BEFORE an op is made and
-   says so in plain words instead (v4.7.1 matrix find). */
+/* What the editor can print (Safwan, 2026-12-10: fix ₹ in the Editor
+   too). One font draws the whole string at save time, so a string is
+   printable only if ONE font covers every character:
+   (a) the standard fonts' WinAnsi (CP1252) set, or
+   (b) the wide font's set (subset DejaVu Sans, wide-font.js) — ₹ ✓ →
+       and friends. PE_WIDE_RANGES is the wide font's ACTUAL cmap,
+       read out of the font file itself (fontTools getBestCmap,
+       2026-12-10: 414 code points) — not the subset request, which
+       asked for U+20A0-20CF but the font has holes there (U+20B6,
+       U+20B7, U+20BB, U+20BC, U+20BE-20CF have no glyph). A string
+       mixing a WinAnsi-only character (Š Œ Ÿ ƒ…) with a wide-only
+       one (₹) fits neither font and is refused in plain words,
+       rather than printing a missing-glyph box. Scripts outside both
+       (Arabic, Chinese, emoji…) likewise cannot be re-typed: drawing
+       them would throw at save time and lose every change in that
+       save, so the editor checks BEFORE an op is made and says so in
+       plain words instead (v4.7.1 matrix find). */
 const PE_WINANSI_EXTRA='€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
-function peEncodable(s){if(!s)return true;for(const ch of s){const c=ch.codePointAt(0);if(c===9||c===10||c===13)continue;if(c>=0x20&&c<=0x7E)continue;if(c>=0xA0&&c<=0xFF)continue;if(PE_WINANSI_EXTRA.indexOf(ch)>=0)continue;return false}return true}
+const PE_WIDE_RANGES=[[0x20,0x7E],[0xA0,0xFF],[0x2010,0x205F],[0x20A0,0x20B5],[0x20B8,0x20BA],[0x20BD,0x20BD],[0x2190,0x21FF],[0x2605,0x2606],[0x2713,0x2714],[0x2717,0x2717]];
+function peEncodable(s){if(!s)return true;let win=true,wide=true;for(const ch of s){const c=ch.codePointAt(0);if(c===9||c===10||c===13)continue;
+  if(win&&!((c>=0x20&&c<=0x7E)||(c>=0xA0&&c<=0xFF)||PE_WINANSI_EXTRA.indexOf(ch)>=0))win=false;
+  if(wide&&!PE_WIDE_RANGES.some(r=>c>=r[0]&&c<=r[1]))wide=false;
+  if(!win&&!wide)return false}return true}
 /* Right-to-left scripts (Hebrew, Arabic and their presentation forms).
    PDFs usually store RTL text as glyphs in VISUAL order, often as
    Arabic presentation-form code points, so a naive left-to-right read
@@ -907,7 +982,7 @@ function peRenderModeBar(){
   if(m==='edit'){
     if(pe.rot){bar.innerHTML='<p class="pm-hint">This page is rotated '+pe.rot+'&deg;. Editing and placing are paused on rotated pages, so nothing can land in the wrong place — the other pages of this file work as normal.</p>';return}
     if(pe.editLine>=0&&pe.lines[pe.editLine]&&pe.editFmt){const l=pe.lines[pe.editLine];const f=pe.editFmt;const oi=pe.ops.findIndex(o=>o.type==='edit'&&o.page===pe.page&&o.lineIdx===pe.editLine);const cur=oi>=0?pe.ops[oi].newText:(PE_RTL_RE.test(l.text)?peLogical(l.text):l.text);
-      bar.innerHTML=`<div class="pe-row"><div class="field grow"><label for="peEditInput">Change this field <span class="pm-hint">— font: ${esc(l.fontName||'standard')}, matched as closely as possible</span></label><input id="peEditInput" type="text" value="${esc(cur).replace(/"/g,'&quot;')}"></div><button type="button" class="btn sm" id="peEditUse">Use new text</button>${oi>=0?'<button type="button" class="btn secondary sm" id="peEditRemove">Remove this edit</button>':''}<button type="button" class="btn secondary sm" id="peEditHide">Remove field (hide it)</button><button type="button" class="btn secondary sm" id="peEditCancel">Cancel</button></div><div class="pe-row" style="margin-top:8px"><span class="pe-step"><button type="button" class="pe-stepbtn" id="peSizeDown" aria-label="Smaller text">−</button><span class="pm-info" id="peSizeVal">${f.size} pt</span><button type="button" class="pe-stepbtn" id="peSizeUp" aria-label="Bigger text">+</button></span><button type="button" class="pe-chip ${f.bold?'sel':''}" id="peFmtBold" aria-pressed="${f.bold}">Bold</button><button type="button" class="pe-chip ${f.italic?'sel':''}" id="peFmtItalic" aria-pressed="${f.italic}">Italic</button><span class="sigrow">${peColorDots(PE_TXT_COLORS,PE_TXT_COLORS.findIndex(c=>c.css===f.css),'pefmtcolor')}</span><span class="pe-colorbox"><input type="color" id="peFmtPick" value="${f.css.toLowerCase()}" aria-label="Pick a colour"><input type="text" id="peFmtHex" value="${f.css}" maxlength="7" aria-label="Colour code, for example #1A365D"><span class="pm-hint">the field's own colour, detected from the page</span></span></div>${!peEncodable(l.text)?'<p class="pm-hint" style="margin-top:8px">This field is in a script the editor\u2019s standard fonts can\u2019t re-type (such as Arabic). You can replace it with Latin-letter wording, or Cancel and cover it instead.</p>':''}`;
+      bar.innerHTML=`<div class="pe-row"><div class="field grow"><label for="peEditInput">Change this field <span class="pm-hint">— font: ${esc(l.fontName||'standard')}, matched as closely as possible</span></label><input id="peEditInput" type="text" value="${esc(cur).replace(/"/g,'&quot;')}"></div><button type="button" class="btn sm" id="peEditUse">Use new text</button>${oi>=0?'<button type="button" class="btn secondary sm" id="peEditRemove">Remove this edit</button>':''}<button type="button" class="btn secondary sm" id="peEditHide">Remove field (hide it)</button><button type="button" class="btn secondary sm" id="peEditCancel">Cancel</button></div><div class="pe-row" style="margin-top:8px"><span class="pe-step"><button type="button" class="pe-stepbtn" id="peSizeDown" aria-label="Smaller text">−</button><span class="pm-info" id="peSizeVal">${f.size} pt</span><button type="button" class="pe-stepbtn" id="peSizeUp" aria-label="Bigger text">+</button></span><button type="button" class="pe-chip ${f.bold?'sel':''}" id="peFmtBold" aria-pressed="${f.bold}">Bold</button><button type="button" class="pe-chip ${f.italic?'sel':''}" id="peFmtItalic" aria-pressed="${f.italic}">Italic</button><span class="sigrow">${peColorDots(PE_TXT_COLORS,PE_TXT_COLORS.findIndex(c=>c.css===f.css),'pefmtcolor')}</span><span class="pe-colorbox"><input type="color" id="peFmtPick" value="${f.css.toLowerCase()}" aria-label="Pick a colour"><input type="text" id="peFmtHex" value="${f.css}" maxlength="7" aria-label="Colour code, for example #1A365D"><span class="pm-hint">the field's own colour, detected from the page</span></span></div>${!peEncodable(l.text)?'<p class="pm-hint" style="margin-top:8px">This field is in a script the editor can\u2019t re-type yet (such as Arabic). You can replace it with wording it can print (₹ and ✓ work), or Cancel and cover it instead.</p>':''}`;
       $('peEditUse').addEventListener('click',peUseEdit);
       const rm=$('peEditRemove');if(rm)rm.addEventListener('click',()=>{const ix=pe.ops.findIndex(o=>o.type==='edit'&&o.page===pe.page&&o.lineIdx===pe.editLine);if(ix>=0){pe.ops.splice(ix,1);pe.redo=[]}pe.editLine=-1;peRenderModeBar();peDrawOverlay();peSyncCount()});
       const hd=$('peEditHide');if(hd)hd.addEventListener('click',()=>{const l2=pe.lines[pe.editLine];if(!l2)return;/* The field's edit op (if any) is KEPT (v4.7.39): the hide cover draws after it, so the field still saves blank — but Undo of the hide now brings the edit back instead of the splice silently destroying the user's earlier work (found on Safwan's customs letter: hiding the "hereby" line killed its company-name edit for good). */pe.ops.push({type:'cover',page:pe.page,fx:l2.fx,fy:l2.fTop,fw:l2.fw,fh:l2.fh,cover:l2.cover||[1,1,1]});pe.redo=[];pe.editLine=-1;pe.sel=pe.ops.length-1;peRenderModeBar();peDrawOverlay();peSyncCount();toast('Field hidden — Undo brings it back. To remove words for good, use the Redact PDF tool.')});
@@ -1102,7 +1177,7 @@ function peSelectLine(li){if(!pe)return;const l=pe.lines[li];if(!l)return;if(pe.
   pe.editFmt={size:ex?ex.size:Math.max(6,Math.round(l.size)),bold:ex?ex.bold:/bold/i.test(l.fontName||''),italic:ex?ex.italic:/italic|oblique/i.test(l.fontName||''),css:ex?ex.css:(l.inkCss||PE_TXT_COLORS[0].css),rgb:ex?ex.color:(l.ink||PE_TXT_COLORS[0].rgb)};
   peRenderModeBar();peDrawOverlay()}
 function peUseEdit(){if(!pe||pe.editLine<0||!pe.editFmt)return;const l=pe.lines[pe.editLine];if(!l)return;const inp=$('peEditInput');const nt=(inp?inp.value:'').replace(/\s*\n\s*/g,' ').trim();if(!nt){toast('Type the new wording — or choose “Remove this edit” / Cancel.');return}
-  if(!peEncodable(nt)){toast('That wording uses characters the editor\u2019s standard fonts can\u2019t print — scripts like Arabic or Chinese can\u2019t be re-typed here. Latin-letter wording works.');return}
+  if(!peEncodable(nt)){toast('That wording uses characters the editor can\u2019t print yet — scripts like Arabic or Chinese can\u2019t be re-typed here. Symbols like ₹ and ✓ work.');return}
   const oi=pe.ops.findIndex(o=>o.type==='edit'&&o.page===pe.page&&o.lineIdx===pe.editLine);
   const op=peMakeEditOp(pe.page,l,pe.editLine,nt,pe.editFmt);
   if(oi>=0){op.fx=pe.ops[oi].fx;op.fBase=pe.ops[oi].fBase}
@@ -1153,9 +1228,10 @@ async function peFindReplace(){
   let updated=0,skipped=0,rotSkipped=0;
   for(let i=0;i<pe.count;i++){const got=await peLinesForPage(i);if(!pe)return;if(got.rotated){rotSkipped++;continue}
     got.lines.forEach((l,li)=>{const rtl=PE_RTL_RE.test(l.text);const hay=rtl?peLogical(l.text):l.text;const ndl=rtl?find.normalize('NFKC'):find;if(!hay.includes(ndl))return;const nt=hay.split(ndl).join(repl);if(nt===hay)return;
-      /* A hit whose RESULT still can't be printed by the standard
-         fonts (e.g. one word replaced inside an Arabic field) is
-         skipped and reported — never saved as a broken edit. */
+      /* A hit whose RESULT still can't be printed by either editor
+         font (e.g. one word replaced inside an Arabic field) is
+         skipped and reported — never saved as a broken edit. A
+         replacement introducing ₹/✓ prints via the wide font. */
       if(!peEncodable(nt)){skipped++;return}
       const oi=pe.ops.findIndex(o=>o.type==='edit'&&o.page===i&&o.lineIdx===li);
       const op=peMakeEditOp(i,l,li,nt,null);
@@ -1323,7 +1399,7 @@ function peAttachStage(){
   ov.addEventListener('pointerdown',e=>{
     if(!pe||e.target!==ov)return;
     if(pe.rot){toast('This page is rotated — editing and placing are paused on rotated pages.');return}
-    if(pe.mode==='text'){const t=pe.txt.text.trim();if(t&&!peEncodable(t)){toast('That text uses characters the editor\u2019s standard fonts can\u2019t print — scripts like Arabic or Chinese can\u2019t be added as text here.');return}peOpenTextBox(peFrac(e));return}
+    if(pe.mode==='text'){const t=pe.txt.text.trim();if(t&&!peEncodable(t)){toast('That text uses characters the editor can\u2019t print yet — scripts like Arabic or Chinese can\u2019t be added as text here. Symbols like ₹ and ✓ work.');return}peOpenTextBox(peFrac(e));return}
     if(pe.mode==='forms'){pePlaceForm(peFrac(e));return}
     if(pe.mode==='link'){peDragCreate(e,()=>peRectGhost('pe-linkbox ghost'),(a,b)=>{const r=peNormRect(a,b);const url=(pe.linkUrl||'').trim();if(r.fw>.01&&r.fh>.008){if(!url){toast('Type the web address in the bar above first — then drag the box again.');peDrawOverlay();return}r.type='link';r.page=pe.page;r.url=url;pePushOp(r,true)}else peDrawOverlay()});return}
     if(pe.mode==='stamps'){pePlaceStamp(peFrac(e));return}
@@ -1382,7 +1458,7 @@ function peOpenTextBox(p){if(!pe)return;if(pe.newBox)peCommitTextBox();const ov=
   setTimeout(()=>{try{span.focus();const r=document.createRange();r.selectNodeContents(span);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}catch(_){}} ,30)}
 function peCommitTextBox(){if(!pe||!pe.newBox)return;const nb=pe.newBox;const t=(nb.span.innerText||'').replace(/\s*\n\s*/g,' ').trim();const fx=nb.fx,fBase=nb.fBase;nb.el.remove();nb.bar.remove();pe.newBox=null;
   if(!t){peDrawOverlay();return}
-  if(!peEncodable(t)){toast('That text uses characters the editor\u2019s standard fonts can\u2019t print — Latin-letter wording works.');peDrawOverlay();return}
+  if(!peEncodable(t)){toast('That text uses characters the editor can\u2019t print yet — scripts like Arabic or Chinese can\u2019t be added as text here. Symbols like ₹ and ✓ work.');peDrawOverlay();return}
   const col=pe.txt.custCss?{css:pe.txt.custCss,rgb:pe.txt.custRgb}:PE_TXT_COLORS[pe.txt.color];
   pe.txt.text='';const inp=$('peTxtInput');if(inp)inp.value='';
   pePushOp({type:'text',page:pe.page,fx,fBase,text:t,size:pe.txt.size,color:col.rgb,css:col.css,bold:pe.txt.bold},true)}
@@ -1397,7 +1473,7 @@ $('processBtn').addEventListener('click',async()=>{
   startJob();
   try{ await processTool(); }
   catch(err){ if(err&&err.__cancelled){$('status').textContent='Cancelled — nothing was changed.';setProg(0);$('progWrap').classList.add('hidden');toast('Cancelled.')}
-    else{const fe=friendlyError(err);setErrorStatus(fe);toast(fe);setProg(0);$('progWrap').classList.add('hidden')} }
+    else{reportError(err);const fe=friendlyError(err);setErrorStatus(fe);toast(fe);setProg(0);$('progWrap').classList.add('hidden')} }
   finally{ endJob(); }
 });
 /* Scan enhance (v4.7.28): plain pixel math on the photo — grayscale is a
@@ -1412,7 +1488,7 @@ async function processTool(){
   await ensureToolLibs(id);
   if(id==='merge'){const out=await PDFDocument.create();for(let fi=0;fi<files.length;fi++){const src=await PDFDocument.load(await bytes(files[fi]));(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));tick(fi+1,files.length,'Merging PDFs')}await saveDoc(out,'pdfstow-merged.pdf');return done('Merged '+files.length+' PDFs into one file.')}
   if(id==='html-to-pdf'){const html=await f.text();const div=document.createElement('div');div.innerHTML=html;const doc=await textToPdfDoc(div.innerText||div.textContent,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('HTML text converted to PDF (Beta — layout simplified).')}
-  if(id==='word-to-pdf'){await loadLib('mammoth');if(!window.mammoth)throw new Error('Word library failed to load — check connection and retry.');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});const doc=await textToPdfDoc(r.value,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('Word document converted (text-based Beta — layout simplified).')}
+  if(id==='word-to-pdf'){await loadLib('mammoth');if(!window.mammoth)throw userError('Word library failed to load — check connection and retry.');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});const doc=await textToPdfDoc(r.value,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('Word document converted (text-based Beta — layout simplified).')}
   if(id==='images-to-pdf'){const doc=await PDFDocument.create();const margin=parseFloat(opt('margin'))||0;const sizes={A4:[595,842],Letter:[612,792]};for(let fi=0;fi<files.length;fi++){const file=files[fi];const b=await bytes(file);const img=file.type.includes('png')||/\.png$/i.test(file.name)?await doc.embedPng(b):await doc.embedJpg(b);let pw,ph;if(opt('size')==='Fit image'){pw=img.width+margin*2;ph=img.height+margin*2}else{[pw,ph]=sizes[opt('size')]||sizes.A4}const page=doc.addPage([pw,ph]);const s=Math.min((pw-margin*2)/img.width,(ph-margin*2)/img.height);const w=img.width*s,h=img.height*s;page.drawImage(img,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});tick(fi+1,files.length,'Building your PDF')}await saveDoc(doc,'pdfstow-images.pdf');return done(files.length+' image(s) converted to one PDF.')}
   if(id==='scan'){const doc=await PDFDocument.create();const mode=opt('enhance')||'color';const useA4=opt('size')!=='original';const A4=[595.28,841.89];
     for(let fi=0;fi<files.length;fi++){const file=files[fi];const rot=((scanState.get(file)||{rot:0}).rot%360+360)%360;const swap=rot===90||rot===270;
@@ -1433,7 +1509,7 @@ async function processTool(){
   if(id==='summarize'){const pages=await extractText(raw,(i,n)=>tick(i,n,'Reading pages'));const text=pages.join(' ');const words=text.trim()?text.trim().split(/\s+/).length:0;const sents=text.match(/[^.!?]+[.!?]+/g)||[];
     if(words<20||sents.length<2)return infoDone('No readable text found in this PDF — it looks like scanned images rather than text. Try the “OCR PDF” tool first to turn the scans into text, then summarize.');
     const freq={};text.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1});const scored=sents.map((s,i)=>({s,i,score:s.toLowerCase().split(/\s+/).reduce((a,w)=>a+(freq[w.replace(/[^a-z0-9]/g,'')]||0),0)}));const top=scored.sort((a,b)=>b.score-a.score).slice(0,Math.min(7,sents.length)).sort((a,b)=>a.i-b.i).map(x=>x.s.trim());const out='SUMMARY — '+f.name+'\nPages: '+pages.length+' · Words: '+words+'\n\n'+top.map(s=>'• '+s).join('\n');download(new Blob([out],{type:'text/plain'}),baseName(f)+'-summary.txt');$('resultBox').insertAdjacentHTML('beforeend','<div class="glass" style="padding:16px;border-radius:var(--r-md);white-space:pre-wrap">'+esc(out)+'</div>');return done('Summary ready — computed locally on this device.')}
-  if(id==='compare'){if(files.length<2)throw new Error('Choose 2 PDFs to compare.');const a=(await extractText(await bytes(files[0]),(i,n)=>tick(i,2*n,'Comparing PDFs'))).join('\n').split('\n'),b=(await extractText(await bytes(files[1]))).join('\n').split('\n');const setB=new Set(b),setA=new Set(a);const onlyA=a.filter(l=>l.trim()&&!setB.has(l)),onlyB=b.filter(l=>l.trim()&&!setA.has(l));const report='COMPARE REPORT\n'+files[0].name+' vs '+files[1].name+'\n\nLines only in FIRST ('+onlyA.length+'):\n'+onlyA.join('\n')+'\n\nLines only in SECOND ('+onlyB.length+'):\n'+onlyB.join('\n');download(new Blob([report],{type:'text/plain'}),'pdfstow-compare.txt');return done('Comparison ready: '+onlyA.length+' / '+onlyB.length+' differing lines.'+(files.length>2?' (You added '+files.length+' files — the first two were compared.)':''))}
+  if(id==='compare'){if(files.length<2)throw userError('Choose 2 PDFs to compare.');const a=(await extractText(await bytes(files[0]),(i,n)=>tick(i,2*n,'Comparing PDFs'))).join('\n').split('\n'),b=(await extractText(await bytes(files[1]))).join('\n').split('\n');const setB=new Set(b),setA=new Set(a);const onlyA=a.filter(l=>l.trim()&&!setB.has(l)),onlyB=b.filter(l=>l.trim()&&!setA.has(l));const report='COMPARE REPORT\n'+files[0].name+' vs '+files[1].name+'\n\nLines only in FIRST ('+onlyA.length+'):\n'+onlyA.join('\n')+'\n\nLines only in SECOND ('+onlyB.length+'):\n'+onlyB.join('\n');download(new Blob([report],{type:'text/plain'}),'pdfstow-compare.txt');return done('Comparison ready: '+onlyA.length+' / '+onlyB.length+' differing lines.'+(files.length>2?' (You added '+files.length+' files — the first two were compared.)':''))}
   if(id==='pdf-to-jpg'||id==='pdf-to-png'){const isPng=id==='pdf-to-png';const blobs=await renderPages(raw,parseFloat(opt('scale'))||2,isPng?'image/png':'image/jpeg',.92,(i,n)=>tick(i,n,isPng?'Converting pages to PNG':'Converting pages to JPG'));await zipOut(blobs.map((b,i)=>({blob:b,name:baseName(f)+'-page-'+(i+1)+(isPng?'.png':'.jpg')})),baseName(f)+'-images.zip');return done(blobs.length+' page image(s) created'+(blobs.length>1?' — downloaded as one ZIP file.':'.'))}
   if(id==='compress'){const level=opt('level');const cfg={extreme:{s:.8,q:.45},recommended:{s:1.2,q:.65},low:{s:1.8,q:.85}}[level]||{s:1.2,q:.65};const blobs=await renderPages(raw,cfg.s,'image/jpeg',cfg.q,(i,n)=>tick(i,n,'Compressing PDF'));const src=await PDFDocument.load(raw);const doc=await PDFDocument.create();for(let i=0;i<blobs.length;i++){const img=await doc.embedJpg(new Uint8Array(await blobs[i].arrayBuffer()));const sp=src.getPage(Math.min(i,src.getPageCount()-1));const page=doc.addPage([sp.getWidth(),sp.getHeight()]);page.drawImage(img,{x:0,y:0,width:page.getWidth(),height:page.getHeight()})}const outBytes=await doc.save();
     /* Never hand back a bigger file as the result (v4.5.1): when the
@@ -1445,16 +1521,16 @@ async function processTool(){
     const pct=Math.round((1-outBytes.length/raw.length)*100);return done('Compressed ('+level+'): '+fmt(raw.length)+' to '+fmt(outBytes.length)+' ('+pct+'% smaller). Note: image-based output — text becomes part of the page image.')}
   if(id==='ocr'){
     await loadLib('tesseract');
-    if(!window.Tesseract)throw new Error('OCR library failed to load — check your connection and reload the page.');
+    if(!window.Tesseract)throw userError('OCR library failed to load — check your connection and reload the page.');
     const max=parseInt(opt('pages'))||5;const pdf=await GD({data:raw.slice()}).promise;const n=Math.min(max,pdf.numPages);let allText='';let worker=null;
     const cancelP=new Promise((_,rej)=>{ocrCancelReject=rej});
     try{
-      const startTimeoutP=new Promise((_,rej)=>setTimeout(()=>rej(new Error('OCR could not start — its language data could not be downloaded. Check your connection and try again.')),120000));
+      const startTimeoutP=new Promise((_,rej)=>setTimeout(()=>rej(userError('OCR could not start — its language data could not be downloaded. Check your connection and try again.')),120000));
       worker=await Promise.race([Tesseract.createWorker('eng',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.0.0',langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0',logger:m=>{if(m.status==='recognizing text'&&typeof m.progress==='number'){setProg(.05+(((ocrState.page-1)+m.progress)/n)*.85,'Reading text — page '+ocrState.page+' of '+n+' ('+Math.round(m.progress*100)+'%)')}else if(m.status){setProg(undefined,'OCR: '+m.status+'…')}}}),cancelP,startTimeoutP]);
       ocrWorker=worker;
       for(let i=1;i<=n;i++){if(jobCancelled)throw cancelError();ocrState.page=i;
         const pg=await pdf.getPage(i);const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-        const timeoutP=new Promise((_,rej)=>setTimeout(()=>rej(new Error('OCR timed out on page '+i+' — try fewer pages, or a clearer, smaller scan.')),180000));
+        const timeoutP=new Promise((_,rej)=>setTimeout(()=>rej(userError('OCR timed out on page '+i+' — try fewer pages, or a clearer, smaller scan.')),180000));
         const res=await Promise.race([worker.recognize(c),cancelP,timeoutP]);
         allText+='\n\n--- Page '+i+' ---\n'+res.data.text;tick(i,n,'Reading text (OCR)')}
     } finally {ocrCancelReject=null;if(worker){try{await worker.terminate()}catch(e){}}if(ocrWorker===worker)ocrWorker=null}
@@ -1474,27 +1550,27 @@ async function processTool(){
     if(opened&&!looksEnc)return infoDone('This PDF isn\'t password-protected — there is nothing to unlock. Your file was left unchanged.');
     if(opened&&looksEnc){
       try{const d=await PDFDocument.load(raw,{ignoreEncryption:true});const outBytes=await d.save();const chk=await GD({data:outBytes.slice()}).promise;if(chk.numPages===opened.numPages){download(new Blob([outBytes],{type:'application/pdf'}),baseName(f)+'-unlocked.pdf');return done('Unlocked — protection removed, text preserved.')}}catch(e){/* fall through to password path */}
-      if(!pw)throw new Error('This file\'s protection could not be removed automatically. Enter its current password above and try again — files protected with PDFStow unlock with the password you set on them.');
+      if(!pw)throw userError('This file\'s protection could not be removed automatically. Enter its current password above and try again — files protected with PDFStow unlock with the password you set on them.');
     }
     if(needsPw||looksEnc){
-      if(!pw)throw new Error('This PDF is locked with a password. Enter its current password above — PDFStow can only unlock files you own and know the password for.');
-      let pdf2;try{pdf2=await GD({data:raw.slice(),password:pw}).promise}catch(e){throw new Error('That password didn\'t work. Check it and try again.')}
+      if(!pw)throw userError('This PDF is locked with a password. Enter its current password above — PDFStow can only unlock files you own and know the password for.');
+      let pdf2;try{pdf2=await GD({data:raw.slice(),password:pw}).promise}catch(e){throw userError('That password didn\'t work. Check it and try again.')}
       const doc2=await PDFDocument.create();
       for(let i=1;i<=pdf2.numPages;i++){const pg=await pdf2.getPage(i);const vp=pg.getViewport({scale:2});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));const img=await doc2.embedJpg(new Uint8Array(await blob.arrayBuffer()));const base=pg.getViewport({scale:1});const page=doc2.addPage([base.width,base.height]);page.drawImage(img,{x:0,y:0,width:base.width,height:base.height});tick(i,pdf2.numPages,'Unlocking')}
       await saveDoc(doc2,baseName(f)+'-unlocked.pdf');return done('Unlocked with your password and rebuilt without protection. Note: rebuilt pages are images (text not selectable).')}
     return infoDone('This PDF isn\'t password-protected — there is nothing to unlock. Your file was left unchanged.')}
 
   // pdf-lib tools
-  let doc;try{doc=await PDFDocument.load(raw,{ignoreEncryption:id==='repair'})}catch(e){if(id==='repair')throw new Error('This file is too damaged to fix in the browser — your original file is unchanged.');if(id==='pdf-editor'&&peFail==='password')throw new Error('This PDF is password-protected — take the protection off first (the Unlock PDF tool can help if you know the password), then edit it.');throw e}
+  let doc;try{doc=await PDFDocument.load(raw,{ignoreEncryption:id==='repair'})}catch(e){if(id==='repair')throw userError('This file is too damaged to fix in the browser — your original file is unchanged.');if(id==='pdf-editor'&&peFail==='password')throw userError('This PDF is password-protected — take the protection off first (the Unlock PDF tool can help if you know the password), then edit it.');throw e}
   const total=doc.getPageCount();
   if(id==='pdf-editor'){
-    if(!pe)throw new Error(peFail==='password'?'This PDF is password-protected — take the protection off first (the Unlock PDF tool can help if you know the password), then edit it.':'The editor preview did not open — choose the PDF again and wait for the preview before saving.');
-    if(!pe.ops.length&&!pe.pn.on)throw new Error('Make at least one change first — edit a line, add text, an image, a signature or a highlight — or turn on page numbers.');
+    if(!pe)throw userError(peFail==='password'?'This PDF is password-protected — take the protection off first (the Unlock PDF tool can help if you know the password), then edit it.':'The editor preview did not open — choose the PDF again and wait for the preview before saving.');
+    if(!pe.ops.length&&!pe.pn.on)throw userError('Make at least one change first — edit a line, add text, an image, a signature or a highlight — or turn on page numbers.');
     const fontCache={};const getFont=async key=>{if(!fontCache[key])fontCache[key]=await doc.embedFont(StandardFonts[key]);return fontCache[key]};
     let peFormSeq=0,peFormOk=0,peFormFail=0,peLinkOk=0;
     for(const op of pe.ops){const p=doc.getPage(op.page);const {width:W,height:H}=p.getSize();
-      if(op.type==='edit'){const font=await getFont(op.fontStd);const pad=op.size*.14;const ecx=op.cfx!==undefined?op.cfx:op.fx,ect=op.cTop!==undefined?op.cTop:op.fTop;p.drawRectangle({x:ecx*W,y:H-(ect+op.fh)*H-pad,width:op.fw*W,height:op.fh*H+pad*2,color:rgb(op.cover[0],op.cover[1],op.cover[2])});p.drawText(op.newText,{x:op.fx*W,y:H-op.fBase*H,size:op.size,font,color:rgb(op.color[0],op.color[1],op.color[2])})}
-      else if(op.type==='text'){const font=await getFont(op.bold?'HelveticaBold':'Helvetica');p.drawText(op.text,{x:op.fx*W,y:H-op.fBase*H,size:op.size,font,color:rgb(op.color[0],op.color[1],op.color[2])})}
+      if(op.type==='edit'){const font=await fontForText(doc,op.newText,await getFont(op.fontStd));/* ₹/✓ switch the whole string to wide DejaVu; WinAnsi text keeps the closest standard font, no lazy load */const pad=op.size*.14;const ecx=op.cfx!==undefined?op.cfx:op.fx,ect=op.cTop!==undefined?op.cTop:op.fTop;p.drawRectangle({x:ecx*W,y:H-(ect+op.fh)*H-pad,width:op.fw*W,height:op.fh*H+pad*2,color:rgb(op.cover[0],op.cover[1],op.cover[2])});p.drawText(op.newText,{x:op.fx*W,y:H-op.fBase*H,size:op.size,font,color:rgb(op.color[0],op.color[1],op.color[2])})}
+      else if(op.type==='text'){const font=await fontForText(doc,op.text,await getFont(op.bold?'HelveticaBold':'Helvetica'));/* same ₹/✓ wide-font switch as edit ops */p.drawText(op.text,{x:op.fx*W,y:H-op.fBase*H,size:op.size,font,color:rgb(op.color[0],op.color[1],op.color[2])})}
       else if(op.type==='image'){const img=op.format==='png'?await doc.embedPng(op.bytes):await doc.embedJpg(op.bytes);p.drawImage(img,{x:op.fx*W,y:H-(op.fy+op.fh)*H,width:op.fw*W,height:op.fh*H})}
       else if(op.type==='mark'){if(op.style==='highlight'){const c=PE_HL_COLORS[op.color].rgb;p.drawRectangle({x:op.fx*W,y:H-(op.fy+op.fh)*H,width:op.fw*W,height:op.fh*H,color:rgb(c[0],c[1],c[2]),opacity:.35})}
         else{const c=[PE_TXT_COLORS[0],PE_TXT_COLORS[3],PE_TXT_COLORS[1]][op.color].rgb;const y=op.style==='underline'?H-(op.fy+op.fh)*H+1:H-(op.fy+op.fh/2)*H;p.drawLine({start:{x:op.fx*W,y},end:{x:(op.fx+op.fw)*W,y},thickness:Math.max(1.1,op.fh*H*.07),color:rgb(c[0],c[1],c[2])})}}
@@ -1514,12 +1590,12 @@ async function processTool(){
     }
     if(pe.pn.on){const font=await getFont('Helvetica');doc.getPages().forEach((p,i)=>{const {width:W}=p.getSize();const label=String(pe.pn.start+i);const tw=font.widthOfTextAtSize(label,10);let x=(W-tw)/2;if(pe.pn.pos==='bottom-left')x=36;if(pe.pn.pos==='bottom-right')x=W-tw-36;p.drawText(label,{x,y:24,size:10,font,color:rgb(.25,.25,.25)})})}
     const nChanges=pe.ops.length+(pe.pn.on?1:0);await saveDoc(doc,baseName(f)+'-edited.pdf');return done('Your edited PDF is ready — '+nChanges+' change'+(nChanges===1?'':'s')+' applied.'+(peFormOk?' It includes '+peFormOk+' fillable form field'+(peFormOk===1?'':'s')+'.':'')+(peFormFail?' ('+peFormFail+' form field'+(peFormFail===1?'':'s')+' could not be added.)':'')+(peLinkOk?' '+peLinkOk+' clickable link'+(peLinkOk===1?'':'s')+' added.':''))}
-  if(id==='split'){const items=[];if(opt('mode')==='pick'){if(!(pm&&pm.mode==='pick'&&pm.sel.size))throw new Error('Tap at least one page in the preview above first.');const idx=[...pm.sel].sort((a,b)=>a-b);const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-picked.pdf');return done('Extracted '+idx.length+' picked page(s) as one PDF.')}if(opt('mode')==='each'){for(let i=0;i<total;i++){const d=await PDFDocument.create();const [p]=await d.copyPages(doc,[i]);d.addPage(p);items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-page-'+(i+1)+'.pdf'});tick(i+1,total,'Splitting PDF')}}else{const ranges=opt('ranges').split(',').map(s=>s.trim()).filter(Boolean);for(let r=0;r<ranges.length;r++){const idx=parseRanges(ranges[r],total);if(!idx||!idx.length)continue;const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-part-'+(r+1)+'.pdf'})}}if(!items.length)throw new Error('No valid ranges — check the ranges under Advanced options (e.g. 1-3, 4-6).');await zipOut(items,baseName(f)+'-split.zip');return done('Split into '+items.length+' file(s)'+(items.length>1?' — downloaded as one ZIP file.':'.'))}
-  if(id==='remove-pages'){const rm=new Set((pm&&pm.mode==='remove'&&pm.sel.size)?[...pm.sel]:(parseRanges(opt('pages'),total)||[]));if(!rm.size)throw new Error('Tap pages in the preview above to mark them for removal — or type page numbers under Advanced options.');if(rm.size>=total)throw new Error('You cannot remove every page — keep at least one.');const keep=doc.getPageIndices().filter(i=>!rm.has(i));const nd=await PDFDocument.create();(await nd.copyPages(doc,keep)).forEach(p=>nd.addPage(p));await saveDoc(nd,baseName(f)+'-trimmed.pdf');return done('Removed '+rm.size+' page(s). '+keep.length+' remain.')}
-  if(id==='extract-pages'){let idx=null;if(pm&&pm.mode==='extract'&&pm.sel.size)idx=[...pm.sel].sort((a,b)=>a-b);else if(opt('pages').trim())idx=parseRanges(opt('pages'),total);if(!idx||!idx.length)throw new Error('Tap at least one page in the preview above first — or type page numbers under Advanced options.');const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-extract.pdf');return done('Extracted '+idx.length+' page(s) into a new PDF.')}
+  if(id==='split'){const items=[];if(opt('mode')==='pick'){if(!(pm&&pm.mode==='pick'&&pm.sel.size))throw userError('Tap at least one page in the preview above first.');const idx=[...pm.sel].sort((a,b)=>a-b);const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-picked.pdf');return done('Extracted '+idx.length+' picked page(s) as one PDF.')}if(opt('mode')==='each'){for(let i=0;i<total;i++){const d=await PDFDocument.create();const [p]=await d.copyPages(doc,[i]);d.addPage(p);items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-page-'+(i+1)+'.pdf'});tick(i+1,total,'Splitting PDF')}}else{const ranges=opt('ranges').split(',').map(s=>s.trim()).filter(Boolean);for(let r=0;r<ranges.length;r++){const idx=parseRanges(ranges[r],total);if(!idx||!idx.length)continue;const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-part-'+(r+1)+'.pdf'})}}if(!items.length)throw userError('No valid ranges — check the ranges under Advanced options (e.g. 1-3, 4-6).');await zipOut(items,baseName(f)+'-split.zip');return done('Split into '+items.length+' file(s)'+(items.length>1?' — downloaded as one ZIP file.':'.'))}
+  if(id==='remove-pages'){const rm=new Set((pm&&pm.mode==='remove'&&pm.sel.size)?[...pm.sel]:(parseRanges(opt('pages'),total)||[]));if(!rm.size)throw userError('Tap pages in the preview above to mark them for removal — or type page numbers under Advanced options.');if(rm.size>=total)throw userError('You cannot remove every page — keep at least one.');const keep=doc.getPageIndices().filter(i=>!rm.has(i));const nd=await PDFDocument.create();(await nd.copyPages(doc,keep)).forEach(p=>nd.addPage(p));await saveDoc(nd,baseName(f)+'-trimmed.pdf');return done('Removed '+rm.size+' page(s). '+keep.length+' remain.')}
+  if(id==='extract-pages'){let idx=null;if(pm&&pm.mode==='extract'&&pm.sel.size)idx=[...pm.sel].sort((a,b)=>a-b);else if(opt('pages').trim())idx=parseRanges(opt('pages'),total);if(!idx||!idx.length)throw userError('Tap at least one page in the preview above first — or type page numbers under Advanced options.');const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-extract.pdf');return done('Extracted '+idx.length+' page(s) into a new PDF.')}
   if(id==='organize'){
-    if(pm&&pm.mode==='organize'){const seq=pm.order.filter(i=>i<0||!pm.deleted.has(i));if(!seq.length)throw new Error('Every page was removed — keep at least one page.');const d=await PDFDocument.create();let lastSize=[595,842];for(const ix of seq){if(ix<0){d.addPage(lastSize)}else{const [p]=await d.copyPages(doc,[ix]);d.addPage(p);lastSize=[p.getWidth(),p.getHeight()]}}await saveDoc(d,baseName(f)+'-reordered.pdf');return done('New document saved with '+seq.length+' page(s)'+(pm.deleted.size?' — '+pm.deleted.size+' page(s) removed':'')+(pm.blanks?' — including '+pm.blanks+' blank page(s)':'')+'.')}
-    const idx=parseRanges(opt('order'),total);if(!idx||idx.length!==total)throw new Error('Order must list every page exactly once (1 to '+total+').');const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-reordered.pdf');return done('Pages reordered.')}
+    if(pm&&pm.mode==='organize'){const seq=pm.order.filter(i=>i<0||!pm.deleted.has(i));if(!seq.length)throw userError('Every page was removed — keep at least one page.');const d=await PDFDocument.create();let lastSize=[595,842];for(const ix of seq){if(ix<0){d.addPage(lastSize)}else{const [p]=await d.copyPages(doc,[ix]);d.addPage(p);lastSize=[p.getWidth(),p.getHeight()]}}await saveDoc(d,baseName(f)+'-reordered.pdf');return done('New document saved with '+seq.length+' page(s)'+(pm.deleted.size?' — '+pm.deleted.size+' page(s) removed':'')+(pm.blanks?' — including '+pm.blanks+' blank page(s)':'')+'.')}
+    const idx=parseRanges(opt('order'),total);if(!idx||idx.length!==total)throw userError('Order must list every page exactly once (1 to '+total+').');const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-reordered.pdf');return done('Pages reordered.')}
   if(id==='rotate'){
     /* Snapshot the thumbnail rotations up front (audit fix #2): the run then
        depends only on local state — plus the global busy-lock and error
@@ -1536,19 +1612,19 @@ async function processTool(){
     await saveDoc(doc,baseName(f)+'-cropped.pdf');return done('Cropped all pages to your selection.')}
   if(id==='repair'){await saveDoc(doc,baseName(f)+'-repaired.pdf');return done('Repaired / cleanly re-saved. Pages: '+total+'. If the original already opened fine, it may not have needed repair.')}
   if(id==='page-numbers'){const font=await doc.embedFont(StandardFonts.Helvetica);const pos=opt('position'),fmtOpt=opt('format'),first=parseInt(opt('first'))||1;doc.getPages().forEach((p,i)=>{const {width,height}=p.getSize();const num=first+i;const label=fmtOpt==='n'?String(num):fmtOpt==='Page n'?'Page '+num:num+' / '+(first+total-1);const tw=font.widthOfTextAtSize(label,10);let x=(width-tw)/2;if(pos.includes('left'))x=36;if(pos.includes('right'))x=width-tw-36;let y=24;if(pos.startsWith('top'))y=height-30;else if(pos.startsWith('middle'))y=height/2;p.drawText(label,{x,y,size:10,font,color:rgb(.25,.25,.25)})});await saveDoc(doc,baseName(f)+'-numbered.pdf');return done('Page numbers added — starting at '+first+', at the '+POS_WORDS[pos]+' of every page.')}
-  if(id==='watermark'){const font=await doc.embedFont(StandardFonts.HelveticaBold);const text=opt('text').trim();if(!text)throw new Error('Type the watermark text first.');const size=parseFloat(opt('size'))||42;const op=Math.min(.6,Math.max(.05,parseFloat(opt('opacity'))||.25));const pos=opt('position');const ang=pos==='center'?35:0,th=ang*Math.PI/180,cos=Math.cos(th),sin=Math.sin(th);doc.getPages().forEach(p=>{const {width,height}=p.getSize();let sz=size,tw=font.widthOfTextAtSize(text,sz);if(tw>width-48){sz=size*(width-48)/tw;tw=font.widthOfTextAtSize(text,sz)}let cx=width/2;if(pos.includes('left'))cx=tw/2+36;if(pos.includes('right'))cx=width-tw/2-36;let cy=height/2;if(pos.startsWith('top'))cy=height-sz*.8;if(pos.startsWith('bottom'))cy=sz*.9;const ox=tw/2,oy=sz*.35;p.drawText(text,{x:cx-(cos*ox-sin*oy),y:cy-(sin*ox+cos*oy),size:sz,font,color:rgb(.55,.6,.7),opacity:op,rotate:degrees(ang)})});const outBytes=await doc.save();download(new Blob([outBytes],{type:'application/pdf'}),baseName(f)+'-watermarked.pdf');const prevHtml=await firstPagePreview(outBytes);return done('Watermark added at the '+POS_WORDS[pos]+' of every page.',prevHtml)}
+  if(id==='watermark'){let font=await doc.embedFont(StandardFonts.HelveticaBold);const text=opt('text').trim();if(!text)throw userError('Type the watermark text first.');font=await fontForText(doc,text,font);/* ₹/✓ switch to wide DejaVu; ASCII stays HelveticaBold, no lazy load */const size=parseFloat(opt('size'))||42;const op=Math.min(.6,Math.max(.05,parseFloat(opt('opacity'))||.25));const pos=opt('position');const ang=pos==='center'?35:0,th=ang*Math.PI/180,cos=Math.cos(th),sin=Math.sin(th);doc.getPages().forEach(p=>{const {width,height}=p.getSize();let sz=size,tw=font.widthOfTextAtSize(text,sz);if(tw>width-48){sz=size*(width-48)/tw;tw=font.widthOfTextAtSize(text,sz)}let cx=width/2;if(pos.includes('left'))cx=tw/2+36;if(pos.includes('right'))cx=width-tw/2-36;let cy=height/2;if(pos.startsWith('top'))cy=height-sz*.8;if(pos.startsWith('bottom'))cy=sz*.9;const ox=tw/2,oy=sz*.35;p.drawText(text,{x:cx-(cos*ox-sin*oy),y:cy-(sin*ox+cos*oy),size:sz,font,color:rgb(.55,.6,.7),opacity:op,rotate:degrees(ang)})});const outBytes=await doc.save();download(new Blob([outBytes],{type:'application/pdf'}),baseName(f)+'-watermarked.pdf');const prevHtml=await firstPagePreview(outBytes);return done('Watermark added at the '+POS_WORDS[pos]+' of every page.',prevHtml)}
   if(id==='edit-pdf'||id==='annotate'){
-    const text=opt('text').trim();if(!text)throw new Error(id==='edit-pdf'?'Type the text you want to add first.':'Type your note text first.');
+    const text=opt('text').trim();if(!text)throw userError(id==='edit-pdf'?'Type the text you want to add first.':'Type your note text first.');
     let pi=(parseInt(opt('page'))||1)-1;let px=50,py=700,rect=null,textRot=0;
     if(ed&&ed.kind===id){
-      if(id==='edit-pdf'){if(!ed.marker)throw new Error('Click on the page preview above to choose where the text goes.');pi=ed.marker.page;const pt=displayToPdfPoint(doc.getPage(pi),ed.marker.fx,ed.marker.fy);px=pt.x;py=pt.y;textRot=pt.rot}
-      if(id==='annotate'){if(!ed.rect)throw new Error('Drag a rectangle on the page preview above to place your note.');pi=ed.rect.page;const pg=doc.getPage(pi);const c1=displayToPdfPoint(pg,ed.rect.fx,ed.rect.fy),c2=displayToPdfPoint(pg,ed.rect.fx+ed.rect.fw,ed.rect.fy+ed.rect.fh);rect={x:Math.min(c1.x,c2.x),y:Math.min(c1.y,c2.y),w:Math.abs(c2.x-c1.x),h:Math.abs(c2.y-c1.y),rot:c1.rot}}}
-    if(pi<0||pi>=total)throw new Error('Page out of range.');const p=doc.getPage(pi);let font=await doc.embedFont(StandardFonts.Helvetica);font=await fontForText(doc,text,font);
+      if(id==='edit-pdf'){if(!ed.marker)throw userError('Click on the page preview above to choose where the text goes.');pi=ed.marker.page;const pt=displayToPdfPoint(doc.getPage(pi),ed.marker.fx,ed.marker.fy);px=pt.x;py=pt.y;textRot=pt.rot}
+      if(id==='annotate'){if(!ed.rect)throw userError('Drag a rectangle on the page preview above to place your note.');pi=ed.rect.page;const pg=doc.getPage(pi);const c1=displayToPdfPoint(pg,ed.rect.fx,ed.rect.fy),c2=displayToPdfPoint(pg,ed.rect.fx+ed.rect.fw,ed.rect.fy+ed.rect.fh);rect={x:Math.min(c1.x,c2.x),y:Math.min(c1.y,c2.y),w:Math.abs(c2.x-c1.x),h:Math.abs(c2.y-c1.y),rot:c1.rot}}}
+    if(pi<0||pi>=total)throw userError('Page out of range.');const p=doc.getPage(pi);let font=await doc.embedFont(StandardFonts.Helvetica);font=await fontForText(doc,text,font);
     if(id==='annotate'){const lines0=wrapText(text,font,11,Math.max(40,(rect?rect.w:220)-16));const w=rect?rect.w:Math.max(140,Math.min(320,font.widthOfTextAtSize(text,11)+24)),h=rect?rect.h:Math.max(30,lines0.length*13+14),x=rect?rect.x:50,y=rect?rect.y:650;const lines=wrapText(text,font,11,Math.max(40,w-16));p.drawRectangle({x,y,width:w,height:h,color:rgb(1,.93,.55),opacity:.95});const rot=rect?rect.rot:0;const {width:pW,height:pH}=p.getSize();const dW=(rot===90||rot===270)?pH:pW,dH=(rot===90||rot===270)?pW:pH;lines.forEach((l,li)=>{const lp=rect?displayToPdfPoint(p,ed.rect.fx+8/dW,ed.rect.fy+(15+li*13)/dH):{x:x+8,y:y+h-15-li*13,rot:0};p.drawText(l,{x:lp.x,y:lp.y,size:11,font,color:rgb(.05,.05,.05),rotate:degrees(rot)})});await saveDoc(doc,baseName(f)+'-annotated.pdf');return done('Note added to page '+(pi+1)+(rect?' where you drew it.':'.'))}
     const size=parseFloat(opt('size'))||18;
     drawWrappedText(p,text,font,size,px,py,textRot,rgb(.05,.05,.05));
     await saveDoc(doc,baseName(f)+'-edited.pdf');return done('Text added to page '+(pi+1)+(ed&&ed.marker?' where you clicked.':'.'))}
-  if(id==='sign-pdf'){if(!sigDrawn||!sigArt)throw new Error('Create your signature first — draw it, type it, or upload a picture — then drag it into place on the preview.');
+  if(id==='sign-pdf'){if(!sigDrawn||!sigArt)throw userError('Create your signature first — draw it, type it, or upload a picture — then drag it into place on the preview.');
     const blob=await new Promise(r=>sigArt.toBlob(r,'image/png'));const img=await doc.embedPng(new Uint8Array(await blob.arrayBuffer()));const aspect=sigArt.height/sigArt.width;
     let pi=total-1,x=null,y=null,wPt=180;
     if(ed&&ed.kind==='sign-pdf'){pi=Math.min(ed.page,total-1);const s=doc.getPage(pi).getSize();wPt=ed.signW*s.width;x=ed.signPos.fx*s.width;y=s.height-ed.signPos.fy*s.height-wPt*aspect}
@@ -1557,7 +1633,7 @@ async function processTool(){
     if($('sigDate')&&$('sigDate').checked){const font=await doc.embedFont(StandardFonts.Helvetica);const dstr=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});let dx=x+wPt+10,dy=y+2;if(dx+font.widthOfTextAtSize(dstr,11)>s2.width-8){dx=x;dy=y-16}if(dy<8)dy=y+wPt*aspect+6;p.drawText(dstr,{x:dx,y:dy,size:11,font,color:rgb(.1,.1,.1)})}
     await saveDoc(doc,baseName(f)+'-signed.pdf');return done('Signature stamped on page '+(pi+1)+' where you placed it.')}
   if(id==='redact'){
-    if(!ed||ed.kind!=='redact'||!ed.boxes.length)throw new Error('Draw at least one black-out box on the preview first — nothing is redacted until you do.');
+    if(!ed||ed.kind!=='redact'||!ed.boxes.length)throw userError('Draw at least one black-out box on the preview first — nothing is redacted until you do.');
     /* TRUE redaction (audit fix #1): every page carrying a box is re-rendered
        to an image with the boxes burned in, and the page is REPLACED by that
        image — the original text layer ceases to exist. Untouched pages are
@@ -1570,13 +1646,13 @@ async function processTool(){
       tick(i+1,total,'Redacting')}
     await saveDoc(out,baseName(f)+'-redacted.pdf');return done('Redacted '+ed.boxes.length+' area(s) on '+Object.keys(byPage).length+' page(s). Those pages were flattened into images, so the hidden text is permanently removed — it cannot be copied back out.')}
   if(id==='metadata'){
-    if(!metaLoaded&&!opt('clearmeta'))throw new Error('We could not read this file\'s current metadata, so nothing was changed — the file may be damaged or password-protected.');
+    if(!metaLoaded&&!opt('clearmeta'))throw userError('We could not read this file\'s current metadata, so nothing was changed — the file may be damaged or password-protected.');
     if(opt('clearmeta')){doc.setTitle('');doc.setAuthor('');doc.setSubject('');doc.setKeywords([]);await saveDoc(doc,baseName(f)+'-metadata.pdf');return done('All metadata cleared and saved.')}
     doc.setTitle(opt('title'));doc.setAuthor(opt('author'));doc.setSubject(opt('subject'));const kw=opt('keywords').trim();doc.setKeywords(kw?kw.split(',').map(s=>s.trim()).filter(Boolean):[]);
     await saveDoc(doc,baseName(f)+'-metadata.pdf');return done('Metadata saved — Title: “'+(opt('title')||'—')+'”, Author: “'+(opt('author')||'—')+'”.')}
-  if(id==='protect'){if(!opt('password'))throw new Error('Enter a password.');if(opt('password')!==opt('confirm'))throw new Error('Passwords do not match.');if(typeof doc.encrypt!=='function')throw new Error('Encryption engine unavailable in this build.');doc.encrypt({userPassword:opt('password'),ownerPassword:opt('password'),permissions:{printing:'highResolution',modifying:false,copying:false,annotating:false,fillingForms:false,contentAccessibility:true,documentAssembly:false}});await saveDoc(doc,baseName(f)+'-protected.pdf');return done('PDF encrypted with your password. Keep it safe — it cannot be recovered if forgotten.')}
-  if(id==='unlock'){throw new Error('Unlock is handled earlier in the pipeline.')}
-  throw new Error('Unknown tool.');
+  if(id==='protect'){if(!opt('password'))throw userError('Enter a password.');if(opt('password')!==opt('confirm'))throw userError('Passwords do not match.');if(typeof doc.encrypt!=='function')throw userError('Encryption engine unavailable in this build.');doc.encrypt({userPassword:opt('password'),ownerPassword:opt('password'),permissions:{printing:'highResolution',modifying:false,copying:false,annotating:false,fillingForms:false,contentAccessibility:true,documentAssembly:false}});await saveDoc(doc,baseName(f)+'-protected.pdf');return done('PDF encrypted with your password. Keep it safe — it cannot be recovered if forgotten.')}
+  if(id==='unlock'){throw userError('Unlock is handled earlier in the pipeline.')}
+  throw userError('Unknown tool.');
 }
 async function makeDocx(pages,title){
   const escx=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');

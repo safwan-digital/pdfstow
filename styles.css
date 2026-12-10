@@ -248,3 +248,7 @@
 .sistertools{margin:8px 0 0}
 .sistertools a{color:var(--accent);font-weight:600;text-decoration:none}
 .sistertools a:hover{text-decoration:underline}
+
+/* One-line deal under the dropzone (2026-12-10): small muted promise line,
+   same voice as the accept hint — no new design elements. */
+.deal-line{margin:10px 2px 0;color:var(--muted);font-size:var(--fs-2);text-align:center}
