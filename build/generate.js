@@ -77,7 +77,7 @@ for (const t of TOOLS) {
   const know = t.know.map(s => `      <li>${esc(s)}</li>`).join('\n');
   const faqs = t.faqs.map(f => `    <div class="faqitem"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join('\n');
   const mid = (t.mid || []).map(s => `  <section class="seo glass">\n    <h2>${esc(s.h)}</h2>\n${s.ps.map(p => `    <p>${esc(p)}</p>`).join('\n')}\n  </section>`).join('\n');
-  const rel = t.related.map(s => `<a href="/${s}/">${esc(nameOf(s))}</a>`).join('');
+  const rel = t.related.map(s => `<a href="/${s}/">${esc(nameOf(s))}</a>`).join('') + (t.extraLinks||[]).map(r => `<a href="${r[0]}">${esc(r[1])}</a>`).join('');
   const main = `<main class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span class="sep" aria-hidden="true">/</span> <span>${esc(t.h1)}</span></nav>
   <div class="toolpage-head">
