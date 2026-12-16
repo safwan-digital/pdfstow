@@ -1,9 +1,9 @@
 # PDFStow
 
-> PDFStow is a free set of 32 PDF tools that runs entirely in your web browser. Your files are never uploaded — every tool works on your own device. No sign-up, no install, no watermark. PDFStow is made by Safwan Digital.
+> PDFStow is a free set of 32+ PDF tools that runs entirely in your web browser. Your files are never uploaded — every tool works on your own device. No sign-up, no install, no watermark. PDFStow is made by Safwan Digital.
 
 Key facts:
-- Price: free. All 32 tools, no paid tier.
+- Price: free. All 32+ tools, no paid tier.
 - Privacy: files are processed 100% in the browser and never leave the user's device. There is no server upload, no account, and no file storage.
 - Works on phone, tablet and desktop in a modern web browser. English only.
 - Source code is public on GitHub, so the no-upload claim can be checked by anyone.
@@ -61,12 +61,22 @@ Key facts:
 - [Compare PDF](https://pdfstow.com/compare-pdf/): See the text differences between two PDFs.
 - [Summarize PDF](https://pdfstow.com/summarize-pdf/): Get a short summary of a PDF's text.
 
+## Blog
+
+- [PDFStow Blog](https://pdfstow.com/blog/): Plain-words guides to everyday PDF tasks.
+- [How to compress a PDF to 200KB without uploading it](https://pdfstow.com/blog/compress-pdf-to-200kb/): Honest steps for 200KB upload limits, and what to do if a file will not go that small.
+
+## Compare and choose
+
+- [PDFStow vs iLovePDF](https://pdfstow.com/pdfstow-vs-ilovepdf/): Honest comparison — uploads vs no uploads, free limits, sign-up and price.
+- [PDF editor without uploading](https://pdfstow.com/pdf-editor-without-uploading/): How to edit a PDF in your browser so the document never leaves your device.
+
 ## About and trust
 
-- [All PDFStow tools](https://pdfstow.com/tools/): The full list of 32 tools.
+- [All PDFStow tools](https://pdfstow.com/tools/): The full list of 32+ tools.
 - [About, Privacy and Terms](https://pdfstow.com/trust/): How PDFStow works, why files are never uploaded, and the terms of use. PDFStow is made by Safwan Digital (safwan.digital). Contact: Instagram @safwan.digital or the GitHub repo.
 - [Source code on GitHub](https://github.com/safwan-digital/aurelia-pdf): The complete public source code — the no-upload claim can be verified here.
 
 ## Optional
 
-- [PDFStow home](https://pdfstow.com/): Start page with search across all 32 tools.
+- [PDFStow home](https://pdfstow.com/): Start page with search across all 32+ tools.

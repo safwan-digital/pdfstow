@@ -289,15 +289,195 @@ fs.writeFileSync(path.join(ROOT, 'text-to-pdf', 'index.html'), `<!doctype html>
 `);
 console.log('text-to-pdf stub written');
 
-/* ---- sitemap.xml (37 URLs) ---- */
+
+/* ---- comparison / answer pages (SEO/AEO/GEO, 2026-12-16) ---- */
+const compareStyle = `<style>
+.cmp table{width:100%;min-width:540px;border-collapse:collapse;margin:0 0 12px;font-size:15px}
+.cmp th,.cmp td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--stroke);vertical-align:top;line-height:1.55}
+.cmp th{color:var(--ink)}
+.cmp td{color:var(--muted)}
+.cmp td strong{color:var(--ink)}
+.cmp .tblwrap{overflow-x:auto}
+</style>`;
+function comparePage({ slug, title, desc, h1, answer, sections, faqs, related }) {
+  const faqLd = ldjson({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
+  const head = trustHead(title, desc, slug).replace('</head>', `${compareStyle}\n<script type="application/ld+json">\n${faqLd}\n</script>\n</head>`);
+  const secs = sections.map(x => `    <section class="glass">\n      <h2>${esc(x.h)}</h2>\n${x.html}\n    </section>`).join('\n');
+  const faqHtml = faqs.map(f => `      <div class="faqitem"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join('\n');
+  const rel = related.map(r => `<a href="/${r[0]}/">${esc(r[1])}</a>`).join('');
+  const page = `${head}
+<body>
+${sprite}
+${trustHeader}
+<main>
+  <div class="backrow"><a class="backlink" href="/"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-arrow-left"/></svg> Back to the tools</a></div>
+  <div class="trust cmp">
+    <section class="glass">
+      <h1>${esc(h1)}</h1>
+      <p>${esc(answer)}</p>
+    </section>
+${secs}
+    <section class="glass">
+      <h2>Questions</h2>
+${faqHtml}
+    </section>
+    <section class="glass">
+      <h2>Try the tools</h2>
+      <div class="relrow">${rel}</div>
+    </section>
+  </div>
+</main>
+${footer}
+${trustThemeScript}
+</body>
+</html>
+`;
+  const dir = path.join(ROOT, slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), page);
+}
+const cmpTable = rows => `      <div class="tblwrap"><table>\n${rows.map((r, i) => `        <tr>${r.map(c => i === 0 ? `<th>${c}</th>` : `<td>${c}</td>`).join('')}</tr>`).join('\n')}\n      </table></div>`;
+comparePage({
+  slug: 'pdfstow-vs-ilovepdf',
+  title: 'PDFStow vs iLovePDF — Honest Comparison | PDFStow',
+  desc: 'PDFStow vs iLovePDF, compared honestly: uploads vs no uploads, free limits, sign-up and price. PDFStow runs in your browser; iLovePDF processes on its servers.',
+  h1: 'PDFStow vs iLovePDF',
+  answer: 'The short answer: iLovePDF is the bigger, older service with more tools, and it processes your files on its servers with free-plan limits. PDFStow is smaller and newer, but every tool runs entirely in your browser — your files are never uploaded — with no account and no paid tier. If privacy or free limits matter most, PDFStow fits; if you need a tool PDFStow does not have, iLovePDF may.',
+  sections: [
+    { h: 'Side by side', html: cmpTable([
+      ['', 'PDFStow', 'iLovePDF'],
+      ['<strong>Where files are processed</strong>', 'In your browser, on your device. Files are never uploaded.', 'On iLovePDF servers — you upload the file and download the result.'],
+      ['<strong>Account</strong>', 'None. No sign-up for any tool.', 'Free use is offered; Premium is an account plan.'],
+      ['<strong>Price</strong>', 'Free. All 32+ tools, no paid tier, no watermark.', 'Free plan with limited document processing; Premium listed at $5/month billed annually ($60/year) on their pricing page, checked December 2026.'],
+      ['<strong>Free limits</strong>', 'No task or file-count limits. Very large files are limited by your device, not by a plan.', 'Free plan limits batch sizes and file sizes per task (for example, fewer files per merge or compress task); Premium removes those limits.'],
+      ['<strong>Tools</strong>', '32+ tools: merge, split, compress, edit text, OCR, sign, redact and more. Some Office conversions are text-based Beta.', 'A larger catalog, including tools PDFStow does not offer, such as PDF to PowerPoint, PDF/A and Translate.'],
+      ['<strong>Editing existing text</strong>', 'Yes, free — field by field in the PDF Editor. Edits cover the old words; they do not erase them.', 'Edit PDF is included in the free plan, with free-plan file limits.'],
+      ['<strong>Open source</strong>', 'Yes — the full source code is public on GitHub, so the no-upload claim can be checked.', 'No.'],
+      ['<strong>Ads</strong>', 'No advertising.', 'Premium is sold as ad-free.'],
+    ]) + '\n      <p>iLovePDF details above are from their public pricing page, checked in December 2026. Plans and limits can change — check their site for the latest.</p>' },
+    { h: 'When PDFStow is the better pick', html: '      <p>Choose PDFStow when the document is private — contracts, IDs, bank statements, medical forms — and you do not want it on anyone\u2019s server. Choose it when you hit a free limit elsewhere: there is no task counter, no batch cap and no account wall here. And choose it when you want proof, not promises: the source code is public, so anyone can verify that files never leave the device.</p>' },
+    { h: 'When iLovePDF is the better pick', html: '      <p>Honestly: iLovePDF has tools PDFStow does not — PDF to PowerPoint, PDF/A conversion, translation, and server-side processing that can handle very large files your device might struggle with. It is also the more established service, with desktop and mobile apps on Premium. If you need one of those tools, or your file is too big for your browser, iLovePDF is a reasonable choice — just know the file is uploaded to their servers.</p>' },
+    { h: 'The privacy difference, in plain words', html: '      <p>With a server-based tool, your document travels to a company\u2019s computer, is processed there, and comes back. Good companies encrypt that journey and delete files afterwards, but you are trusting their word and their security. With PDFStow there is no journey: the tool code comes to your browser, the work happens on your device, and the file never moves. For everyday documents either way works; for sensitive ones, not uploading is simply one less risk.</p>' },
+  ],
+  faqs: [
+    { q: 'Is PDFStow really free, with no catch?', a: 'Yes. All 32+ tools are free, with no account, no trial, no watermark and no paid tier. The tools run in your browser, which is also why there are no server costs to pass on.' },
+    { q: 'Does iLovePDF upload my files?', a: 'Yes — iLovePDF processes documents on its servers, so files are uploaded for processing and the result is downloaded. Their pricing page describes regional file processing and encrypted handling. PDFStow never uploads: processing happens in your browser.' },
+    { q: 'Can PDFStow replace iLovePDF for everything?', a: 'For the common jobs — merge, split, compress, convert, edit, sign, OCR — yes for most people. iLovePDF still offers some tools PDFStow does not, such as PDF to PowerPoint, PDF/A and Translate, and server processing for very large files.' },
+    { q: 'Which is better for private documents?', a: 'PDFStow, because the file never leaves your device. There is nothing to intercept, store or leak, and the public source code lets anyone check that claim.' },
+  ],
+  related: [['merge-pdf', 'Merge PDF'], ['compress-pdf', 'Compress PDF'], ['pdf-editor', 'PDF Editor'], ['ocr-pdf', 'OCR PDF'], ['pdf-editor-without-uploading', 'PDF editor without uploading']],
+});
+comparePage({
+  slug: 'pdf-editor-without-uploading',
+  title: 'PDF Editor Without Uploading — Free, No Sign-Up | PDFStow',
+  desc: 'Edit a PDF without uploading it: change words, add text, sign and redact in your browser. Free, no sign-up — your document never leaves your device.',
+  h1: 'PDF editor without uploading',
+  answer: 'Most online PDF editors work by uploading your document to their server. PDFStow\u2019s PDF Editor runs entirely in your browser instead: you change the words field by field, add text, images and a signature, and save — and the file never leaves your device. It is free, with no sign-up and no watermark.',
+  sections: [
+    { h: 'How to edit a PDF without uploading it', html: '      <p>1. Open the <a href="/pdf-editor/">PDF Editor</a> and add your PDF from your device.</p>\n      <p>2. Tap a field to retype its words, or use the tools above the page — Add text, Add image, Sign, Mark, Shapes, Stamps, Form fields, Link, Find &amp; Replace.</p>\n      <p>3. Select Save edited PDF and download the finished file. Nothing was sent anywhere in between.</p>' },
+    { h: 'What you can do in the editor', html: '      <ul>\n        <li><strong>Change existing words</strong> field by field — on a form or receipt, each value is its own field, re-typed in the closest standard font.</li>\n        <li><strong>Add new content</strong> — text, images or a logo, a signature, highlights, underlines, shapes and stamps.</li>\n        <li><strong>Make it fillable</strong> — real form fields and checkboxes, plus clickable links.</li>\n        <li><strong>Find &amp; Replace</strong> across every page, and page numbers stamped on save.</li>\n      </ul>' },
+    { h: 'The honest limits', html: '      <p>Edits cover the old words and re-type the field — the old words are hidden, but still inside the file. If sensitive text must be gone for good, use <a href="/redact-pdf/">Redact PDF</a>, which removes it properly. A scanned PDF is a picture of a page, so its words cannot be edited; run it through <a href="/ocr-pdf/">OCR PDF</a> first, or add text and a signature on top. Rotated pages are paused in the editor rather than guessed at, and words in scripts the standard fonts cannot print, such as Arabic, can be covered but not re-typed.</p>' },
+    { h: 'Why no-upload editing matters', html: '      <p>The documents people edit are exactly the ones that should not travel: contracts, job applications, invoices, medical forms, ID documents. A server-based editor asks you to upload those to a stranger\u2019s computer and trust what happens there. Here, the editor code comes to your browser and the document stays with you — and because the source code is public on GitHub, that claim can be checked by anyone, not just believed.</p>' },
+  ],
+  faqs: [
+    { q: 'Is there a free PDF editor that does not upload files?', a: 'Yes — PDFStow\u2019s PDF Editor runs 100% in your browser. Your document is never uploaded, there is no sign-up, and editing existing text is free with no watermark.' },
+    { q: 'Can I change the words already in a PDF without uploading it?', a: 'Yes. Tap a field to retype it; the field is covered and re-typed in the closest standard font, and the rest of the page is untouched. The old words are hidden, not erased — for true removal, use Redact PDF.' },
+    { q: 'Does it work on my phone?', a: 'Yes. The editor runs in your phone\u2019s browser with no app and no sign-up. Very large files work best on a computer.' },
+    { q: 'How do I know my file is really not uploaded?', a: 'The complete source code is public on GitHub, so anyone can read it or watch what the browser sends. The tools work offline after first load, which is only possible because processing happens on your device.' },
+  ],
+  related: [['pdf-editor', 'PDF Editor'], ['edit-pdf', 'Add Text'], ['sign-pdf', 'Sign PDF'], ['redact-pdf', 'Redact PDF'], ['pdfstow-vs-ilovepdf', 'PDFStow vs iLovePDF']],
+});
+console.log('comparison pages: 2');
+
+
+/* ---- blog (2026-12-16): index + posts from build/blog-data.js ---- */
+const POSTS = require('./blog-data.js');
+function blogHead(title, desc, urlPath, jsonld) {
+  return trustHead(title, desc, urlPath.replace(/^\//, '').replace(/\/$/, ''))
+    .replace('</head>', `<script type="application/ld+json">\n${jsonld}\n</script>\n</head>`);
+}
+for (const post of POSTS) {
+  const url = `${BASE}/blog/${post.slug}/`;
+  const jsonld = ldjson([
+    { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title, description: post.desc, datePublished: post.date, dateModified: post.date, url, mainEntityOfPage: url, author: { '@type': 'Organization', name: 'Safwan.Digital', url: 'https://safwan.digital' }, publisher: { '@type': 'Organization', name: 'Safwan.Digital', url: 'https://safwan.digital', logo: `${BASE}/icon-512.png` } },
+    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: post.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: BASE + '/' }, { '@type': 'ListItem', position: 2, name: 'Blog', item: BASE + '/blog/' }, { '@type': 'ListItem', position: 3, name: post.title, item: url }] }
+  ]);
+  const secs = post.sections.map(x => `    <section class="glass">\n      <h2>${esc(x.h)}</h2>\n${x.ps.map(t => `      <p>${esc(t)}</p>`).join('\n')}\n    </section>`).join('\n');
+  const faqHtml = post.faqs.map(f => `      <div class="faqitem"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join('\n');
+  const rel = post.related.map(r => `<a href="/${r[0]}/">${esc(r[1])}</a>`).join('');
+  const page = `${blogHead(post.title + ' | PDFStow Blog', post.desc, `/blog/${post.slug}/`, jsonld)}
+<body>
+${sprite}
+${trustHeader}
+<main>
+  <div class="backrow"><a class="backlink" href="/blog/"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-arrow-left"/></svg> All blog posts</a></div>
+  <div class="trust">
+    <section class="glass">
+      <h1>${esc(post.title)}</h1>
+      <p>${esc(post.intro)}</p>
+    </section>
+${secs}
+    <section class="glass">
+      <h2>Questions</h2>
+${faqHtml}
+    </section>
+    <section class="glass">
+      <h2>Tools in this guide</h2>
+      <div class="relrow">${rel}</div>
+    </section>
+  </div>
+</main>
+${footer}
+${trustThemeScript}
+</body>
+</html>
+`;
+  const dir = path.join(ROOT, 'blog', post.slug);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), page);
+}
+{
+  const items = POSTS.map(post => `      <div class="faqitem"><h3><a href="/blog/${post.slug}/">${esc(post.title)}</a></h3><p>${esc(post.desc)}</p></div>`).join('\n');
+  const jsonld = ldjson({ '@context': 'https://schema.org', '@type': 'Blog', name: 'PDFStow Blog', url: BASE + '/blog/', publisher: { '@type': 'Organization', name: 'Safwan.Digital', url: 'https://safwan.digital', logo: `${BASE}/icon-512.png` } });
+  const page = `${blogHead('PDFStow Blog — Plain Guides to PDF Tasks', 'Plain-words guides to everyday PDF tasks: compress to a size limit, edit without uploading, and more. Free tools, no sign-up, files never leave your device.', '/blog/', jsonld)}
+<body>
+${sprite}
+${trustHeader}
+<main>
+  <div class="backrow"><a class="backlink" href="/"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-arrow-left"/></svg> Back to the tools</a></div>
+  <div class="trust">
+    <section class="glass">
+      <h1>PDFStow Blog</h1>
+      <p>Plain-words guides to everyday PDF tasks — how to do them free, without sign-up, and without uploading your documents anywhere.</p>
+${items}
+    </section>
+  </div>
+</main>
+${footer}
+${trustThemeScript}
+</body>
+</html>
+`;
+  fs.mkdirSync(path.join(ROOT, 'blog'), { recursive: true });
+  fs.writeFileSync(path.join(ROOT, 'blog', 'index.html'), page);
+}
+console.log('blog pages:', POSTS.length + 1);
+
+/* ---- sitemap.xml (39 URLs) ---- */
 const ORDER = ['merge-pdf', 'compress-pdf', 'jpg-to-pdf', 'pdf-to-word', 'pdf-to-jpg', 'word-to-pdf', 'split-pdf', 'pdf-to-excel', 'sign-pdf', 'ocr-pdf', 'edit-pdf', 'pdf-to-png', 'pdf-to-text', 'rotate-pdf', 'watermark-pdf', 'protect-pdf', 'unlock-pdf', 'remove-pages', 'extract-pages', 'organize-pdf', 'crop-pdf', 'page-numbers', 'annotate-pdf', 'html-to-pdf', 'pdf-editor', 'pdf-metadata', 'repair-pdf', 'compare-pdf', 'pdf-to-markdown', 'summarize-pdf', 'redact-pdf', 'scan-pdf'];
 const TOP = new Set(ORDER.slice(0, 10));
 /* Per-page lastmod: set a page's date here when its own content changes;
    pages touched by a site-wide release take that release's date. */
 const RELEASE_DATE = '2026-11-27';
+const CHANGED_DATE = '2026-12-16';
+const CHANGED = new Set(['extract-pages', 'edit-pdf', 'pdf-editor', 'pdf-to-jpg', 'watermark-pdf', 'ocr-pdf']);
 const TRUST_DATES = { about: '2026-11-27', privacy: '2026-11-27', terms: '2026-11-17', contact: '2026-11-22' };
 const urls = [{ loc: BASE + '/', pr: '1.0', cf: 'weekly', dt: RELEASE_DATE }]
-  .concat(ORDER.map(s => ({ loc: `${BASE}/${s}/`, pr: TOP.has(s) ? '0.9' : '0.8', cf: 'weekly', dt: RELEASE_DATE })))
+  .concat(ORDER.map(s => ({ loc: `${BASE}/${s}/`, pr: TOP.has(s) ? '0.9' : '0.8', cf: 'weekly', dt: CHANGED.has(s) ? CHANGED_DATE : RELEASE_DATE })))
+  .concat(['pdfstow-vs-ilovepdf', 'pdf-editor-without-uploading'].map(s => ({ loc: `${BASE}/${s}/`, pr: '0.7', cf: 'monthly', dt: CHANGED_DATE })))
+  .concat([{ loc: BASE + '/blog/', pr: '0.6', cf: 'weekly', dt: POSTS[0].date }])
+  .concat(POSTS.map(p => ({ loc: `${BASE}/blog/${p.slug}/`, pr: '0.6', cf: 'monthly', dt: p.date })))
   .concat(['about', 'privacy', 'terms', 'contact'].map(s => ({ loc: `${BASE}/${s}/`, pr: '0.3', cf: 'monthly', dt: TRUST_DATES[s] })));
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
   + urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.dt}</lastmod><changefreq>${u.cf}</changefreq><priority>${u.pr}</priority></url>`).join('\n')

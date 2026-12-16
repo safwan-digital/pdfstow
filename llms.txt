@@ -61,6 +61,16 @@ Key facts:
 - [Compare PDF](https://pdfstow.com/compare-pdf/): See the text differences between two PDFs.
 - [Summarize PDF](https://pdfstow.com/summarize-pdf/): Get a short summary of a PDF's text.
 
+## Blog
+
+- [PDFStow Blog](https://pdfstow.com/blog/): Plain-words guides to everyday PDF tasks.
+- [How to compress a PDF to 200KB without uploading it](https://pdfstow.com/blog/compress-pdf-to-200kb/): Honest steps for 200KB upload limits, and what to do if a file will not go that small.
+
+## Compare and choose
+
+- [PDFStow vs iLovePDF](https://pdfstow.com/pdfstow-vs-ilovepdf/): Honest comparison — uploads vs no uploads, free limits, sign-up and price.
+- [PDF editor without uploading](https://pdfstow.com/pdf-editor-without-uploading/): How to edit a PDF in your browser so the document never leaves your device.
+
 ## About and trust
 
 - [All PDFStow tools](https://pdfstow.com/): The home page lists all 32+ tools, with search.
