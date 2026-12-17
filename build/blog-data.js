@@ -7,6 +7,41 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'compress-pdf-to-100kb',
+  title:'How to Compress a PDF to 100KB Without Uploading',
+  desc:'Compress a PDF to under 100KB for strict upload limits — free, in your browser, no sign-up. Honest steps, readability checks, and fixes if it will not fit.',
+  date:'2026-12-17',
+  intro:'To compress a PDF to under 100KB, open PDFStow Compress PDF, add your file, set Target size to Under 100KB, and download the copy it makes. The work runs in your browser, so the document is never uploaded. A 100KB limit is strict: short documents usually fit, long scans often need fewer pages first.',
+  sections:[
+    {h:'Why 100KB is harder than it sounds',ps:[
+      'Some job, exam, admission and government portals cap each upload at 100KB. That is roughly one clean scanned page, not a whole booklet. A phone photo saved as a PDF, a color scan, or a certificate with a large stamp can pass 100KB on its own. So the goal is not just smaller — it is small enough to pass and still clear enough for a person to read and accept.']},
+    {h:'Step by step: use the 100KB target',ps:[
+      '1. Open Compress PDF and add your file. Nothing is uploaded; the file stays on your device.',
+      '2. Set Target size to Under 100KB. Leave the level as it is — when a target is chosen, the tool steps quality down on its own until the copy fits or it reaches the smallest readable result.',
+      '3. Select Compress. If your file is already under 100KB, the tool says so and gives it back unchanged. That is the best outcome: no quality is lost at all.',
+      '4. Download the copy and open it before you submit. Read the smallest print, check numbers and dates, and look at any photo, stamp or signature at normal zoom. If a person cannot read it easily, the portal may reject it even though the size passes.',
+      '5. Keep your original file. The compressed copy is for the upload; the original is your master.']},
+    {h:'If the tool says 100KB is not reachable',ps:[
+      'That message is honest, not a failure to hide. PDFStow stops at a floor where pages stay readable instead of handing you a blurry file that only looks like success. When you see it, change the document, not just the settings:',
+      'Send fewer pages. If the portal only needs the certificate page, use Extract Pages to pull out that page, or Remove Pages to delete blanks and cover sheets. Page count is the biggest size driver.',
+      'Split a long document. If the portal accepts more than one file, Split PDF can turn one large file into smaller parts, each under the limit.',
+      'Re-scan more simply. A black-and-white or grayscale scan at a moderate setting is far smaller than a full-color scan. Avoid scanning a plain form as if it were a photo.',
+      'Then run the smaller document through the Under 100KB target again. Fewer, simpler pages plus compression is what usually gets a strict limit to pass.']},
+    {h:'What you give up at 100KB — honestly',ps:[
+      'PDFStow compresses by rebuilding each page as an image. That is why scans shrink so much. The trade-off is real: text in the compressed copy becomes part of the page picture, so it can no longer be selected or searched. At 100KB, sharpness also drops — fine print, light pencil marks and pale stamps are the first things to suffer.',
+      'For a portal upload, that trade is usually acceptable if the page stays readable. For your own records, or for a document someone must search or copy text from, keep and share the original instead.']},
+    {h:'Why not upload it to a compressor site?',ps:[
+      'Documents with a 100KB limit are usually the private ones: ID proof, mark sheets, certificates, signed forms. Most online compressors ask you to upload those files to their servers. Here the compression happens inside your browser, with no account and no storage of your document. The source code is public on GitHub, so that claim can be checked rather than merely believed.']},
+  ],
+  faqs:[
+    {q:'Can every PDF be compressed to 100KB?',a:'No. A short document or a simple scan often fits. A long or photo-heavy PDF may not reach 100KB while staying readable; extract the needed pages, split it, or re-scan in black and white, then compress again.'},
+    {q:'What happens if my PDF is already under 100KB?',a:'The tool tells you it is already under the target and returns your file unchanged, so no quality is lost.'},
+    {q:'Will text still be selectable after compression?',a:'No. The compressed copy is image-based, so its text becomes part of the page picture. Keep your original if you need selectable or searchable text.'},
+    {q:'Is compressing to 100KB free here?',a:'Yes. It is free, with no account, no trial and no watermark.'},
+    {q:'Is my file uploaded for compression?',a:'No. Compression runs inside your browser, on your own device. Your file never leaves it.'},
+  ],
+  related:[['compress-pdf','Compress PDF'],['extract-pages','Extract Pages'],['remove-pages','Remove Pages'],['split-pdf','Split PDF'],['blog/compress-pdf-to-200kb','Compress a PDF to 200KB']],
+},
 { slug:'compress-pdf-to-200kb',
   title:'How to Compress a PDF to 200KB Without Uploading',
   desc:'Compress a PDF toward 200KB for upload limits — free, in your browser, no sign-up. Honest steps, and what to do if your file will not go that small.',
