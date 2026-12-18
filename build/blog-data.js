@@ -7,6 +7,42 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'extract-pages-from-pdf',
+  title:'How to Extract Pages From a PDF Without Uploading',
+  desc:'Extract only the pages you need from a PDF into a new file — free, in your browser. Tap pages or type ranges like 1, 3-5. Original stays untouched.',
+  date:'2026-12-18',
+  intro:'To extract pages from a PDF, open PDFStow Extract Pages, add your file, tap the pages you want in the preview (or type page numbers like 1, 3-5 in Advanced options), then select Extract pages and download the new PDF. Everything runs in your browser, so the document is never uploaded, and your original file stays unchanged.',
+  sections:[
+    {h:'When extracting pages is the right move',ps:[
+      'A long PDF often holds one part you actually need: the signed page of a contract, one chapter of a manual, your pages from a shared report, a single statement month, or the one form page a portal asks you to upload. Sending the whole document in those cases shares more than necessary and makes a bigger file than the job needs.',
+      'Extracting copies only the pages you pick into a new, smaller PDF, in their original order. The pages look exactly as they did — text, images and layout are copied as whole pages, not rebuilt or retyped. Your original file is never changed, so if you pick the wrong pages you can simply run it again.']},
+    {h:'Step by step: extract the pages you need',ps:[
+      '1. Open Extract Pages and add your PDF. Nothing is uploaded; the file stays on your device.',
+      '2. Tap the pages you want to keep in the preview. Seeing each page before you choose is the safest way to avoid grabbing a blank sheet or missing the page with the signature.',
+      '3. Prefer typing? Open Advanced options and type the pages like 1, 3-5. That example keeps page 1, then pages 3, 4 and 5 — useful when you already know the page numbers from a table of contents.',
+      '4. Select Extract pages, then download the new PDF.',
+      '5. Open the download and check it before you send it: right pages, right order, nothing extra. Keep your original as the master copy.']},
+    {h:'Extract, split or remove — which one do you need?',ps:[
+      'These three tools start from the same idea — choosing pages — but they answer different needs. Extract Pages builds one new PDF from the pages you pick: use it when a few pages belong together as one file. Split PDF makes several files at once, or one file per page: use it when a document needs breaking into parts. Remove Pages deletes the pages you pick and keeps the rest: use it when the document is right except for a few pages that should not be there.',
+      'A quick test: if you can name the pages you want to send, extract. If you need every part separately, split. If you can only name the pages that must go, remove.']},
+    {h:'Extracting before an upload limit',ps:[
+      'Page count is the biggest driver of file size, so extracting first often solves an upload limit before compression is even needed. If a portal wants one certificate page under 100KB, extract that page on its own, then run the single page through Compress PDF with the matching target size. Fewer pages plus compression passes strict limits far more often than compression alone — and the page stays clearer, because less quality has to be traded away.']},
+    {h:'What extracting does not do — honestly',ps:[
+      'Extracting copies whole pages; it does not edit what is on them. Words, images and any hidden text on a chosen page travel with that page exactly as they were. So extracting is not a privacy eraser: if a page itself contains a name, number or paragraph that must not be shared, removing other pages does not hide it. For content that must truly be gone from a page, use Redact PDF, which removes the selected content rather than covering it.',
+      'Scanned pages also stay scanned. Extracting a photographed page gives you the same photograph in a new file — it does not turn the picture into selectable text. If you need the words themselves, run the extracted file through OCR PDF afterwards.']},
+    {h:'Why extract without uploading?',ps:[
+      'The documents people extract pages from are usually private ones: contracts, bank statements, medical forms, ID documents, personal records. Most online tools ask you to upload the whole file to their servers just to hand back a few pages. Here the work happens inside your browser, with no account and nothing stored. The source code is public on GitHub, so that claim can be checked rather than merely believed.',
+      'It also works on a phone: add the file, tap the pages, extract and download, with no app to install. Very large files work best on a computer, where the browser has more room to work.']},
+  ],
+  faqs:[
+    {q:'Does extracting pages change my original PDF?',a:'No. Extracting copies the pages you pick into a new file. Your original stays exactly as it was, so you can extract again with different pages if needed.'},
+    {q:'Can I type page numbers instead of tapping pages?',a:'Yes. Open Advanced options and type pages like 1, 3-5. The new PDF keeps those pages in their original order.'},
+    {q:'Will the extracted pages look the same as the original?',a:'Yes. Whole pages are copied exactly — text, images and layout are unchanged. Only the grouping of pages changes.'},
+    {q:'What is the difference between Extract Pages and Split PDF?',a:'Extract Pages builds one new PDF from the pages you pick. Split PDF makes several files at once, or one file per page. Use extract for a few pages together, split for breaking a document into parts.'},
+    {q:'Is it free to extract pages here, and is my file uploaded?',a:'Yes, it is completely free with no account and no watermark. Your file is not uploaded — extraction runs inside your browser, on your own device.'},
+  ],
+  related:[['extract-pages','Extract Pages'],['split-pdf','Split PDF'],['remove-pages','Remove Pages'],['compress-pdf','Compress PDF'],['blog/compress-pdf-to-100kb','Compress a PDF to 100KB']],
+},
 { slug:'compress-pdf-to-100kb',
   title:'How to Compress a PDF to 100KB Without Uploading',
   desc:'Compress a PDF to under 100KB for strict upload limits — free, in your browser, no sign-up. Honest steps, readability checks, and fixes if it will not fit.',
