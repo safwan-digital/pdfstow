@@ -64,6 +64,7 @@ Key facts:
 ## Blog
 
 - [PDFStow Blog](https://pdfstow.com/blog/): Plain-words guides to everyday PDF tasks.
+- [How to merge PDF files without uploading them](https://pdfstow.com/blog/merge-pdf-files-without-uploading/): Merge several PDFs into one file in your chosen order, with order checks and honest limits.
 - [How to compress a PDF to 200KB without uploading it](https://pdfstow.com/blog/compress-pdf-to-200kb/): Honest steps for 200KB upload limits, and what to do if a file will not go that small.
 
 ## Compare and choose

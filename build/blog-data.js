@@ -7,6 +7,44 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'merge-pdf-files-without-uploading',
+  title:'How to Merge PDF Files Without Uploading Them',
+  desc:'Merge several PDFs into one file in the order you choose — free, in your browser, no sign-up. Honest steps, order checks, and fixes for common problems.',
+  date:'2026-12-19',
+  intro:'To merge PDF files, open PDFStow Merge PDF, add the files you want to combine, drag them into the order they should appear, select Merge, and download the single combined PDF. Everything runs in your browser, so your documents are never uploaded, and your original files stay unchanged.',
+  sections:[
+    {h:'When one file beats five attachments',ps:[
+      'Some jobs are easier as one document: a cover letter with a CV and certificates, a report with its appendices, a month of invoices, or a signed form with its supporting documents. Five loose attachments invite the reader to open them in the wrong order, miss one, or forward only part of the set.',
+      'Merging puts the pages in one sequence that reads from first page to last. The reader opens one file, scrolls once, and prints or forwards one thing. Your separate originals stay exactly as they were, so you can merge again in a different order whenever you need to.']},
+    {h:'Step by step: merge your PDFs in order',ps:[
+      '1. Open Merge PDF and add the files you want to combine — tap to choose them, or drag them in. Nothing is uploaded; the files stay on your device.',
+      '2. Drag the files up or down until they are in the order you want. The first file in the list becomes the first pages of the combined document, and the last file becomes the last pages.',
+      '3. Read the list once from top to bottom before you merge. If two files have similar names, open each one first — a name like scan-final.pdf is not always enough to tell them apart.',
+      '4. Select Merge, then download your combined PDF.',
+      '5. Open the download and flick through it before you send it: first page right, sections in order, nothing missing, nothing extra. Keep your originals as the master copies.']},
+    {h:'Getting the order right',ps:[
+      'The order is the whole job, so it is worth a slow minute. A reliable pattern is cover first, main content next, supporting documents last. If one file is several pages, all its pages travel together — merging joins whole files, it does not shuffle pages between them.',
+      'Need pages interleaved instead? That is a page-level job: merge first, then use Organize PDF to drag individual pages into order. If only some pages of a long file belong in the set, Extract Pages pulls those out first.']},
+    {h:'What merging does not do — honestly',ps:[
+      'Merging joins pages exactly as they are. Text, images, layout and page sizes stay the same as in your originals, and no watermark is added. That also means merging does not shrink anything: five large scans become one large file, roughly the size of the parts added together. If the combined file is too big to email or upload, run it through Compress PDF afterwards — the target-size options can aim at limits like 500KB or 1MB.',
+      'Merging also does not hide or erase anything: every page is copied in full. If part of a page must not be shared, use Redact PDF, which truly removes the selected content, before merging. The editor covers old words rather than erasing them, so it is not a privacy tool either.',
+      'One more limit: a PDF locked with a password that stops it opening cannot be merged until it can be opened. For a file you own, Unlock PDF can remove that lock first, then merge the unlocked copy.']},
+    {h:'If the merged file is too big to send',ps:[
+      'Email and upload portals often cap attachments, and a merged set of scans passes those caps easily. First check every file truly belongs — dropping one unneeded appendix shrinks more than any setting. Then compress with a target size that fits, and check the smallest print still reads clearly. Compression rebuilds pages as images, so text is no longer selectable; keep the uncompressed file as your record copy.',
+      'If the limit is very strict, such as 100KB or 200KB, a whole merged set will rarely fit while staying readable. In that case send the key pages only: extract them, compress that smaller file to the target, and keep the full set for a channel without the cap.']},
+    {h:'Why merge without uploading?',ps:[
+      'The files people merge are usually the private ones: job applications, contracts, bank statements, medical forms, ID documents. Most online merger sites ask you to upload all of them to their servers first. Here the work happens inside your browser, with no account and nothing stored. The source code is public on GitHub, so that claim can be checked rather than merely believed.',
+      'It also works on a phone: add the files, drag them into order, merge and download, with no app to install. Very large files work best on a computer, where the browser has more room to work.']},
+  ],
+  faqs:[
+    {q:'How many PDF files can I merge at once?',a:'As many as your device can handle comfortably. There is no account or file-count paywall; very large files simply work best on a computer, where the browser has more room.'},
+    {q:'Can I change the order of the files before merging?',a:'Yes. After adding your files, drag them up or down into any order. The merged PDF follows exactly the order you set, so check the list once before you select Merge.'},
+    {q:'Will merging change the quality of my PDFs?',a:'No. Merging joins the pages as they are — text, images, layout and page sizes stay the same as in your original files, and no watermark is added.'},
+    {q:'Can I merge a password-protected PDF?',a:'Only if the file can be opened first. A PDF locked with a password that stops it opening needs unlocking before it can be merged — use Unlock PDF on a file you own, then merge the unlocked copy.'},
+    {q:'Is it free to merge PDFs here, and are my files uploaded?',a:'Yes, it is completely free with no account and no watermark. Your files are not uploaded — merging runs inside your browser, on your own device.'},
+  ],
+  related:[['merge-pdf','Merge PDF'],['organize-pdf','Organize PDF'],['compress-pdf','Compress PDF'],['extract-pages','Extract Pages'],['blog/extract-pages-from-pdf','Extract pages from a PDF']],
+},
 { slug:'extract-pages-from-pdf',
   title:'How to Extract Pages From a PDF Without Uploading',
   desc:'Extract only the pages you need from a PDF into a new file — free, in your browser. Tap pages or type ranges like 1, 3-5. Original stays untouched.',
