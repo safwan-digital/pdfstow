@@ -7,6 +7,45 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'redact-pdf-properly',
+  title:'How to Redact a PDF Properly, Not Just Cover It',
+  desc:'Redact names, numbers and addresses so they are truly removed, not hidden under a black box. Free, in your browser, with a safety check before sharing.',
+  date:'2026-12-20',
+  intro:'To redact a PDF properly, open PDFStow Redact PDF, add your file, drag a box over every name, number or address that must not be shared, then select Cover areas & download. Pages with boxes are rebuilt with the boxes burned in, so the hidden text is removed, not just covered. Nothing is uploaded.',
+  sections:[
+    {h:'Why a black box drawn on top is not redaction',ps:[
+      'Many people hide private details by drawing a black rectangle over them in an editor, or by covering old words and typing new ones. The page looks safe, but the original words are usually still stored inside the file. Anyone who receives it may be able to select the text under the box, copy it, search for it, or remove the shape and read what was underneath.',
+      'Real redaction removes the content itself. If the detail must be gone, covering it is not enough — redact it.']},
+    {h:'Step by step: redact the sensitive parts',ps:[
+      '1. Open Redact PDF and add your file. Nothing is uploaded; the document stays on your device, which is exactly where a sensitive file belongs.',
+      '2. Drag a rectangle over each area that must be hidden. Make every box a little larger than the words or numbers themselves, so no edge of a digit or letter peeks out.',
+      '3. Page through the whole document and repeat. Private details repeat more often than people expect: a name in the header, an account number in a footer, the same address on the last page.',
+      '4. Select Cover areas & download, then save the redacted PDF with a clear new name, so it cannot be confused with the original.',
+      '5. Open the download and check it before you share it, using the safety check below. Keep your unredacted original somewhere safe and private — redaction cannot be undone.']},
+    {h:'What the tool actually does — honestly',ps:[
+      'Pages where you placed boxes are flattened into images with the black boxes burned in. There is no text layer left on those pages to copy from, so the covered words cannot be selected, searched or pulled back out. That is what makes this true redaction rather than a cover-up.',
+      'The trade-off is real: because a redacted page becomes an image, its remaining text is no longer selectable or searchable either. Pages where you placed no boxes are copied across unchanged, with their text intact. Expect those pages to behave like pictures — readable, but not copyable.']},
+    {h:'The safety check before you share',ps:[
+      'First, search the downloaded file for the detail you hid — a name, a number, part of an address. Then try to select and copy text where a box sits. You should find nothing. If search still finds the detail, it appears somewhere you did not box, and that copy needs a box too.',
+      'Second, read every page once as the receiver would. Check headers, footers, page numbers, stamps, signatures and any summary or total that reveals what you hid. Redacting an account number on page one does not help if the same number is printed again on page three.',
+      'Third, check what sits around the pages. A file name can give away a name or a case number, so rename the download neutrally. The document title and author stored inside the file can also say more than you intend; the PDF Metadata Editor shows those hidden details and can clear them.',
+      'Finally, ask whether the whole page should be shared at all. If a page is mostly private, removing it with Remove Pages is safer than boxing half of it.']},
+    {h:'Redact, protect, cover or remove — which one?',ps:[
+      'Redact when part of a page must be gone for good while the rest is shared. Protect PDF when the whole document should only open with a password — that locks the file, but anyone with the password sees everything inside. Remove Pages when entire pages should not be sent. The PDF Editor when you are fixing words for everyday use: it covers old words rather than erasing them, so it is the right tool for corrections and the wrong tool for secrets.',
+      'A common safe order: remove unneeded pages, redact what remains private, clear the metadata, then add a password if needed.']},
+    {h:'Why redact without uploading?',ps:[
+      'A document that needs redaction is sensitive by definition. Uploading it to a stranger’s server in order to hide its private parts works against the whole purpose. Here the work happens inside your browser, with no account and nothing stored. The source code is public on GitHub, so that claim can be checked rather than merely believed.',
+      'It also works on a phone: add the file, drag the boxes, download. For a long document with many boxes to place, a computer screen makes the checking step easier and safer.']},
+  ],
+  faqs:[
+    {q:'Is drawing a black box over text enough to hide it?',a:'No. A shape drawn on top usually leaves the original words stored inside the file, where they can still be selected, copied or searched. Real redaction removes the content itself, which is what Redact PDF does.'},
+    {q:'Is the redacted text really gone?',a:'Yes. Pages with boxes are rebuilt as images with the boxes burned in, so there is no text layer left on those pages to copy from. Always search the downloaded file for the hidden detail before sharing, in case it appears on another page too.'},
+    {q:'Can redaction be undone?',a:'No, and that is the point. Keep your unredacted original somewhere safe and private, and share only the redacted copy.'},
+    {q:'Will the rest of the document still have selectable text?',a:'Pages where you placed no boxes are copied unchanged, with their text intact. Pages with boxes become images, so their text is readable but no longer selectable or searchable.'},
+    {q:'Is it free to redact a PDF here, and is my file uploaded?',a:'Yes, it is completely free with no account and no watermark. Your file is not uploaded — redaction runs inside your browser, on your own device.'},
+  ],
+  related:[['redact-pdf','Redact PDF'],['pdf-metadata','PDF Metadata Editor'],['protect-pdf','Protect PDF'],['remove-pages','Remove Pages'],['blog/merge-pdf-files-without-uploading','Merge PDF files without uploading']],
+},
 { slug:'merge-pdf-files-without-uploading',
   title:'How to Merge PDF Files Without Uploading Them',
   desc:'Merge several PDFs into one file in the order you choose — free, in your browser, no sign-up. Honest steps, order checks, and fixes for common problems.',
