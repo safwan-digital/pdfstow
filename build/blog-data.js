@@ -7,6 +7,46 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'split-pdf-into-separate-files',
+  title:'How to Split a PDF Into Separate Files',
+  desc:'Split one PDF into separate files by page ranges, or make every page its own PDF — free, in your browser, no sign-up and nothing uploaded.',
+  date:'2026-12-21',
+  intro:'To split a PDF into separate files, open PDFStow Split PDF, add your file, choose “By page ranges” and type ranges like 1-3, 4-6 — or choose “Every page as its own PDF.” Select Split, then download the result; several files arrive together in one ZIP. Your document is never uploaded.',
+  sections:[
+    {h:'When one PDF should become several',ps:[
+      'A single PDF often bundles things that belong apart: a combined scan of several letters, a report whose chapters go to different people, or a document too large for an upload limit. Splitting turns that bundle into separate files, each holding only its own pages.',
+      'Splitting copies whole pages into the new files. Text, images and layout stay exactly as they were, and your original file is never changed — so if you choose the wrong pages, you simply run it again.']},
+    {h:'Step by step: split by page ranges',ps:[
+      '1. Open Split PDF and add your file. Nothing is uploaded; the document stays on your device.',
+      '2. Leave “How to split” set to “By page ranges.” In the Ranges box, type one range per file you want, separated by commas — for example 1-3, 4-6 makes two files, the first holding pages 1 to 3 and the second pages 4 to 6.',
+      '3. Page numbers count from the start: page 1 is always the first page, even if different numbers are printed at the bottom. If unsure where a section starts, use the preview to check.',
+      '4. Select Split, then download. When the split makes several files, they arrive together in one ZIP — open it to get the separate PDFs.',
+      '5. Open each new file before sending: right pages, nothing missing or extra. Give them clear names, such as chapter-1.pdf and chapter-2.pdf.']},
+    {h:'The other two ways to split',ps:[
+      '“Every page as its own PDF” turns each page into a separate single-page file, delivered in one ZIP. A 20-page document becomes 20 files. That suits a combined scan where every page is a different document — one receipt, one form, one letter per page.',
+      '“Pick pages” works the other way: tap pages in the preview, and they are pulled out together into one new PDF, in original order — useful when the pages you need are scattered.']},
+    {h:'Choosing ranges that make sense',ps:[
+      'Split where the document naturally breaks: chapter starts, month boundaries, or each new letter in a combined scan. Ranges need not cover every page — pages outside them are left out, a quick way to drop cover sheets and blanks.',
+      'For an upload limit, split first, then check each part’s size. If one part is still too big, run that part through Compress PDF with a target size such as 500KB or 200KB. Fewer pages plus compression passes strict limits far more often than compression alone.']},
+    {h:'What splitting does not do — honestly',ps:[
+      'Splitting changes only how pages are grouped. It does not shrink the pages, so the parts together are roughly the original size. It does not hide or erase anything: every word on a chosen page travels with it, including hidden text. If part of a page must not be shared, use Redact PDF, which truly removes content; the editor only covers old words.',
+      'A password-locked PDF cannot be split until it can be opened; for a file you own, Unlock PDF can remove that lock first. Scanned pages stay scanned — splitting gives you the same photograph, not selectable text.']},
+    {h:'Split, extract or remove — which one?',ps:[
+      'All three start from choosing pages, but they answer different needs. Split PDF makes several files at once, or one file per page. Extract Pages builds one new PDF from the pages you pick. Remove Pages deletes the pages you pick and keeps the rest. A quick test: need every part separately, split; can name the pages to send as one file, extract; can only name the pages that must go, remove.',
+      'And if you later need the parts back together — perhaps in a different order — Merge PDF joins them again in the order you choose.']},
+    {h:'Why split without uploading?',ps:[
+      'The documents people split are usually private: contracts, statements, medical forms, ID documents. Most online splitters ask you to upload the whole file first. Here the work happens in your browser, with no account and nothing stored, and the public source code lets that claim be checked.',
+      'It also works on a phone: add the file, choose how to split, and download the ZIP, with no app to install. Very large files work best on a computer, where the browser has more room to work.']},
+  ],
+  faqs:[
+    {q:'How do I split a PDF into separate files by page ranges?',a:'Add your file to Split PDF, choose “By page ranges,” and type one range per file, like 1-3, 4-6. Select Split and download — several files arrive together in one ZIP.'},
+    {q:'Can I split a PDF so every page becomes its own file?',a:'Yes. Choose “Every page as its own PDF” and each page becomes a separate single-page file, delivered in one ZIP.'},
+    {q:'Does splitting change my original PDF or its quality?',a:'No. Splitting copies whole pages into new files exactly as they are — text, images and layout are unchanged — and your original file stays untouched.'},
+    {q:'Do the ranges have to cover every page?',a:'No. Pages outside every range are left out of the new files, which is a quick way to drop cover sheets and blank pages.'},
+    {q:'Is it free to split a PDF here, and is my file uploaded?',a:'Yes, it is completely free with no account and no watermark. Your file is not uploaded — splitting runs inside your browser, on your own device.'},
+  ],
+  related:[['split-pdf','Split PDF'],['extract-pages','Extract Pages'],['remove-pages','Remove Pages'],['compress-pdf','Compress PDF'],['blog/merge-pdf-files-without-uploading','Merge PDF files without uploading']],
+},
 { slug:'redact-pdf-properly',
   title:'How to Redact a PDF Properly, Not Just Cover It',
   desc:'Redact names, numbers and addresses so they are truly removed, not hidden under a black box. Free, in your browser, with a safety check before sharing.',
