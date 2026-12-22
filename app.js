@@ -41,6 +41,7 @@ const LAZY_LIBS={
  mammoth:{url:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',integrity:'sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz',global:'mammoth',label:'The Word library'},
  tesseract:{url:'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',integrity:'sha384-Ptw8HCYAWF6vIop6WuGxfSCiDCIzUWqjrHYfx8Vd0S4CMBaicAdBh2y+Ufle664A',global:'Tesseract',label:'The OCR library'},
  fontkit:{url:'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',integrity:'sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn',global:'fontkit',label:'The font library'},
+ arabfont:{url:APP_BASE+'arabic-font.js',global:'PDFSTOW_ARAB_FONT_B64',label:'The Arabic font'},
  widefont:{url:APP_BASE+'wide-font.js',integrity:'sha384-TOrWu01FkOjFTjyZZZOWq31eFkuxC6ycuoqD2DqJV5dEFwRCoI0aFYy5TjOUmqrN',global:'PDFSTOW_WIDE_FONT_B64',label:'The wide-coverage font'}};
 const libPromises={};
 function loadLib(key){const L=LAZY_LIBS[key];if(!L)return Promise.resolve();if(window[L.global]){if(L.after)L.after();return Promise.resolve()}if(libPromises[key])return libPromises[key];libPromises[key]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=L.url;/* SRI + CORS only for CDN (remote) libraries: a same-origin script
@@ -523,11 +524,61 @@ async function textToPdfDoc(text,title='Document'){const doc=await PDFDocument.c
 const NO_TEXT_MSG='No readable text found in this PDF \u2014 it looks like scanned images rather than text. Try the \u201cOCR PDF\u201d tool first to turn the scans into text.';
 function hasReadableText(pages){return pages.some(p=>p.trim())}
 function scannedPagesNote(pages){const n=pages.filter(p=>!p.trim()).length;return n?' Note: '+n+' page(s) had no readable text (they look scanned) \u2014 the OCR PDF tool can read those.':''}
-async function extractText(pdfBytes,onProg){const pdf=await GD({data:pdfBytes.slice()}).promise;let pages=[];for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();let lastY=null,lastEndX=null,line='',lines=[];tc.items.forEach(it=>{const y=it.transform[5];if(lastY!==null&&Math.abs(y-lastY)>2){lines.push(line);line='';lastEndX=null}
-    /* Preserve wide horizontal gaps as multi-space breaks so PDF to Excel can
-       split columns on them (audit fix #7); normal word gaps stay one space. */
-    if(lastEndX!==null){const fontH=Math.hypot(it.transform[1],it.transform[3])||10;const gap=it.transform[4]-lastEndX;if(gap>fontH*.8)line+='   '}
-    line+=it.str+' ';lastY=y;lastEndX=it.transform[4]+(it.width||0)});if(line)lines.push(line);pages.push(lines.join('\n'));if(onProg)onProg(i,pdf.numPages)}return pages}
+/* Arabic/RTL extraction (2026-12-22, Safwan report): Chrome-printed and
+   many gov-style Arabic PDFs store glyphs in VISUAL order as Arabic
+   presentation-form code points, glyph by glyph. Joining pdf.js items
+   left-to-right (the old code) reversed every word and spaced every
+   letter in Text/Word/Markdown/Excel/Compare/Summarize. Fix at the
+   source, same approach the Editor already used (peComputeLines):
+   group items into baseline lines; an RTL-dominant line is read in
+   mirrored-x order (rightmost item first — digits/Latin runs stay whole
+   items, so their internal order survives), then NFKC maps presentation
+   forms back to plain letters. LibreOffice-style logical-order Arabic
+   reads correctly the same way (its phrases are whole items placed
+   right-to-left). LTR lines keep the old left-to-right join and the
+   wide-gap column breaks PDF to Excel splits on. */
+const EXTRACT_RTL_RE=/[\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+function extractLineText(items){
+  const joined=items.map(it=>it.str).join('');
+  let rc=0,letters=0;for(const ch of joined){if(EXTRACT_RTL_RE.test(ch))rc++;if(/\p{L}/u.test(ch))letters++}
+  const rtl=rc>0&&letters>0&&rc/letters>.3;
+  let sorted=items.slice().filter(it=>!(rtl&&it.w<0.01&&!it.str.trim())).sort((a,b)=>rtl?(b.x-a.x)||(b.w-a.w):a.x-b.x);
+  /* Lam-alef ligatures arrive as one item whose presentation-form
+     chars are in visual order (alef then lam); logical order is lam
+     then alef. Reverse presentation-form chars inside an item —
+     plain-letter items (LibreOffice phrases, Chrome word fragments)
+     are already logical and must not be touched. */
+  sorted=sorted.map(it=>/[\uFB50-\uFDFF\uFE70-\uFEFF]/.test(it.str)&&[...it.str].length>1
+    ?{...it,str:[...it.str].reverse().join('')}:it);
+  if(!rtl){
+    /* Arabic words embedded in an LTR line (mixed invoice lines):
+       their items sit in visual order, so flip each run of RTL items
+       and NFKC it, leaving the Latin around it untouched. */
+    const out=[];let run=[];
+    const flush=()=>{run.reverse().forEach(it=>out.push({...it,str:it.str.normalize('NFKC')}));run=[]};
+    sorted.forEach((it,i)=>{if(EXTRACT_RTL_RE.test(it.str)||(run.length&&!it.str.trim()&&sorted[i+1]&&EXTRACT_RTL_RE.test(sorted[i+1].str)))run.push(it);else{flush();out.push(it)}});flush();
+    sorted=out;
+  }
+  let line='',prev=null;
+  for(const it of sorted){
+    if(prev){
+      const fontH=prev.size||10;
+      const gap=rtl?prev.x-(it.x+it.w):it.x-(prev.x+prev.w);
+      if(gap>fontH*.8&&!/\s$/.test(line)&&!/^\s/.test(it.str))line+='   ';
+      else if(!rtl&&gap>fontH*.25&&!/\s$/.test(line)&&!/^\s/.test(it.str)&&line)line+=' ';
+    }
+    line+=it.str;prev=it;
+  }
+  line=line.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'');
+  if(rtl)line=line.normalize('NFKC');
+  return line.replace(/[ \t]+$/,'');
+}
+async function extractText(pdfBytes,onProg){const pdf=await GD({data:pdfBytes.slice()}).promise;let pages=[];for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();
+  const raw=[];tc.items.forEach(it=>{if(typeof it.str!=='string')return;raw.push({str:it.str,x:it.transform[4],y:it.transform[5],w:it.width||0,size:Math.hypot(it.transform[1],it.transform[3])||10})});
+  const groups=[];raw.forEach(r=>{if(!r.str&&!r.w)return;let g=groups.find(g=>Math.abs(g.y-r.y)<=Math.max(2,r.size*.4));if(!g){g={y:r.y,items:[]};groups.push(g)}g.items.push(r)});
+  groups.sort((a,b)=>b.y-a.y);
+  pages.push(groups.map(g=>extractLineText(g.items)).join('\n'));
+  if(onProg)onProg(i,pdf.numPages)}return pages}
 async function firstPagePreview(pdfBytes){try{const pdf=await GD({data:pdfBytes.slice()}).promise;const pg=await pdf.getPage(1);const vp=pg.getViewport({scale:1.3});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;const cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:cx,viewport:vp}).promise;const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));if(!blob)return '';return '<figure class="wm-preview"><img src="'+URL.createObjectURL(blob)+'" alt="Preview of page 1 with your watermark"><figcaption>Page 1 with your watermark — your download looks exactly like this.</figcaption></figure>'}catch(e){return ''}}
 async function renderPages(pdfBytes,scale=2,type='image/jpeg',quality=.85,onProg){const pdf=await GD({data:pdfBytes.slice()}).promise;const out=[];for(let i=1;i<=pdf.numPages;i++){if(jobCancelled)throw cancelError();const pg=await pdf.getPage(i);const vp=pg.getViewport({scale});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;out.push(await new Promise(r=>c.toBlob(r,type,quality)));if(onProg)onProg(i,pdf.numPages)}return out}
 function baseName(f){return f.name.replace(/\.[^.]+$/,'')}
@@ -748,7 +799,75 @@ let wideFontBytes=null,wideKitFont=null;const wideEmbedded=new WeakMap();
 function unsupportedChars(text,font){const bad=[];for(const ch of text){if(bad.indexOf(ch)>=0)continue;if(ch.codePointAt(0)<32)continue;/* control chars (\n, \t…) are never drawn as glyphs — textToPdfDoc splits on \n and wrapText splits on \s+ — so they must not trip the font switch (else every multi-line doc fails: the \n itself has no glyph in either font) */try{font.encodeText(ch)}catch(e){bad.push(ch)}if(bad.length>=3)break}return bad}
 function wideFontError(bad){const n=bad.length,shown=bad.map(c=>'"'+c+'"').join(', ');return 'The character'+(n>1?'s':'')+' '+shown+' can\'t be added — this font doesn\'t have '+(n>1?'them':'it')+'. Remove '+(n>1?'them':'it')+', or spell '+(n>1?'them':'it')+' out, and try again.'}
 function mixedFontError(winOnly,wideOnly){const q=a=>a.slice(0,3).map(c=>'"'+c+'"').join(', ');return 'The characters '+q(winOnly)+' and '+q(wideOnly)+' can\'t be printed together — no single font here has both. Remove one kind, or spell it out, and try again. Symbols like ₹ and ✓ work on their own.'}
+
+/* Arabic adding/editing (2026-12-22): pdf-lib draws code points in the
+   order given with no shaping, so logical Arabic would print as
+   disconnected isolated letters left-to-right. shapeArabic() converts
+   logical text to presentation forms (initial/medial/final/isolated by
+   joining rules, lam-alef ligatures) in VISUAL order — the same form
+   Chrome-printed PDFs store — and fontForText patches the embedded
+   Noto Naskh subset font's encode/width to shape first, so every draw
+   site (Add Text, Watermark, Annotate, Editor, Text/Word/HTML to PDF)
+   prints connected Arabic without changing call sites. Latin/digit
+   runs keep their internal order; run order reverses only when the
+   text is RTL-dominant. */
+const ARABIC_FORMS={};'621:fe80,0,0,0;622:fe81,fe82,0,0;623:fe83,fe84,0,0;624:fe85,fe86,0,0;625:fe87,fe88,0,0;626:fe89,fe8a,fe8b,fe8c;627:fe8d,fe8e,0,0;628:fe8f,fe90,fe91,fe92;629:fe93,fe94,0,0;62a:fe95,fe96,fe97,fe98;62b:fe99,fe9a,fe9b,fe9c;62c:fe9d,fe9e,fe9f,fea0;62d:fea1,fea2,fea3,fea4;62e:fea5,fea6,fea7,fea8;62f:fea9,feaa,0,0;630:feab,feac,0,0;631:fead,feae,0,0;632:feaf,feb0,0,0;633:feb1,feb2,feb3,feb4;634:feb5,feb6,feb7,feb8;635:feb9,feba,febb,febc;636:febd,febe,febf,fec0;637:fec1,fec2,fec3,fec4;638:fec5,fec6,fec7,fec8;639:fec9,feca,fecb,fecc;63a:fecd,fece,fecf,fed0;641:fed1,fed2,fed3,fed4;642:fed5,fed6,fed7,fed8;643:fed9,feda,fedb,fedc;644:fedd,fede,fedf,fee0;645:fee1,fee2,fee3,fee4;646:fee5,fee6,fee7,fee8;647:fee9,feea,feeb,feec;648:feed,feee,0,0;649:feef,fef0,fbe8,fbe9;64a:fef1,fef2,fef3,fef4;671:fb50,fb51,0,0;679:fb66,fb67,fb68,fb69;67a:fb5e,fb5f,fb60,fb61;67b:fb52,fb53,fb54,fb55;67e:fb56,fb57,fb58,fb59;67f:fb62,fb63,fb64,fb65;680:fb5a,fb5b,fb5c,fb5d;683:fb76,fb77,fb78,fb79;684:fb72,fb73,fb74,fb75;686:fb7a,fb7b,fb7c,fb7d;687:fb7e,fb7f,fb80,fb81;688:fb88,fb89,0,0;68c:fb84,fb85,0,0;68d:fb82,fb83,0,0;68e:fb86,fb87,0,0;691:fb8c,fb8d,0,0;698:fb8a,fb8b,0,0;6a4:fb6a,fb6b,fb6c,fb6d;6a6:fb6e,fb6f,fb70,fb71;6a9:fb8e,fb8f,fb90,fb91;6ad:fbd3,fbd4,fbd5,fbd6;6af:fb92,fb93,fb94,fb95;6b1:fb9a,fb9b,fb9c,fb9d;6b3:fb96,fb97,fb98,fb99;6ba:fb9e,fb9f,0,0;6bb:fba0,fba1,fba2,fba3;6be:fbaa,fbab,fbac,fbad;6c0:fba4,fba5,0,0;6c1:fba6,fba7,fba8,fba9;6c5:fbe0,fbe1,0,0;6c6:fbd9,fbda,0,0;6c7:fbd7,fbd8,0,0;6c8:fbdb,fbdc,0,0;6c9:fbe2,fbe3,0,0;6cb:fbde,fbdf,0,0;6cc:fbfc,fbfd,fbfe,fbff;6d0:fbe4,fbe5,fbe6,fbe7;6d2:fbae,fbaf,0,0;6d3:fbb0,fbb1,0,0'.split(';').forEach(p=>{const[k,v]=p.split(':');ARABIC_FORMS[parseInt(k,16)]=v.split(',').map(x=>parseInt(x,16))});
+const ARABIC_MARK=/[\u064B-\u065F\u0670\u06D6-\u06ED]/;
+function shapeArabic(text){
+  if(!/[\u0590-\u08FF]/.test(text))return text;
+  const chars=[...String(text)];
+  const formOf=c=>ARABIC_FORMS[c.codePointAt(0)];
+  const dual=c=>{const f=formOf(c);return!!(f&&f[2])};
+  const joins=c=>{const f=formOf(c);return!!(f&&(f[1]||f[2]))};
+  const shaped=[];
+  for(let i=0;i<chars.length;i++){
+    const c=chars[i];
+    /* lam-alef ligature */
+    if(c==='\u0644'&&i+1<chars.length&&'\u0622\u0623\u0625\u0627'.includes(chars[i+1])){
+      let p=i-1;while(p>=0&&ARABIC_MARK.test(chars[p]))p--;
+      const prevJoin=p>=0&&dual(chars[p]);
+      const lig={'\u0622':[0xFEF5,0xFEF6],'\u0623':[0xFEF7,0xFEF8],'\u0625':[0xFEF9,0xFEFA],'\u0627':[0xFEFB,0xFEFC]}[chars[i+1]];
+      shaped.push(String.fromCodePoint(lig[prevJoin?1:0]));i++;continue;
+    }
+    const f=formOf(c);
+    if(!f){shaped.push(c);continue}
+    let p=i-1;while(p>=0&&ARABIC_MARK.test(chars[p]))p--;
+    let n=i+1;while(n<chars.length&&ARABIC_MARK.test(chars[n]))n++;
+    const prevJoin=p>=0&&dual(chars[p]);
+    const nextJoin=dual(c)&&n<chars.length&&joins(chars[n]);
+    const idx=prevJoin&&nextJoin?3:prevJoin?1:nextJoin?2:0;
+    shaped.push(String.fromCodePoint(f[idx]||f[0]||c.codePointAt(0)));
+  }
+  /* Bidi visual order, simplified: runs of RTL / LTR / neutral. */
+  const cls=c=>/[\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(c)&&!/[\u0660-\u0669\u06F0-\u06F9]/.test(c)?'R':/[\p{L}\p{N}]/u.test(c)?'L':'N';
+  const runs=[];shaped.forEach(c=>{const k=cls(c);if(runs.length&&runs[runs.length-1].k===k)runs[runs.length-1].t+=c;else runs.push({k,t:c})});
+  let rc=0,lc=0;shaped.forEach(c=>{const k=cls(c);if(k==='R')rc++;else if(k==='L')lc++});
+  /* fontkit's layout (inside pdf-lib encodeText) applies its own bidi
+     reordering to RTL glyphs — reversing here too double-reverses the
+     words (verified visually 2026-12-22). Keep logical order; the
+     presentation forms above are what fontkit cannot choose itself. */
+  return shaped.join('');
+}
+let arabFontBytes=null,arabKitFont=null;const arabEmbedded=new WeakMap();
+async function arabicFontForText(doc,text){
+  await loadLib('arabfont');
+  if(!arabFontBytes){const bin=atob(window.PDFSTOW_ARAB_FONT_B64||'');arabFontBytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arabFontBytes[i]=bin.charCodeAt(i)}
+  await loadLib('fontkit');doc.registerFontkit(window.fontkit);
+  if(!arabKitFont)arabKitFont=await window.fontkit.create(arabFontBytes);
+  const missing=[];for(const ch of shapeArabic(text)){if(ch.codePointAt(0)<32||missing.indexOf(ch)>=0)continue;if(!arabKitFont.hasGlyphForCodePoint(ch.codePointAt(0)))missing.push(ch)}
+  if(missing.length)throw userError(wideFontError(missing.slice(0,3).map(c=>c.normalize('NFKC'))));
+  if(!arabEmbedded.has(doc)){
+    arabEmbedded.set(doc,doc.embedFont(arabFontBytes).then(font=>{
+      const enc=font.encodeText.bind(font),wid=font.widthOfTextAtSize.bind(font);
+      font.encodeText=t=>enc(shapeArabic(t));
+      font.widthOfTextAtSize=(t,size)=>wid(shapeArabic(t),size);
+      return font;
+    }));
+  }
+  return await arabEmbedded.get(doc);
+}
 async function fontForText(doc,text,helv){
+  if(/[\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text)){try{return await arabicFontForText(doc,text)}catch(e){if(e&&e.__user)throw e;throw userError('Arabic text could not be added — the Arabic font failed to load. Check your connection and try again.')}}
   const bad=unsupportedChars(text,helv);if(!bad.length)return helv;
   try{
     await loadLib('widefont');
@@ -894,6 +1013,7 @@ const PE_WIDE_RANGES=[[0x20,0x7E],[0xA0,0xFF],[0x2010,0x205F],[0x20A0,0x20B5],[0
 function peEncodable(s){if(!s)return true;let win=true,wide=true;for(const ch of s){const c=ch.codePointAt(0);if(c===9||c===10||c===13)continue;
   if(win&&!((c>=0x20&&c<=0x7E)||(c>=0xA0&&c<=0xFF)||PE_WINANSI_EXTRA.indexOf(ch)>=0))win=false;
   if(wide&&!PE_WIDE_RANGES.some(r=>c>=r[0]&&c<=r[1]))wide=false;
+  if((c>=0x590&&c<=0x8FF)||(c>=0xFB50&&c<=0xFDFF)||(c>=0xFE70&&c<=0xFEFF)){win=false;wide=false;continue}
   if(!win&&!wide)return false}return true}
 /* Right-to-left scripts (Hebrew, Arabic and their presentation forms).
    PDFs usually store RTL text as glyphs in VISUAL order, often as
@@ -1512,7 +1632,7 @@ async function processTool(){
   const raw=await bytes(f);
   if(id==='pdf-to-text'){const pages=await extractText(raw,(i,n)=>tick(i,n,'Extracting text'));if(!hasReadableText(pages))return infoDone(NO_TEXT_MSG);download(new Blob([pages.join('\n\n--- Page break ---\n\n')],{type:'text/plain'}),baseName(f)+'.txt');return done('Extracted text from '+pages.length+' page(s).'+scannedPagesNote(pages))}
   if(id==='pdf-to-markdown'){const pages=await extractText(raw,(i,n)=>tick(i,n,'Reading pages'));if(!hasReadableText(pages))return infoDone(NO_TEXT_MSG);download(new Blob([pages.map((p,i)=>'## Page '+(i+1)+'\n\n'+p).join('\n\n')],{type:'text/markdown'}),baseName(f)+'.md');return done('Markdown created (Beta — page-by-page text, structure approximate).'+scannedPagesNote(pages))}
-  if(id==='summarize'){const pages=await extractText(raw,(i,n)=>tick(i,n,'Reading pages'));const text=pages.join(' ');const words=text.trim()?text.trim().split(/\s+/).length:0;const sents=text.match(/[^.!?]+[.!?]+/g)||[];
+  if(id==='summarize'){const pages=await extractText(raw,(i,n)=>tick(i,n,'Reading pages'));const text=pages.join(' ');const words=text.trim()?text.trim().split(/\s+/).length:0;const sents=text.match(/[^.!?\u061F]+[.!?\u061F]+/g)||[];
     if(words<20||sents.length<2)return infoDone(words?('Not enough readable text to summarize — this PDF has only '+words+' word(s) of text. Try a longer document.'):NO_TEXT_MSG+' Then summarize the result.');
     const freq={};text.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1});const scored=sents.map((s,i)=>({s,i,score:s.toLowerCase().split(/\s+/).reduce((a,w)=>a+(freq[w.replace(/[^a-z0-9]/g,'')]||0),0)}));const top=scored.sort((a,b)=>b.score-a.score).slice(0,Math.min(7,sents.length)).sort((a,b)=>a.i-b.i).map(x=>x.s.trim());const out='SUMMARY — '+f.name+'\nPages: '+pages.length+' · Words: '+words+'\n\n'+top.map(s=>'• '+s).join('\n');download(new Blob([out],{type:'text/plain'}),baseName(f)+'-summary.txt');$('resultBox').insertAdjacentHTML('beforeend','<div class="glass" style="padding:16px;border-radius:var(--r-md);white-space:pre-wrap">'+esc(out)+'</div>');return done('Summary ready — computed locally on this device.')}
   if(id==='compare'){if(files.length<2)throw userError('Choose 2 PDFs to compare.');const pa=await extractText(await bytes(files[0]),(i,n)=>tick(i,2*n,'Comparing PDFs')),pb=await extractText(await bytes(files[1]));if(!hasReadableText(pa)||!hasReadableText(pb))return infoDone(NO_TEXT_MSG.replace('this PDF','one of these PDFs'));const a=pa.join('\n').split('\n'),b=pb.join('\n').split('\n');const setB=new Set(b),setA=new Set(a);const onlyA=a.filter(l=>l.trim()&&!setB.has(l)),onlyB=b.filter(l=>l.trim()&&!setA.has(l));const report='COMPARE REPORT\n'+files[0].name+' vs '+files[1].name+'\n\nLines only in FIRST ('+onlyA.length+'):\n'+onlyA.join('\n')+'\n\nLines only in SECOND ('+onlyB.length+'):\n'+onlyB.join('\n');download(new Blob([report],{type:'text/plain'}),'pdfstow-compare.txt');return done('Comparison ready: '+onlyA.length+' / '+onlyB.length+' differing lines.'+(files.length>2?' (You added '+files.length+' files — the first two were compared.)':''))}
@@ -1687,7 +1807,10 @@ async function processTool(){
 }
 async function makeDocx(pages,title){
   const escx=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const paras=pages.map(p=>p.split('\n').map(l=>`<w:p><w:r><w:t xml:space="preserve">${escx(l)}</w:t></w:r></w:p>`).join('')).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+  const isRtl=l=>{let rc=0,lt=0;for(const ch of l){if(/[\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(ch))rc++;if(/\p{L}/u.test(ch))lt++}return rc>0&&lt>0&&rc/lt>.3};
+  const paras=pages.map(p=>p.split('\n').map(l=>isRtl(l)
+    ?`<w:p><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:rFonts w:cs="Arial"/><w:rtl/></w:rPr><w:t xml:space="preserve">${escx(l)}</w:t></w:r></w:p>`
+    :`<w:p><w:r><w:t xml:space="preserve">${escx(l)}</w:t></w:r></w:p>`).join('')).join('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
   const docXml=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paras}</w:body></w:document>`;
   const zip=new JSZip();zip.file('[Content_Types].xml','<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
   zip.folder('_rels').file('.rels','<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
