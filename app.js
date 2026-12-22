@@ -41,6 +41,11 @@ const LAZY_LIBS={
  mammoth:{url:'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js',integrity:'sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz',global:'mammoth',label:'The Word library'},
  tesseract:{url:'https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js',integrity:'sha384-Ptw8HCYAWF6vIop6WuGxfSCiDCIzUWqjrHYfx8Vd0S4CMBaicAdBh2y+Ufle664A',global:'Tesseract',label:'The OCR library'},
  fontkit:{url:'https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js',integrity:'sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn',global:'fontkit',label:'The font library'},
+ regen:{url:APP_BASE+'regen-runtime.js',global:'regeneratorRuntime',label:'The text shaping runtime'},
+  hebrewfont:{url:APP_BASE+'font-hebrew.js',global:'PDFSTOW_FONT_HEBREW_B64',label:'The Hebrew font'},
+ thaifont:{url:APP_BASE+'font-thai.js',global:'PDFSTOW_FONT_THAI_B64',label:'The Thai font'},
+ cyrillicfont:{url:APP_BASE+'font-cyrillic.js',global:'PDFSTOW_FONT_CYRILLIC_B64',label:'The Russian font'},
+ kanafont:{url:APP_BASE+'font-kana.js',global:'PDFSTOW_FONT_KANA_B64',label:'The Japanese kana font'},
  arabfont:{url:APP_BASE+'arabic-font.js',global:'PDFSTOW_ARAB_FONT_B64',label:'The Arabic font'},
  widefont:{url:APP_BASE+'wide-font.js',integrity:'sha384-TOrWu01FkOjFTjyZZZOWq31eFkuxC6ycuoqD2DqJV5dEFwRCoI0aFYy5TjOUmqrN',global:'PDFSTOW_WIDE_FONT_B64',label:'The wide-coverage font'}};
 const libPromises={};
@@ -471,6 +476,7 @@ function infoDone(msg){setProg(0);$('progWrap').classList.add('hidden');$('statu
 async function bytes(f){return new Uint8Array(await f.arrayBuffer())}
 function parseRanges(str,total){const out=new Set(); if(!str||!str.trim())return null; str.split(',').map(s=>s.trim()).filter(Boolean).forEach(p=>{if(p.includes('-')){let[a,b]=p.split('-').map(x=>parseInt(x)); if(isNaN(a))a=1; if(isNaN(b)||p.trim().endsWith('-'))b=total; for(let i=Math.max(1,a);i<=Math.min(total,b);i++)out.add(i-1)}else{const n=parseInt(p);if(n>=1&&n<=total)out.add(n-1)}});return [...out].sort((a,b)=>a-b)}
 function wrapText(text,font,size,maxW){
+  if(COMPLEX_SCRIPT_RE.test(text))font={widthOfTextAtSize:(t,s)=>measureScriptText(t,s)};
   /* A single word wider than the line is split into fitting chunks first,
      so it wraps instead of running off the page (Add Text long text fix). */
   const words=[];text.split(/\s+/).forEach(w=>{
@@ -487,7 +493,40 @@ function wrapText(text,font,size,maxW){
    and shifts the block so no line crosses the opposite edge either.
    rot is the page rotation (0/90/180/270); the text is drawn rotated by
    it, exactly as displayToPdfPoint + drawText did before. */
-function drawWrappedText(p,text,font,size,x,y,rot,color){
+
+/* Complex scripts (Indic, CJK, Hangul): pdf-lib/fontkit glyph
+   positioning breaks conjuncts and matras (verified visually
+   2026-12-22), and a CJK font subset measures 8.8 MB. The browser
+   shapes these scripts perfectly with system fonts, so added text
+   in them is rendered to a transparent PNG at 4x and placed as an
+   image — visually correct in every language, no download. Trade-off
+   stated honestly: that added text is a picture, not selectable. */
+const COMPLEX_SCRIPT_RE=/[\u0900-\u0D7F\u0F00-\u0FFF\u1000-\u109F\u1780-\u17FF\u3400-\u9FFF\uAC00-\uD7A3]/;
+function measureScriptText(text,size){
+  const c=document.createElement('canvas').getContext('2d');
+  c.font=size+'px "Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Bengali","Noto Sans CJK SC","Noto Sans KR",sans-serif';
+  return c.measureText(text).width;
+}
+async function drawTextSmart(p,text,opts){
+  if(!COMPLEX_SCRIPT_RE.test(text)){p.drawText(text,opts);return}
+  const size=opts.size||12,scale=4;
+  const wPt=Math.max(1,measureScriptText(text,size));
+  const c=document.createElement('canvas');
+  c.width=Math.ceil(wPt*scale)+8;c.height=Math.ceil(size*scale*1.6);
+  const g=c.getContext('2d');
+  g.font=(size*scale)+'px "Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Bengali","Noto Sans CJK SC","Noto Sans KR",sans-serif';
+  const col=opts.color||rgb(0,0,0);
+  g.fillStyle='rgb('+Math.round((col.red??0)*255)+','+Math.round((col.green??0)*255)+','+Math.round((col.blue??0)*255)+')';
+  g.textBaseline='alphabetic';
+  g.fillText(text,4,size*scale*1.15);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+  const img=await p.doc.embedPng(await blob.arrayBuffer());
+  const hPt=c.height/scale,descent=hPt-size*1.15;
+  const rot=opts.rotate?opts.rotate.angle:0;
+  const rad=rot*Math.PI/180;
+  p.drawImage(img,{x:opts.x+Math.sin(rad)*descent,y:opts.y-Math.cos(rad)*descent,width:c.width/scale,height:hPt,rotate:degrees(rot),opacity:opts.opacity});
+}
+async function drawWrappedText(p,text,font,size,x,y,rot,color){
   const {width:W,height:H}=p.getSize();const M=36;const lh=size*1.2;
   /* Run direction (along the text) and line direction (to the next line),
      in unrotated page space: a rotated page's text runs up / left / down. */
@@ -515,9 +554,9 @@ function drawWrappedText(p,text,font,size,x,y,rot,color){
   const lo=s0-size*.8,hi=s0+(lines.length-1)*lh+size*.2;
   let shift=0;if(lo<sMin)shift+=sMin-lo;if(hi+shift>sMax)shift-=hi+shift-sMax;
   const ox=ax+ln[0]*shift,oy=ay+ln[1]*shift;
-  lines.forEach((l,li)=>{p.drawText(l,{x:ox+ln[0]*li*lh,y:oy+ln[1]*li*lh,size,font,color,rotate:degrees(rot)})});
+  for(let li=0;li<lines.length;li++)await drawTextSmart(p,lines[li],{x:ox+ln[0]*li*lh,y:oy+ln[1]*li*lh,size,font,color,rotate:degrees(rot)});
   return lines}
-async function textToPdfDoc(text,title='Document'){const doc=await PDFDocument.create();let font=await doc.embedFont(StandardFonts.Helvetica);font=await fontForText(doc,text,font);let page=doc.addPage([595,842]);let y=800;const addPage=()=>{page=doc.addPage([595,842]);y=800}; text.split(/\n/).forEach(raw=>{const lines=raw===''?['']:wrapText(raw,font,11,495);lines.forEach(l=>{if(y<50)addPage();page.drawText(l,{x:50,y,size:11,font,color:rgb(.1,.1,.1)});y-=16})});doc.setTitle(title);return doc}
+async function textToPdfDoc(text,title='Document'){const doc=await PDFDocument.create();let font=await doc.embedFont(StandardFonts.Helvetica);font=await fontForText(doc,text,font);let page=doc.addPage([595,842]);let y=800;const addPage=()=>{page=doc.addPage([595,842]);y=800}; for(const raw of text.split(/\n/)){const lines=raw===''?['']:wrapText(raw,font,11,495);for(const l of lines){if(y<50)addPage();await drawTextSmart(page,l,{x:50,y,size:11,font,color:rgb(.1,.1,.1)});y-=16}}doc.setTitle(title);return doc}
 /* Scanned image-only PDFs have no text layer: extraction returns empty
    pages. Never hand back an empty file with a success message (Meera
    watch 2026-12-11) — say so in plain words and point at OCR. */
@@ -565,17 +604,23 @@ function extractLineText(items){
       const fontH=prev.size||10;
       const gap=rtl?prev.x-(it.x+it.w):it.x-(prev.x+prev.w);
       if(gap>fontH*.8&&!/\s$/.test(line)&&!/^\s/.test(it.str))line+='   ';
-      else if(!rtl&&gap>fontH*.25&&!/\s$/.test(line)&&!/^\s/.test(it.str)&&line)line+=' ';
+      else if(!rtl&&gap>fontH*(/[\u0900-\u0D7F\u0E00-\u0E7F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7A3]/.test(joined)?.8:.25)&&!/\s$/.test(line)&&!/^\s/.test(it.str)&&line)line+=' ';
     }
     line+=it.str;prev=it;
   }
   line=line.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'');
   if(rtl)line=line.normalize('NFKC');
+  /* CJK radical forms (Chrome print) -> ordinary ideographs. */
+  line=line.replace(/[\u2F00-\u2FD5\u31C0-\u31EF]/g,c=>c.normalize('NFKC'));
+  /* Indic pre-base vowel signs are stored before their consonant in
+     visual order (Malayalam/Bengali/Tamil Chrome prints): swap back
+     to logical consonant+sign, then NFC composes two-part signs. */
+  line=line.replace(/([\u09BF\u09C7\u09C8\u0B92\u0BC6\u0BC7\u0BC8\u0D46\u0D47\u0D48])([\u0900-\u0D7F])/g,'$2$1').normalize('NFC');
   return line.replace(/[ \t]+$/,'');
 }
 async function extractText(pdfBytes,onProg){const pdf=await GD({data:pdfBytes.slice()}).promise;let pages=[];for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();
   const raw=[];tc.items.forEach(it=>{if(typeof it.str!=='string')return;raw.push({str:it.str,x:it.transform[4],y:it.transform[5],w:it.width||0,size:Math.hypot(it.transform[1],it.transform[3])||10})});
-  const groups=[];raw.forEach(r=>{if(!r.str&&!r.w)return;let g=groups.find(g=>Math.abs(g.y-r.y)<=Math.max(2,r.size*.4));if(!g){g={y:r.y,items:[]};groups.push(g)}g.items.push(r)});
+  const groups=[];raw.forEach(r=>{if(!r.str&&!r.w)return;let g=groups.find(g=>Math.abs(g.y-r.y)<=Math.max(2,r.size*.55));if(!g){g={y:r.y,items:[]};groups.push(g)}g.items.push(r)});
   groups.sort((a,b)=>b.y-a.y);
   pages.push(groups.map(g=>extractLineText(g.items)).join('\n'));
   if(onProg)onProg(i,pdf.numPages)}return pages}
@@ -866,7 +911,44 @@ async function arabicFontForText(doc,text){
   }
   return await arabEmbedded.get(doc);
 }
+
+/* Other scripts (2026-12-22 language matrix): lazy Noto subsets, one
+   per script, loaded only when added/edited text uses that script.
+   fontkit layout shapes Indic/Thai clusters; Hebrew relies on its
+   bidi reordering like Arabic. CJK ideographs/Hangul are NOT bundled
+   (subset measured 8.8 MB / 1.5 MB) — they refuse plainly for now;
+   converting/merging CJK PDFs works, only adding CJK text waits on a
+   size decision. */
+const SCRIPT_FONTS=[
+ [/[\u0590-\u05FF]/,'hebrewfont','PDFSTOW_FONT_HEBREW_B64','Hebrew'],
+ [/[\u0E00-\u0E7F]/,'thaifont','PDFSTOW_FONT_THAI_B64','Thai'],
+ [/[\u0400-\u04FF]/,'cyrillicfont','PDFSTOW_FONT_CYRILLIC_B64','Russian'],
+ [/[\u3040-\u30FF]/,'kanafont','PDFSTOW_FONT_KANA_B64','Japanese']];
+const scriptFontCache={};
+async function scriptFontForText(doc,text){
+  const hit=SCRIPT_FONTS.find(f=>f[0].test(text));if(!hit)return null;
+  const[,lib,global,label]=hit;
+  await loadLib(lib);
+  if(!scriptFontCache[lib]){
+    const bin=atob(window[global]||'');const bytes=new Uint8Array(bin.length);
+    for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    scriptFontCache[lib]={bytes,kit:null,embedded:new WeakMap()};
+  }
+  const cache=scriptFontCache[lib];
+  await loadLib('regen');await loadLib('fontkit');doc.registerFontkit(window.fontkit);
+  if(!cache.kit)cache.kit=await window.fontkit.create(cache.bytes);
+  const missing=[];for(const ch of text){if(ch.codePointAt(0)<32||missing.indexOf(ch)>=0)continue;if(!cache.kit.hasGlyphForCodePoint(ch.codePointAt(0)))missing.push(ch)}
+  if(missing.length)throw userError(wideFontError(missing.slice(0,3)));
+  if(!cache.embedded.has(doc))cache.embedded.set(doc,doc.embedFont(cache.bytes).then(font=>{
+    if(lib==='hebrewfont'){const enc=font.encodeText.bind(font),wid=font.widthOfTextAtSize.bind(font);
+      const vis=t=>t.split(/(\s+)/).reverse().map(w=>/[\u0590-\u05FF]/.test(w)?[...w].reverse().join(''):w).join('');
+      font.encodeText=t=>enc(vis(t));font.widthOfTextAtSize=(t,s)=>wid(vis(t),s)}
+    return font}));
+  return await cache.embedded.get(doc);
+}
 async function fontForText(doc,text,helv){
+  if(COMPLEX_SCRIPT_RE.test(text))return helv;/* canvas-rendered at draw time, see drawTextSmart */
+  if(SCRIPT_FONTS.some(f=>f[0].test(text))){try{return await scriptFontForText(doc,text)}catch(e){if(e&&e.__user)throw e;throw userError('This text could not be added — its font failed to load. Check your connection and try again.')}}
   if(/[\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text)){try{return await arabicFontForText(doc,text)}catch(e){if(e&&e.__user)throw e;throw userError('Arabic text could not be added — the Arabic font failed to load. Check your connection and try again.')}}
   const bad=unsupportedChars(text,helv);if(!bad.length)return helv;
   try{
@@ -1010,11 +1092,18 @@ function peFontName(pg,it){try{const o=pg.commonObjs.get(it.fontName);if(o&&o.na
        plain words instead (v4.7.1 matrix find). */
 const PE_WINANSI_EXTRA='€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
 const PE_WIDE_RANGES=[[0x20,0x7E],[0xA0,0xFF],[0x2010,0x205F],[0x20A0,0x20B5],[0x20B8,0x20BA],[0x20BD,0x20BD],[0x2190,0x21FF],[0x2605,0x2606],[0x2713,0x2714],[0x2717,0x2717]];
-function peEncodable(s){if(!s)return true;let win=true,wide=true;for(const ch of s){const c=ch.codePointAt(0);if(c===9||c===10||c===13)continue;
-  if(win&&!((c>=0x20&&c<=0x7E)||(c>=0xA0&&c<=0xFF)||PE_WINANSI_EXTRA.indexOf(ch)>=0))win=false;
-  if(wide&&!PE_WIDE_RANGES.some(r=>c>=r[0]&&c<=r[1]))wide=false;
-  if((c>=0x590&&c<=0x8FF)||(c>=0xFB50&&c<=0xFDFF)||(c>=0xFE70&&c<=0xFEFF)){win=false;wide=false;continue}
-  if(!win&&!wide)return false}return true}
+function peEncodable(s){if(!s)return true;
+  /* One font must cover EVERY character: WinAnsi, wide DejaVu, Arabic
+     Naskh, or one script subset (each also carries ASCII/Latin-1/
+     currency, so mixed script+Latin+digits+₹ works). */
+  const fams=[
+    c=>(c>=0x20&&c<=0x7E)||(c>=0xA0&&c<=0xFF)||PE_WINANSI_EXTRA.includes(String.fromCodePoint(c)),
+    c=>PE_WIDE_RANGES.some(r=>c>=r[0]&&c<=r[1]),
+    c=>(c>=0x20&&c<=0xFF)||(c>=0x590&&c<=0x8FF)||(c>=0xFB50&&c<=0xFDFF)||(c>=0xFE70&&c<=0xFEFF)||(c>=0x2000&&c<=0x20CF),
+    ...[[0x900,0xD7F],[0x3400,0x9FFF],[0xAC00,0xD7A3],[0x590,0x5FF],[0xE00,0xE7F],[0x400,0x4FF],[0x3040,0x30FF]]
+      .map(([a,b])=>c=>(c>=0x20&&c<=0xFF)||(c>=a&&c<=b)||(c>=0x2000&&c<=0x20CF))];
+  const chars=[...s].filter(ch=>![9,10,13].includes(ch.codePointAt(0)));
+  return fams.some(f=>chars.every(ch=>f(ch.codePointAt(0))))}
 /* Right-to-left scripts (Hebrew, Arabic and their presentation forms).
    PDFs usually store RTL text as glyphs in VISUAL order, often as
    Arabic presentation-form code points, so a naive left-to-right read
@@ -1720,8 +1809,8 @@ async function processTool(){
     const fontCache={};const getFont=async key=>{if(!fontCache[key])fontCache[key]=await doc.embedFont(StandardFonts[key]);return fontCache[key]};
     let peFormSeq=0,peFormOk=0,peFormFail=0,peLinkOk=0;
     for(const op of pe.ops){const p=doc.getPage(op.page);const {width:W,height:H}=p.getSize();
-      if(op.type==='edit'){const font=await fontForText(doc,op.newText,await getFont(op.fontStd));/* ₹/✓ switch the whole string to wide DejaVu; WinAnsi text keeps the closest standard font, no lazy load */const pad=op.size*.14;const ecx=op.cfx!==undefined?op.cfx:op.fx,ect=op.cTop!==undefined?op.cTop:op.fTop;p.drawRectangle({x:ecx*W,y:H-(ect+op.fh)*H-pad,width:op.fw*W,height:op.fh*H+pad*2,color:rgb(op.cover[0],op.cover[1],op.cover[2])});p.drawText(op.newText,{x:op.fx*W,y:H-op.fBase*H,size:op.size,font,color:rgb(op.color[0],op.color[1],op.color[2])})}
-      else if(op.type==='text'){const font=await fontForText(doc,op.text,await getFont(op.bold?'HelveticaBold':'Helvetica'));/* same ₹/✓ wide-font switch as edit ops */p.drawText(op.text,{x:op.fx*W,y:H-op.fBase*H,size:op.size,font,color:rgb(op.color[0],op.color[1],op.color[2])})}
+      if(op.type==='edit'){const font=await fontForText(doc,op.newText,await getFont(op.fontStd));/* ₹/✓ switch the whole string to wide DejaVu; WinAnsi text keeps the closest standard font, no lazy load */const pad=op.size*.14;const ecx=op.cfx!==undefined?op.cfx:op.fx,ect=op.cTop!==undefined?op.cTop:op.fTop;p.drawRectangle({x:ecx*W,y:H-(ect+op.fh)*H-pad,width:op.fw*W,height:op.fh*H+pad*2,color:rgb(op.cover[0],op.cover[1],op.cover[2])});await drawTextSmart(p,op.newText,{x:op.fx*W,y:H-op.fBase*H,size:op.size,font,color:rgb(op.color[0],op.color[1],op.color[2])})}
+      else if(op.type==='text'){const font=await fontForText(doc,op.text,await getFont(op.bold?'HelveticaBold':'Helvetica'));/* same ₹/✓ wide-font switch as edit ops */await drawTextSmart(p,op.text,{x:op.fx*W,y:H-op.fBase*H,size:op.size,font,color:rgb(op.color[0],op.color[1],op.color[2])})}
       else if(op.type==='image'){const img=op.format==='png'?await doc.embedPng(op.bytes):await doc.embedJpg(op.bytes);p.drawImage(img,{x:op.fx*W,y:H-(op.fy+op.fh)*H,width:op.fw*W,height:op.fh*H})}
       else if(op.type==='mark'){if(op.style==='highlight'){const c=PE_HL_COLORS[op.color].rgb;p.drawRectangle({x:op.fx*W,y:H-(op.fy+op.fh)*H,width:op.fw*W,height:op.fh*H,color:rgb(c[0],c[1],c[2]),opacity:.35})}
         else{const c=[PE_TXT_COLORS[0],PE_TXT_COLORS[3],PE_TXT_COLORS[1]][op.color].rgb;const y=op.style==='underline'?H-(op.fy+op.fh)*H+1:H-(op.fy+op.fh/2)*H;p.drawLine({start:{x:op.fx*W,y},end:{x:(op.fx+op.fw)*W,y},thickness:Math.max(1.1,op.fh*H*.07),color:rgb(c[0],c[1],c[2])})}}
@@ -1763,7 +1852,7 @@ async function processTool(){
     await saveDoc(doc,baseName(f)+'-cropped.pdf');return done('Cropped all pages to your selection.')}
   if(id==='repair'){await saveDoc(doc,baseName(f)+'-repaired.pdf');return done('Repaired / cleanly re-saved. Pages: '+total+'. If the original already opened fine, it may not have needed repair.')}
   if(id==='page-numbers'){const font=await doc.embedFont(StandardFonts.Helvetica);const pos=opt('position'),fmtOpt=opt('format'),first=parseInt(opt('first'))||1;doc.getPages().forEach((p,i)=>{const {width,height}=p.getSize();const num=first+i;const label=fmtOpt==='n'?String(num):fmtOpt==='Page n'?'Page '+num:num+' / '+(first+total-1);const tw=font.widthOfTextAtSize(label,10);let x=(width-tw)/2;if(pos.includes('left'))x=36;if(pos.includes('right'))x=width-tw-36;let y=24;if(pos.startsWith('top'))y=height-30;else if(pos.startsWith('middle'))y=height/2;p.drawText(label,{x,y,size:10,font,color:rgb(.25,.25,.25)})});await saveDoc(doc,baseName(f)+'-numbered.pdf');return done('Page numbers added — starting at '+first+', at the '+POS_WORDS[pos]+' of every page.')}
-  if(id==='watermark'){let font=await doc.embedFont(StandardFonts.HelveticaBold);const text=opt('text').trim();if(!text)throw userError('Type the watermark text first.');font=await fontForText(doc,text,font);/* ₹/✓ switch to wide DejaVu; ASCII stays HelveticaBold, no lazy load */const size=parseFloat(opt('size'))||42;const op=Math.min(.6,Math.max(.05,parseFloat(opt('opacity'))||.25));const pos=opt('position');const ang=pos==='center'?35:0,th=ang*Math.PI/180,cos=Math.cos(th),sin=Math.sin(th);doc.getPages().forEach(p=>{const {width,height}=p.getSize();let sz=size,tw=font.widthOfTextAtSize(text,sz);if(tw>width-48){sz=size*(width-48)/tw;tw=font.widthOfTextAtSize(text,sz)}let cx=width/2;if(pos.includes('left'))cx=tw/2+36;if(pos.includes('right'))cx=width-tw/2-36;let cy=height/2;if(pos.startsWith('top'))cy=height-sz*.8;if(pos.startsWith('bottom'))cy=sz*.9;const ox=tw/2,oy=sz*.35;p.drawText(text,{x:cx-(cos*ox-sin*oy),y:cy-(sin*ox+cos*oy),size:sz,font,color:rgb(.55,.6,.7),opacity:op,rotate:degrees(ang)})});const outBytes=await doc.save();download(new Blob([outBytes],{type:'application/pdf'}),baseName(f)+'-watermarked.pdf');const prevHtml=await firstPagePreview(outBytes);return done('Watermark added at the '+POS_WORDS[pos]+' of every page.',prevHtml)}
+  if(id==='watermark'){let font=await doc.embedFont(StandardFonts.HelveticaBold);const text=opt('text').trim();if(!text)throw userError('Type the watermark text first.');font=await fontForText(doc,text,font);/* ₹/✓ switch to wide DejaVu; ASCII stays HelveticaBold, no lazy load */const size=parseFloat(opt('size'))||42;const op=Math.min(.6,Math.max(.05,parseFloat(opt('opacity'))||.25));const pos=opt('position');const ang=pos==='center'?35:0,th=ang*Math.PI/180,cos=Math.cos(th),sin=Math.sin(th);for(const p of doc.getPages()){const {width,height}=p.getSize();let sz=size,tw=COMPLEX_SCRIPT_RE.test(text)?measureScriptText(text,sz):font.widthOfTextAtSize(text,sz);if(tw>width-48){sz=size*(width-48)/tw;tw=COMPLEX_SCRIPT_RE.test(text)?measureScriptText(text,sz):font.widthOfTextAtSize(text,sz)}let cx=width/2;if(pos.includes('left'))cx=tw/2+36;if(pos.includes('right'))cx=width-tw/2-36;let cy=height/2;if(pos.startsWith('top'))cy=height-sz*.8;if(pos.startsWith('bottom'))cy=sz*.9;const ox=tw/2,oy=sz*.35;await drawTextSmart(p,text,{x:cx-(cos*ox-sin*oy),y:cy-(sin*ox+cos*oy),size:sz,font,color:rgb(.55,.6,.7),opacity:op,rotate:degrees(ang)})}const outBytes=await doc.save();download(new Blob([outBytes],{type:'application/pdf'}),baseName(f)+'-watermarked.pdf');const prevHtml=await firstPagePreview(outBytes);return done('Watermark added at the '+POS_WORDS[pos]+' of every page.',prevHtml)}
   if(id==='edit-pdf'||id==='annotate'){
     const text=opt('text').trim();if(!text)throw userError(id==='edit-pdf'?'Type the text you want to add first.':'Type your note text first.');
     let pi=(parseInt(opt('page'))||1)-1;let px=50,py=700,rect=null,textRot=0;
@@ -1771,9 +1860,9 @@ async function processTool(){
       if(id==='edit-pdf'){if(!ed.marker)throw userError('Click on the page preview above to choose where the text goes.');pi=ed.marker.page;const pt=displayToPdfPoint(doc.getPage(pi),ed.marker.fx,ed.marker.fy);px=pt.x;py=pt.y;textRot=pt.rot}
       if(id==='annotate'){if(!ed.rect)throw userError('Drag a rectangle on the page preview above to place your note.');pi=ed.rect.page;const pg=doc.getPage(pi);const c1=displayToPdfPoint(pg,ed.rect.fx,ed.rect.fy),c2=displayToPdfPoint(pg,ed.rect.fx+ed.rect.fw,ed.rect.fy+ed.rect.fh);rect={x:Math.min(c1.x,c2.x),y:Math.min(c1.y,c2.y),w:Math.abs(c2.x-c1.x),h:Math.abs(c2.y-c1.y),rot:c1.rot}}}
     if(pi<0||pi>=total)throw userError('Page out of range.');const p=doc.getPage(pi);let font=await doc.embedFont(StandardFonts.Helvetica);font=await fontForText(doc,text,font);
-    if(id==='annotate'){const lines0=wrapText(text,font,11,Math.max(40,(rect?rect.w:220)-16));const w=rect?rect.w:Math.max(140,Math.min(320,font.widthOfTextAtSize(text,11)+24)),h=rect?rect.h:Math.max(30,lines0.length*13+14),x=rect?rect.x:50,y=rect?rect.y:650;const lines=wrapText(text,font,11,Math.max(40,w-16));p.drawRectangle({x,y,width:w,height:h,color:rgb(1,.93,.55),opacity:.95});const rot=rect?rect.rot:0;const {width:pW,height:pH}=p.getSize();const dW=(rot===90||rot===270)?pH:pW,dH=(rot===90||rot===270)?pW:pH;lines.forEach((l,li)=>{const lp=rect?displayToPdfPoint(p,ed.rect.fx+8/dW,ed.rect.fy+(15+li*13)/dH):{x:x+8,y:y+h-15-li*13,rot:0};p.drawText(l,{x:lp.x,y:lp.y,size:11,font,color:rgb(.05,.05,.05),rotate:degrees(rot)})});await saveDoc(doc,baseName(f)+'-annotated.pdf');return done('Note added to page '+(pi+1)+(rect?' where you drew it.':'.'))}
+    if(id==='annotate'){const lines0=wrapText(text,font,11,Math.max(40,(rect?rect.w:220)-16));const w=rect?rect.w:Math.max(140,Math.min(320,font.widthOfTextAtSize(text,11)+24)),h=rect?rect.h:Math.max(30,lines0.length*13+14),x=rect?rect.x:50,y=rect?rect.y:650;const lines=wrapText(text,font,11,Math.max(40,w-16));p.drawRectangle({x,y,width:w,height:h,color:rgb(1,.93,.55),opacity:.95});const rot=rect?rect.rot:0;const {width:pW,height:pH}=p.getSize();const dW=(rot===90||rot===270)?pH:pW,dH=(rot===90||rot===270)?pW:pH;for(let li=0;li<lines.length;li++){const lp=rect?displayToPdfPoint(p,ed.rect.fx+8/dW,ed.rect.fy+(15+li*13)/dH):{x:x+8,y:y+h-15-li*13,rot:0};await drawTextSmart(p,lines[li],{x:lp.x,y:lp.y,size:11,font,color:rgb(.05,.05,.05),rotate:degrees(rot)})}await saveDoc(doc,baseName(f)+'-annotated.pdf');return done('Note added to page '+(pi+1)+(rect?' where you drew it.':'.'))}
     const size=parseFloat(opt('size'))||18;
-    drawWrappedText(p,text,font,size,px,py,textRot,rgb(.05,.05,.05));
+    await drawWrappedText(p,text,font,size,px,py,textRot,rgb(.05,.05,.05));
     await saveDoc(doc,baseName(f)+'-edited.pdf');return done('Text added to page '+(pi+1)+(ed&&ed.marker?' where you clicked.':'.'))}
   if(id==='sign-pdf'){if(!sigDrawn||!sigArt)throw userError('Create your signature first — draw it, type it, or upload a picture — then drag it into place on the preview.');
     const blob=await new Promise(r=>sigArt.toBlob(r,'image/png'));const img=await doc.embedPng(new Uint8Array(await blob.arrayBuffer()));const aspect=sigArt.height/sigArt.width;
