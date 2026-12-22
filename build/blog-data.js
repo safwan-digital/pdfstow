@@ -7,6 +7,45 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'convert-pdf-to-png',
+  title:'How to Convert PDF to PNG Without Uploading',
+  desc:'Convert every PDF page to a crisp PNG image — free, in your browser, no sign-up. Quality choices, PNG vs JPG, and honest limits explained plainly.',
+  date:'2026-12-22',
+  intro:'To convert a PDF to PNG, open PDFStow PDF to PNG, add your file, leave Image quality on High, select Convert, and download the images. Every page becomes its own PNG, in page order; several pages arrive together in one ZIP. The conversion runs in your browser, so your document is never uploaded.',
+  sections:[
+    {h:'When a page needs to become a picture',ps:[
+      'A PDF is the right format for reading and printing, but some places only accept images: a slide, a design file, a web page, a chat message, or a form that asks for a picture of a certificate or ID page. Converting the page to PNG gives you a picture that opens everywhere, with no PDF reader needed.',
+      'PNG is the format to choose when sharpness matters. Text edges, logos, line drawings and screenshots stay crisp, because PNG does not blur fine detail to save space the way JPG can.']},
+    {h:'Step by step: convert your PDF to PNG',ps:[
+      '1. Open PDF to PNG and add your file. Nothing is uploaded; the document stays on your device.',
+      '2. Choose Image quality. High is the recommended setting for most jobs. Standard makes smaller files, and Maximum makes the largest, sharpest images.',
+      '3. Select Convert and wait for the pages to be created. A long document takes longer, because every page is drawn as its own image.',
+      '4. Download the result. A single page downloads as one PNG file. Several pages arrive together in one ZIP, named in page order, so page 1 is easy to find.',
+      '5. Open the first image and check it at the size you will use it: text readable, nothing cut off, no page missing. Keep your original PDF as the master copy.']},
+    {h:'Choosing the quality setting',ps:[
+      'Quality here means how large and detailed each image is. Standard is enough for a quick look or a small preview in a message. High suits most sharing, slides and uploads, and is the safe default. Maximum is for print, zooming in, or design work where the page will be shown large — expect much bigger files.',
+      'If an upload form rejects your image as too large, convert again on Standard before reaching for other tools. And if you only need one page from a long document, extract that page first with Extract Pages, then convert just that page; the ZIP stays small and the page you need is not buried among twenty others.']},
+    {h:'PNG or JPG — which should you choose?',ps:[
+      'Choose PNG for pages full of text, tables, logos, charts or line art, and whenever the image will be edited further. The edges stay clean and no compression marks appear around letters.',
+      'Choose JPG, with PDF to JPG, for photo-heavy pages and when file size matters most, such as emailing many pages. The trade-off is real: JPG files are smaller, but fine text can look slightly fuzzy, especially at Standard quality.',
+      'A simple test: if the page is mostly words, PNG; if it is mostly photographs, JPG.']},
+    {h:'What converting to PNG does not do — honestly',ps:[
+      'The result is a picture of each page. Words in the image cannot be selected, searched or copied, and links stop working. If you need the words themselves, use PDF to Text or PDF to Word instead; if the PDF is a scan and you need searchable text, OCR PDF is the tool for that job.',
+      'Converting also does not hide anything. Every word and detail on a page is visible in its image, including anything you might not want to share. If part of a page is private, redact it with Redact PDF first — redaction truly removes the selected content, while the editor only covers old words — then convert the redacted copy.',
+      'A password-locked PDF that cannot be opened cannot be converted either. For a file you own, Unlock PDF can remove that lock first, then convert the unlocked copy.']},
+    {h:'Why convert without uploading?',ps:[
+      'The pages people turn into images are often private ones: certificates, ID documents, statements, signed forms. Most online converters ask you to upload the whole document to their servers first. Here the work happens inside your browser, with no account and nothing stored. The source code is public on GitHub, so that claim can be checked rather than merely believed.',
+      'It also works on a phone: add the file, convert, and download, with no app to install. For a long document at Maximum quality, a computer works best, where the browser has more room to work.']},
+  ],
+  faqs:[
+    {q:'How do I convert a PDF to PNG for free?',a:'Add your file to PDF to PNG, leave Image quality on High, select Convert, and download. It is completely free, with no account and no watermark.'},
+    {q:'What happens with a multi-page PDF?',a:'Every page becomes its own PNG image, in page order. Several pages are delivered together in one ZIP file, named by page number.'},
+    {q:'PNG or JPG — which should I choose?',a:'PNG for crisp text, logos, tables and design work. JPG for photo-heavy pages and smaller file sizes. If the page is mostly words, choose PNG; if it is mostly photographs, choose JPG.'},
+    {q:'Can I copy text from the PNG image?',a:'No. The PNG is a picture of the page, so its words cannot be selected or searched. Use PDF to Text for the words, or OCR PDF if the document is a scan.'},
+    {q:'Is my PDF uploaded for conversion?',a:'No. Conversion runs inside your browser, on your own device. Your document never leaves it.'},
+  ],
+  related:[['pdf-to-png','PDF to PNG'],['pdf-to-jpg','PDF to JPG'],['extract-pages','Extract Pages'],['jpg-to-pdf','JPG to PDF'],['blog/split-pdf-into-separate-files','Split a PDF into separate files']],
+},
 { slug:'split-pdf-into-separate-files',
   title:'How to Split a PDF Into Separate Files',
   desc:'Split one PDF into separate files by page ranges, or make every page its own PDF — free, in your browser, no sign-up and nothing uploaded.',

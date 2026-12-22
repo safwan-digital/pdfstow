@@ -64,6 +64,7 @@ Key facts:
 ## Blog
 
 - [PDFStow Blog](https://pdfstow.com/blog/): Plain-words guides to everyday PDF tasks.
+- [How to convert PDF to PNG without uploading](https://pdfstow.com/blog/convert-pdf-to-png/): Turn every page into a crisp PNG image, with quality choices and PNG vs JPG guidance.
 - [How to split a PDF into separate files](https://pdfstow.com/blog/split-pdf-into-separate-files/): Split by page ranges or make every page its own PDF, with honest limits.
 - [How to redact a PDF properly, not just cover it](https://pdfstow.com/blog/redact-pdf-properly/): Remove names, numbers and addresses for good, with a safety check before sharing.
 - [How to merge PDF files without uploading them](https://pdfstow.com/blog/merge-pdf-files-without-uploading/): Merge several PDFs into one file in your chosen order, with order checks and honest limits.
