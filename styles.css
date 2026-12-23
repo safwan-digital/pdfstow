@@ -424,3 +424,7 @@ footer p.foottrust{margin:10px auto 0;font-size:13px;color:var(--muted);line-hei
 footer p.footcredit{margin:18px auto 0;font-size:11.5px;color:var(--muted);line-height:1.6;max-width:760px}
 .footcredit a{color:var(--accent3);text-decoration:none;font-weight:600}
 .footcredit a:hover{text-decoration:underline}
+
+.footsocial{display:flex;justify-content:center;gap:10px;margin:14px auto 4px}
+.footsocial a{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--card-stroke,rgba(127,127,127,.35));border-radius:12px;color:var(--text);text-decoration:none}
+.footsocial a:hover{border-color:var(--accent)}
