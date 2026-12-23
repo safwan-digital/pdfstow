@@ -355,3 +355,5 @@ body{overflow-x:clip}
 .cmp .tblwrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
 .cmp table{max-width:none}
 @media(max-width:640px){.trust{padding:8px 14px 30px}.trust section{padding:20px 16px}.backrow{padding:14px 14px 0}}
+
+#sigpad{max-width:100%;height:auto}
