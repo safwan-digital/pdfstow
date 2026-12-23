@@ -330,3 +330,6 @@ html{scrollbar-gutter:auto}
 .cardtxt{min-width:0;overflow:hidden}
 @media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.card h3{white-space:normal;line-height:1.2;overflow:visible;text-overflow:clip}}
+/* header aligned to same container as tool grids */
+header{max-width:1148px;width:calc(100% - 32px)}
+@media(max-width:640px){header{width:calc(100% - 28px)}}
