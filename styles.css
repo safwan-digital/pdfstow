@@ -322,3 +322,11 @@ a.card{display:flex}
 [data-theme=dark] .hero .eyebrow{color:#e3c078}
 .hero .trustline{margin-top:16px;font-size:14px}
 .search{box-shadow:none}
+/* v4.7.59 mobile grid safe-area fix: long tool names must not widen columns */
+html{scrollbar-gutter:auto}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid>*{min-width:0}
+.card{min-width:0;max-width:100%}
+.cardtxt{min-width:0;overflow:hidden}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.card h3{white-space:normal;line-height:1.2;overflow:visible;text-overflow:clip}}
