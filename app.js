@@ -248,7 +248,7 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'
 const icon=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const expandDesc=d=>d.replace(/\[\[([\w-]+)\]\]/g,(m,n)=>icon(n,14));
 const pillHTML=note=>{if(!note)return '';const txt=note.split('—')[0].trim();const cls=txt.split(/\s+/).filter(Boolean).length<=3?'pill tag':'pill';return `<span class="${cls}">${txt}</span>`};
-const POPULAR=['merge','compress','pdf-to-jpg','images-to-pdf'];
+const POPULAR=['compress','merge','split','pdf-editor','pdf-to-word','pdf-to-jpg'];
 /* Short card blurbs (v4.5.2, F9): cards get one plain line each — the full
    desc stays on the tool panel and the tool pages, where there is room. */
 const CARD_BLURBS={'scan':'Photograph paper pages and turn them into one clean PDF.','merge':'Combine several PDFs into one file, in your order.','split':'Split by page ranges, one PDF per page, or by tapping pages.','remove-pages':'Tap the pages you do not want and delete them.','extract-pages':'Pull the pages you pick out into a new PDF.','organize':'Drag pages into a new order, remove pages, or add a blank one.','rotate':'Rotate single pages, or every page at once.','crop':'Select the part of the page to keep — just drag on the preview.','compress':'Make a PDF smaller. Best for scans and photo-heavy files.','repair':'Re-save a damaged PDF cleanly so it opens again.','ocr':'Make scanned PDFs searchable in 17 languages, on your device.','images-to-pdf':'Turn JPG and PNG images into one polished PDF.','html-to-pdf':'Turn an HTML file into a clean, readable PDF.','word-to-pdf':'Convert a Word (.docx) file into a PDF.','pdf-to-jpg':'Save each page as a JPG image.','pdf-to-png':'Save each page as a crisp PNG image.','pdf-to-text':'Pull all the readable text out as a .txt file.','pdf-to-word':'Extract the text into an editable Word file.','pdf-to-excel':'Turn PDF text into a spreadsheet, row by row.','pdf-to-markdown':'Extract the text as Markdown, page by page.','pdf-editor':'Change the words in a PDF, and add text, images and a signature.','edit-pdf':'Click the page preview to place new text on it.','annotate':'Add a highlighted note anywhere on a page.','page-numbers':'Stamp page numbers where you want them.','watermark':'Add a faint text watermark across your pages.','sign-pdf':'Draw, type or upload a signature and place it.','redact':'Black out sensitive areas — removed for good, not just covered.','protect':'Lock a PDF with a password you choose.','unlock':'Remove a password from a PDF you own.','metadata':'See and edit the title, author and keywords inside a PDF.','compare':'Compare two PDFs and get a text difference report.','summarize':'Get the key sentences from a document, on your device.'};
@@ -261,14 +261,20 @@ const SLUGS={'scan':'scan-pdf','merge':'merge-pdf','split':'split-pdf','remove-p
    openTool mirrors that same clean /<slug>/ path (v4.6.1). */
 const PAGE_TOOL=(document.body&&document.body.dataset&&document.body.dataset.tool)||null;function clearSearch(){const si=$('searchInput');if(si)si.value='';renderTools('')}
 function renderTools(filter=''){
-  const cats=[...new Set(TOOLS.map(t=>t.cat))]; let html='';
-  if(!filter){const pop=POPULAR.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
-    html+=`<section class="cat" id="popular"><h2>${icon('flame',22)} Most popular</h2><p>The everyday tools — one tap away</p><div class="grid">${pop.map((t,i)=>`<a class="card glass rv pop" style="--rd:${(i%4)*70}ms" href="/${SLUGS[t.id]}/" onclick="openTool('${t.id}');return false"><div class="icchip"><span class="ic-in">${icon(t.icon,24)}</span></div><h3>${t.name}</h3><p>${expandDesc(cardText(t))}</p><span class="pill tag">Popular</span>${pillHTML(t.note)}</a>`).join('')}</div></section>`}
-  cats.forEach(c=>{const list=TOOLS.filter(t=>t.cat===c&&(t.name+' '+t.desc).toLowerCase().includes(filter.toLowerCase())); if(!list.length)return;
-    html+=`<section class="cat"><h2>${c}</h2><p>${CAT_SUB[c]||''}</p><div class="grid">${list.map((t,i)=>`<a class="card glass rv" style="--rd:${(i%4)*70}ms" href="/${SLUGS[t.id]}/" onclick="openTool('${t.id}');return false"><div class="icchip"><span class="ic-in">${icon(t.icon,24)}</span></div><h3>${t.name}</h3><p>${expandDesc(cardText(t))}</p>${pillHTML(t.note)}</a>`).join('')}</div></section>`});
-  const sm=$('searchMeta');const q=filter.trim();if(sm){if(q){const n=TOOLS.filter(t=>(t.name+' '+t.desc).toLowerCase().includes(q.toLowerCase())).length;sm.textContent=n?n+' tool'+(n===1?'':'s')+' match \u201c'+q+'\u201d':'No tools match that search.';sm.classList.remove('hidden')}else sm.classList.add('hidden')}
-  $('tools').innerHTML=html||`<div class="emptystate glass"><p>No tools match \u201c${esc(q)}\u201d. Try a shorter word — or browse them all.</p><button class="btn" type="button" onclick="clearSearch()">Show all tools</button></div>`;
-  revealScan(!!filter);
+  const q=filter.trim().toLowerCase();
+  const card=t=>`<a class="card glass" href="/${SLUGS[t.id]}/" onclick="openTool('${t.id}');return false"><span class="icchip"><span class="ic-in">${icon(t.icon,22)}</span></span><span class="cardtxt"><h3>${t.name}</h3><p>${expandDesc(cardText(t))}</p></span><span class="cardarr" aria-hidden="true">${icon('chevron-right',18)}</span></a>`;
+  let html='';
+  if(!q){
+    const pop=POPULAR.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
+    const rest=TOOLS.filter(t=>!POPULAR.includes(t.id));
+    html+=`<section class="cat" id="popular"><div class="shead"><h2>Popular</h2></div><div class="grid">${pop.map(card).join('')}</div></section>`;
+    html+=`<section class="cat" id="all-tools"><div class="shead"><h2>All tools</h2><span class="count">32+</span></div><div class="grid">${rest.map(card).join('')}</div></section>`;
+  }else{
+    const list=TOOLS.filter(t=>(t.name+' '+t.desc+' '+cardText(t)+' '+t.cat).toLowerCase().includes(q));
+    if(list.length)html=`<section class="cat"><div class="shead"><h2>${list.length} matching tool${list.length===1?'':'s'}</h2></div><div class="grid">${list.map(card).join('')}</div></section>`;
+  }
+  const sm=$('searchMeta');if(sm)sm.classList.add('hidden');
+  $('tools').innerHTML=html||`<div class="emptystate glass"><p>No tools match \u201c${esc(filter.trim())}\u201d. Try a shorter word — or browse them all.</p><button class="btn" type="button" onclick="clearSearch()">Show all tools</button></div>`;
 }
 $('searchInput').addEventListener('input',e=>renderTools(e.target.value));
 /* ===== V4.6.0: real search — results dropdown under the hero bar =====
