@@ -428,3 +428,12 @@ footer p.footcredit{margin:18px auto 0;font-size:11.5px;color:var(--muted);line-
 .footsocial{display:flex;justify-content:center;gap:10px;margin:14px auto 4px}
 .footsocial a{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--card-stroke,rgba(127,127,127,.35));border-radius:12px;color:var(--text);text-decoration:none}
 .footsocial a:hover{border-color:var(--accent)}
+
+/* responsive all-devices guard 2026-12-23 */
+html,body{overflow-x:clip;max-width:100%}
+img,canvas,video,table{max-width:100%}
+#sigpad{width:100%;max-width:800px;height:auto;display:block}
+footer{margin-left:auto;margin-right:auto}
+.footsocial,.footstores{flex-wrap:wrap;justify-content:center}
+@media(max-width:430px){.footstore{width:52px}.footstores{gap:8px}.footsocial{gap:8px}}
+@media(max-width:430px){.footstore{width:48px}.footstores{gap:6px}.footstore-ic{width:44px;height:44px}}
