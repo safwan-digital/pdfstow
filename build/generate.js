@@ -47,7 +47,7 @@ function subHead(html, { title, desc, url, bodyAttr, jsonld }) {
   h = h.replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escA(desc)}">`);
   h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
   if (jsonld) h = h.replace('<!-- The manifest link', `<script type="application/ld+json">\n${jsonld}\n</script>\n<!-- The manifest link`);
-  h = h.replace('href="styles.css?v=72"', 'href="/styles.css?v=72"');
+  h = h.replace('href="styles.css?v=73"', 'href="/styles.css?v=73"');
   h = h.replace('href="favicon.ico"', 'href="/favicon.ico"');
   h = h.replace('href="favicon-32.png"', 'href="/favicon-32.png"');
   h = h.replace('href="apple-touch-icon.png"', 'href="/apple-touch-icon.png"');
@@ -76,13 +76,12 @@ for (const t of TOOLS) {
   const steps = t.steps.map(s => `      <li>${esc(s)}</li>`).join('\n');
   const know = t.know.map(s => `      <li>${esc(s)}</li>`).join('\n');
   const faqs = t.faqs.map(f => `    <div class="faqitem"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join('\n');
-  const mid = (t.mid || []).map(s => `  <section class="seo glass">\n    <h2>${esc(s.h)}</h2>\n${s.ps.map(p => `    <p>${esc(p)}</p>`).join('\n')}\n  </section>`).join('\n');
+  const mid = (t.mid || []).map(s => `    <div class="seo-sec">\n    <h2>${esc(s.h)}</h2>\n${s.ps.map(p => `    <p>${esc(p)}</p>`).join('\n')}\n    </div>`).join('\n');
   const rel = t.related.map(s => `<a href="/${s}/">${esc(nameOf(s))}</a>`).join('') + (t.extraLinks||[]).map(r => `<a href="${r[0]}">${esc(r[1])}</a>`).join('');
   const main = `<main class="wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span class="sep" aria-hidden="true">/</span> <span>${esc(t.h1)}</span></nav>
   <div class="toolpage-head">
     <h1><span class="title-ic"><svg class="ic" width="22" height="22" aria-hidden="true"><use href="#i-${ICONS[t.id] || 'file-text'}"/></svg></span>${esc(t.h1)}</h1>
-    <p class="answer">${esc(t.answer)}</p>
   </div>
 ${toolView.replace('<section id="toolView" class="hidden">', '<section id="toolView" class="pagetool">')}
   <section id="homeView" class="hidden" aria-hidden="true">
@@ -90,28 +89,34 @@ ${toolView.replace('<section id="toolView" class="hidden">', '<section id="toolV
     <p id="searchMeta" class="hidden"></p>
     <div id="tools"></div>
   </section>
-${mid ? mid + '\n' : ''}  <section class="seo glass">
+  <details class="seo-collapse glass">
+    <summary>How it works &amp; questions</summary>
+    <div class="seo-inner">
+    <p class="answer">${esc(t.answer)}</p>
+${mid ? mid + '\n' : ''}    <div class="seo-sec">
     <h2>${esc(t.howName)}</h2>
     <ol>
 ${steps}
     </ol>
-  </section>
-  <section class="seo glass">
+    </div>
+    <div class="seo-sec">
     <h2>Good to know</h2>
     <ul>
 ${know}
     </ul>
-  </section>
-  <section class="seo glass">
+    </div>
+    <div class="seo-sec">
     <h2>Questions</h2>
 ${faqs}
-  </section>
-  <section class="seo glass">
+    </div>
+    </div>
+  </details>
+  <section class="related">
     <h2>Related tools</h2>
     <div class="relrow">${rel}</div>
   </section>
 </main>`;
-  const page = [head, `<body data-tool="${t.id}">`, sprite, subHeader, main, footer, toast, '<script src="/app.js?v=74" defer></script><script src="/demo.js?v=5" defer></script>', '</body></html>', ''].join('\n');
+  const page = [head, `<body data-tool="${t.id}">`, sprite, subHeader, main, footer, toast, '<script src="/app.js?v=78" defer></script><script src="/demo.js?v=5" defer></script>', '</body></html>', ''].join('\n');
   const dir = path.join(ROOT, t.slug);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), page);
@@ -155,7 +160,7 @@ function trustHead(title, desc, slug) {
 ${ldjson({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: `${BASE}/${slug}/`, isPartOf: { '@type': 'WebSite', name: 'PDFStow', url: BASE + '/' }, publisher: { '@type': 'Organization', name: 'Safwan.Digital', url: 'https://safwan.digital', logo: `${BASE}/icon-512.png` } })}
 </script>
 <script>try{if(/^https?:$/.test(location.protocol)&&/\\/index\\.html$/.test(location.pathname)){history.replaceState(null,'',location.pathname.replace(/\\/index\\.html$/,'/')+location.search+location.hash)}}catch(e){}try{localStorage.removeItem('aurelia-palette');var _t=localStorage.getItem('aurelia-theme');if(_t==='dark'||(_t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="/styles.css?v=72">
+<link rel="stylesheet" href="/styles.css?v=73">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
