@@ -47,10 +47,11 @@ function subHead(html, { title, desc, url, bodyAttr, jsonld }) {
   h = h.replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escA(desc)}">`);
   h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
   if (jsonld) h = h.replace('<!-- The manifest link', `<script type="application/ld+json">\n${jsonld}\n</script>\n<!-- The manifest link`);
-  h = h.replace('href="styles.css?v=75"', 'href="/styles.css?v=75"');
+  h = h.replace('href="styles.css?v=78"', 'href="/styles.css?v=78"');
   h = h.replace('href="favicon.ico"', 'href="/favicon.ico"');
   h = h.replace('href="favicon-32.png"', 'href="/favicon-32.png"');
   h = h.replace('href="apple-touch-icon.png"', 'href="/apple-touch-icon.png"');
+  h = h.replace('href="icon-192.png"', 'href="/icon-192.png"');
   h = h.replace("ml.href='manifest.json'", "ml.href='/manifest.json'");
   return h;
 }
@@ -160,7 +161,7 @@ function trustHead(title, desc, slug) {
 ${ldjson({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: `${BASE}/${slug}/`, isPartOf: { '@type': 'WebSite', name: 'PDFStow', url: BASE + '/' }, publisher: { '@type': 'Organization', name: 'Safwan.Digital', url: 'https://safwan.digital', logo: `${BASE}/icon-512.png` } })}
 </script>
 <script>try{if(/^https?:$/.test(location.protocol)&&/\\/index\\.html$/.test(location.pathname)){history.replaceState(null,'',location.pathname.replace(/\\/index\\.html$/,'/')+location.search+location.hash)}}catch(e){}try{localStorage.removeItem('aurelia-palette');var _t=localStorage.getItem('aurelia-theme');if(_t==='dark'||(_t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="/styles.css?v=75">
+<link rel="stylesheet" href="/styles.css?v=78">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -326,7 +327,11 @@ ${secs}
       <h2>Questions</h2>
 ${faqHtml}
     </section>
-    <section class="glass">
+${slug === 'pdfstow-vs-ilovepdf' ? `    <section class="glass">
+      <h2>Trademark disclaimer</h2>
+      <p>iLovePDF is a trademark of its respective owner. PDFStow is not affiliated with, sponsored by, or endorsed by iLovePDF. This page is an independent, factual comparison based on publicly available information checked in December 2026; plans, prices and features can change, so check the official site for the latest details. No iLovePDF logo or copied text is used on this page.</p>
+    </section>
+` : ''}    <section class="glass">
       <h2>Try the tools</h2>
       <div class="relrow">${rel}</div>
     </section>

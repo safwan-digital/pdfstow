@@ -375,3 +375,22 @@ body{background:var(--bg)}
 .drop:hover,.drop.over{box-shadow:none;border-color:var(--accent)}
 .btn.pulse,.js-anim header,.js-anim .hero>*,.js-anim #toolView:not(.hidden) .panel,.js-anim .result:not(:empty){animation:none}
 .hero::before,.hero::after{display:none}
+
+/* Footer alignment 2026-12-23 (Safwan): one centered container, same edges as tool grid */
+footer{max-width:1180px;margin:0 auto;padding:28px 16px 36px;text-align:center;box-sizing:border-box}
+footer>*{margin-left:auto;margin-right:auto}
+footer p,.footnav,.footall,.foottools{max-width:100%}
+footer p.storebadges{max-width:100%;margin:22px auto 4px;justify-content:center;align-items:center}
+.footnav,.foottools{justify-content:center}
+.home-about{width:100%;box-sizing:border-box}
+@media(max-width:640px){footer{padding-left:14px;padding-right:14px}}
+
+/* Tool options wrap 2026-12-23 (Safwan): no cut at any width/zoom */
+.panel,.drop,.opts,.field,.actionrow,.scan-actions,.pe-row{min-width:0;max-width:100%;box-sizing:border-box}
+.opts{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.field input,.field select,.field textarea{max-width:100%;min-width:0;box-sizing:border-box;text-overflow:ellipsis}
+.drop p,.deal-line,.pm-hint{white-space:normal;overflow-wrap:anywhere;text-align:center;max-width:100%}
+.scan-actions .pm-hint{text-align:left}
+.actionrow{flex-wrap:wrap}.actionrow .btn{min-width:0;flex:1 1 160px}
+.pe-row .field.grow{min-width:min(200px,100%)}
+img,canvas,video{max-width:100%}
