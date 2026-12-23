@@ -394,3 +394,33 @@ footer p.storebadges{max-width:100%;margin:22px auto 4px;justify-content:center;
 .actionrow{flex-wrap:wrap}.actionrow .btn{min-width:0;flex:1 1 160px}
 .pe-row .field.grow{min-width:min(200px,100%)}
 img,canvas,video{max-width:100%}
+
+/* Footer B minimal (Safwan approved 2026-12-23): centered brand, trust, pill links, official platform icon tiles, credit. */
+footer{max-width:1180px;margin:0 auto;padding:28px 16px 26px;text-align:center;border-top:1px solid rgba(197,160,89,.28)}
+.footbrand{display:flex;flex-direction:column;align-items:center;gap:8px}
+.footbrand img{height:42px;width:auto;display:block}
+.footbrand b{font-size:20px;letter-spacing:-.02em;color:var(--ink);line-height:1.1}
+.footbrand b span{color:var(--accent3)}
+footer p.foottrust{margin:10px auto 0;font-size:13px;color:var(--muted);line-height:1.5;max-width:760px}
+.foottrust b{color:var(--ink);font-weight:600}
+.footnav{position:relative;margin:16px auto 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 4px;max-width:760px}
+.footnav a,.footall summary{color:var(--muted);text-decoration:none;font-size:13px;font-weight:600;padding:8px 11px;border-radius:999px;min-height:0;display:inline-flex;align-items:center}
+.footnav a:hover,.footall summary:hover{color:var(--ink);background:var(--glass)}
+.footall{margin:0;max-width:none}
+.footall summary{cursor:pointer;list-style:none}
+.footall summary::-webkit-details-marker{display:none}
+.footall[open] summary{color:var(--ink);background:var(--glass)}
+.footall{display:contents}
+.foottools{flex-basis:100%;order:99;width:100%;max-width:none;margin:8px 0 2px;padding:14px 16px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 14px;background:#fffdf8;border:1px solid rgba(197,160,89,.35);border-radius:16px;box-shadow:0 12px 32px rgba(26,54,93,.16);z-index:40}
+[data-theme=dark] .foottools{background:#0d1626;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.foottools a{font-size:13px;padding:6px 4px;min-height:0}
+.footstores{margin-top:18px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.footstore{width:56px;text-decoration:none;color:var(--muted)}
+.footstore-ic{width:48px;height:48px;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--glass);border:1px solid rgba(197,160,89,.35);border-radius:14px}
+.footstore-ic svg{width:26px;height:26px;display:block}
+.footstore-android svg{width:auto;height:30px}
+.footstore small{display:block;margin-top:5px;font-size:9.5px;font-weight:600;letter-spacing:.04em}
+.footstore:hover{color:var(--ink)}
+footer p.footcredit{margin:18px auto 0;font-size:11.5px;color:var(--muted);line-height:1.6;max-width:760px}
+.footcredit a{color:var(--accent3);text-decoration:none;font-weight:600}
+.footcredit a:hover{text-decoration:underline}
