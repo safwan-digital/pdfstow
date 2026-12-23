@@ -333,3 +333,25 @@ html{scrollbar-gutter:auto}
 /* header aligned to same container as tool grids */
 header{max-width:1148px;width:calc(100% - 32px)}
 @media(max-width:640px){header{width:calc(100% - 28px)}}
+
+/* v4.7.61 — footer de-duplicated: one credit line, smaller muted links, tidy centered rows. */
+footer{text-align:center;padding:28px 16px 36px}
+footer p{margin:6px auto;max-width:760px}
+.footnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin:14px auto 4px;max-width:760px;font-size:13px}
+.footnav a{color:var(--muted);font-weight:600;padding:4px 2px}
+.footnav a:hover{color:var(--accent)}
+.footall{margin:10px auto 0;max-width:920px}
+.footall summary{cursor:pointer;color:var(--muted);font-size:13px;font-weight:600}
+.footcredit{margin-top:16px;font-size:13.5px;color:var(--muted)}
+.footcredit a{color:var(--accent);font-weight:600}
+.footcredit a:hover{text-decoration:underline}
+.footnote{font-size:12px;color:var(--muted);opacity:.85}
+
+footer p.storebadges{max-width:1020px}
+/* v4.7.61 static-page alignment: content column centered, tables scroll inside card, never widen page */
+body{overflow-x:clip}
+.trust,.backrow{width:100%;box-sizing:border-box}
+.trust section{min-width:0;overflow:hidden}
+.cmp .tblwrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.cmp table{max-width:none}
+@media(max-width:640px){.trust{padding:8px 14px 30px}.trust section{padding:20px 16px}.backrow{padding:14px 14px 0}}
