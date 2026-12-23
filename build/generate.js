@@ -47,7 +47,7 @@ function subHead(html, { title, desc, url, bodyAttr, jsonld }) {
   h = h.replace(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${escA(desc)}">`);
   h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
   if (jsonld) h = h.replace('<!-- The manifest link', `<script type="application/ld+json">\n${jsonld}\n</script>\n<!-- The manifest link`);
-  h = h.replace('href="styles.css?v=73"', 'href="/styles.css?v=73"');
+  h = h.replace('href="styles.css?v=74"', 'href="/styles.css?v=74"');
   h = h.replace('href="favicon.ico"', 'href="/favicon.ico"');
   h = h.replace('href="favicon-32.png"', 'href="/favicon-32.png"');
   h = h.replace('href="apple-touch-icon.png"', 'href="/apple-touch-icon.png"');
@@ -160,7 +160,7 @@ function trustHead(title, desc, slug) {
 ${ldjson({ '@context': 'https://schema.org', '@type': 'WebPage', name: title, description: desc, url: `${BASE}/${slug}/`, isPartOf: { '@type': 'WebSite', name: 'PDFStow', url: BASE + '/' }, publisher: { '@type': 'Organization', name: 'Safwan.Digital', url: 'https://safwan.digital', logo: `${BASE}/icon-512.png` } })}
 </script>
 <script>try{if(/^https?:$/.test(location.protocol)&&/\\/index\\.html$/.test(location.pathname)){history.replaceState(null,'',location.pathname.replace(/\\/index\\.html$/,'/')+location.search+location.hash)}}catch(e){}try{localStorage.removeItem('aurelia-palette');var _t=localStorage.getItem('aurelia-theme');if(_t==='dark'||(_t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="/styles.css?v=73">
+<link rel="stylesheet" href="/styles.css?v=74">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
