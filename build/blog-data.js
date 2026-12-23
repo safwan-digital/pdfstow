@@ -7,6 +7,45 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'convert-pdf-to-word',
+  title:'How to Convert PDF to Word Without Uploading',
+  desc:'Convert a PDF to an editable Word document (.docx) free in your browser, with no upload. Real steps, formatting limits, and the scanned-PDF fix.',
+  date:'2026-12-23',
+  intro:'To convert a PDF to Word, open PDFStow PDF to Word, add your file, select Convert, and download the .docx. The text arrives editable in Microsoft Word, Google Docs or LibreOffice. Conversion runs in your browser, so the document is never uploaded. It is a text-based Beta: words and order carry over, exact layout does not.',
+  sections:[
+    {h:'When you need the words back',ps:[
+      'A PDF is made for reading, not rewriting. The trouble starts when the words inside it are needed again: updating a report whose original file is lost, reusing a contract draft, fixing a CV that only exists as a PDF, or quoting a long document without retyping it by hand.',
+      'Converting gives you those words as an editable Word document. From there you can change, cut, move and restyle the text like any other document, then save or send it as .docx — or turn it back into a PDF with Word to PDF when you are finished.']},
+    {h:'Step by step: convert your PDF to Word',ps:[
+      '1. Open PDF to Word and add your file. Nothing is uploaded; the document stays on your device.',
+      '2. Select Convert. The tool reads the text stored in the PDF, page by page, and builds a Word document from it.',
+      '3. Download the .docx and open it in Microsoft Word, Google Docs or LibreOffice.',
+      '4. Read through it once before you rely on it. Check page order, numbers, names and any place where the original had columns or a table — those are the spots most likely to need a quick tidy.',
+      '5. Style it your way, then keep both files: the original PDF as the record of how it looked, the Word file as the one you edit.']},
+    {h:'What carries over — and what does not, honestly',ps:[
+      'This is a text-based Beta, and the trade should be clear before you start. The words themselves, in their reading order, are what you get. Simple documents — letters, essays, reports, CVs — come out close to the original and ready to edit.',
+      'Exact design does not carry over. Headings, bold, the original fonts and spacing are not preserved, tables may lose their grid, columns merge into one flow of text, and pictures are not carried into the Word file at all. If the layout itself must survive untouched, converting is the wrong tool: edit the PDF directly with the PDF Editor instead, and remember that editor changes cover old words rather than erasing them.',
+      'A useful test: if you would happily retype the document to get editable words, conversion saves you that work. If you need a pixel-perfect copy, keep the PDF.']},
+    {h:'If the result is empty: your PDF is probably a scan',ps:[
+      'A scanned document is a photograph of a page. It looks like text, but no words are stored inside the file, so there is nothing for a converter to extract. PDFStow says so plainly instead of handing you an empty Word file.',
+      'The fix is one extra step: run the scan through OCR PDF first. OCR reads the printed words in the image and builds a version with real, selectable text. Convert that file to Word and the text arrives editable. Clear printed pages work best; handwriting is the exception, because OCR reads print, not handwriting.',
+      'The same applies to a photo of a document saved as a PDF. If you cannot select a word in the original with your mouse or finger, OCR comes first.']},
+    {h:'Word, plain text or Markdown — which output?',ps:[
+      'Choose Word when the document will be edited, styled and shared as a document. Choose PDF to Text when you only need the raw words — for pasting into an email, a form or another program, with no formatting at all. Choose PDF to Markdown when the text is headed for notes or a website that uses Markdown.',
+      'All three read the same stored text, so all three share the scan rule: no stored text, OCR first.']},
+    {h:'Why convert without uploading?',ps:[
+      'The documents people convert are rarely public ones: contracts, statements, applications, personal records, work drafts. Most online converters ask you to upload the whole file to their servers before handing back your own words. Here the conversion happens inside your browser, with no account and nothing stored. The source code is public on GitHub, so that claim can be checked rather than merely believed.',
+      'It also works on a phone: add the file, convert, and download the .docx, with no app to install. For a very long document, a computer works best, where the browser has more room to work.']},
+  ],
+  faqs:[
+    {q:'How do I convert a PDF to Word for free?',a:'Add your file to PDF to Word, select Convert, and download the .docx. It is completely free, with no account and no watermark.'},
+    {q:'Will the Word document look exactly like the PDF?',a:'No. The words and their order carry over and are fully editable, but this text-based Beta simplifies layout: headings, fonts, tables and columns are not preserved exactly, and pictures are not carried over. Simple documents come out very close.'},
+    {q:'Can I convert a scanned PDF to Word?',a:'Not directly — a scan is a picture with no stored text. Run it through OCR PDF first to recognize the printed words, then convert that file to Word.'},
+    {q:'What opens the converted file?',a:'It is a standard .docx, which opens in Microsoft Word, Google Docs and LibreOffice.'},
+    {q:'Is my PDF uploaded for conversion?',a:'No. Conversion runs inside your browser, on your own device. Your document never leaves it.'},
+  ],
+  related:[['pdf-to-word','PDF to Word'],['ocr-pdf','OCR PDF'],['pdf-to-text','PDF to Text'],['word-to-pdf','Word to PDF'],['blog/convert-pdf-to-png','Convert PDF to PNG without uploading']],
+},
 { slug:'convert-pdf-to-png',
   title:'How to Convert PDF to PNG Without Uploading',
   desc:'Convert every PDF page to a crisp PNG image — free, in your browser, no sign-up. Quality choices, PNG vs JPG, and honest limits explained plainly.',
