@@ -451,3 +451,6 @@ footer{margin-left:auto;margin-right:auto}
 .field .checkline{display:flex;align-items:center;gap:10px;margin:2px 0 0;cursor:pointer}
 .field .checkline input[type=checkbox]{width:20px;height:20px;min-height:0;flex:0 0 20px;padding:0;margin:0;accent-color:var(--accent)}
 @media(max-width:640px){.opts.meta-opts{grid-template-columns:minmax(0,1fr)}.meta-rows{grid-template-columns:minmax(0,1fr)}}
+
+/* Editor toolbar: wrap, never hide tools in a scroll row (2026-12-24 loaded audit) */
+.pe-tools{flex-wrap:wrap;overflow-x:visible}
