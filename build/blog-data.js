@@ -7,6 +7,47 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'convert-jpg-to-pdf',
+  title:'How to Convert JPG to PDF Without Uploading',
+  desc:'Convert one JPG or many JPG and PNG images into a single PDF free in your browser, with no upload. Real steps, page-size choices, and honest limits.',
+  date:'2026-12-24',
+  intro:'To convert JPG to PDF, open PDFStow JPG to PDF, add one image or several, choose a page size and margin, then select Make PDF and download the file. Each image becomes one page, in the order you added them. Everything runs in your browser, so your photos are never uploaded.',
+  sections:[
+    {h:'Why turn images into one PDF?',ps:[
+      'A form, an office or a school portal often asks for one PDF, not five photos. The same goes for receipts, signed pages, ID copies, homework, or pictures of documents taken on a phone: separate JPG files arrive out of order, get separated in an inbox, and are hard to print.',
+      'One PDF fixes that. The pages stay in your chosen order, the file opens the same way on every device, and it can be attached, printed or archived as a single document.']},
+    {h:'Step by step: convert JPG images to PDF',ps:[
+      '1. Open JPG to PDF and add your images. You can add several JPG or PNG files at once; nothing is uploaded, and the pictures stay on your device.',
+      '2. Check the order. Pages follow the order the images were added, so add them in reading order — page 1 first, then page 2, and so on.',
+      '3. Choose a page size: A4, Letter, or Fit image. Then choose the margin around each image: No margin, Small, or Comfortable.',
+      '4. Select Make PDF — with several images the button shows the count, such as Make PDF from 5 images.',
+      '5. Download the PDF and open it once before you send it. Check that every page is present, in order, and readable, especially small print and numbers.']},
+    {h:'Choosing page size and margin',ps:[
+      'A4 is the safe default for most of the world, and Letter is the standard in the United States and Canada. Pick the one the receiver expects; the image is scaled to fit inside the page, centered, without being stretched or cropped.',
+      'Fit image makes each page match its picture instead of a paper size.',
+      'Margins are the white frame around each image. Small is a good middle choice for document photos. No margin lets the image fill the page, which can look better for full photos but risks edges sitting very close to the paper edge when printed.']},
+    {h:'Quality, honestly',ps:[
+      'Your images are placed into the PDF as they are — the tool does not recompress or shrink them to save space. A sharp photo stays sharp, and a blurry photo stays blurry; converting cannot add detail that the camera did not capture.',
+      'That also means the PDF is roughly the size of the images inside it. Five large phone photos make a large PDF. If a portal or email rejects it, run the finished file through Compress PDF, which can aim at a target size such as under 500KB or under 200KB.',
+      'One more honest limit: words inside a photo are still just a picture. They cannot be selected, searched or copied in the PDF. If you need the text itself, run the PDF through OCR PDF afterward to recognize the printed words.']},
+    {h:'Phone photos and formats that do not work',ps:[
+      'The tool accepts JPG, JPEG and PNG images. Many phones save photos as HEIC instead, and a HEIC file will not be accepted here — convert or share it as JPG first, which most phone gallery apps can do, then add the JPG.',
+      'For document photos, a few seconds of care beats any setting: lay the page flat, keep the phone parallel to it, avoid shadows across the text, and check the photo is readable before converting.',
+      'Converting also hides nothing. Everything visible in the image is visible in the PDF, so look at each photo before you send it — other documents, screens or people in the background travel with it. If part of a page must stay private, cover it before taking the photo, or use Redact PDF afterward, which truly removes the hidden area instead of merely covering it the way an editor box does.']},
+    {h:'One PDF from images, or merge existing PDFs?',ps:[
+      'Use JPG to PDF when your pages start as images: photos, screenshots, scans saved as pictures. Use Merge PDF when the pages already exist as PDF files and only need joining into one. If you have a mix, convert the images first, then merge that PDF with the others in the order you want.',
+      'Why do it without uploading? The images people convert are often the private kind — identity documents, certificates, bank paperwork, medical letters. Most online converters ask for the whole set to be uploaded to their servers first. Here the PDF is built inside your browser, with no account and nothing stored, and the source code is public on GitHub so that claim can be checked rather than merely believed.']},
+  ],
+  faqs:[
+    {q:'How do I convert JPG to PDF for free?',a:'Add your JPG or PNG images to JPG to PDF, choose a page size and margin, select Make PDF, and download the file. It is completely free, with no account and no watermark.'},
+    {q:'Can I combine several JPG images into one PDF?',a:'Yes. Add as many images as you need in one go; each becomes one page, in the order you added them, inside a single PDF.'},
+    {q:'Does converting reduce image quality?',a:'No. Images are placed into the PDF without recompression, so quality stays as it was — sharp photos stay sharp, and the file size stays close to the total size of the images.'},
+    {q:'Can I convert iPhone HEIC photos?',a:'Not directly; the tool accepts JPG, JPEG and PNG. Save or share the photo as JPG first, then add that file.'},
+    {q:'Will the text in my photo be searchable in the PDF?',a:'No — the words remain part of the picture. Run the finished PDF through OCR PDF to recognize printed text and make it searchable.'},
+    {q:'Are my images uploaded for conversion?',a:'No. The PDF is built inside your browser, on your own device. Your images never leave it.'},
+  ],
+  related:[['jpg-to-pdf','JPG to PDF'],['compress-pdf','Compress PDF'],['ocr-pdf','OCR PDF'],['merge-pdf','Merge PDF'],['blog/merge-pdf-files-without-uploading','Merge PDF files without uploading']],
+},
 { slug:'convert-pdf-to-word',
   title:'How to Convert PDF to Word Without Uploading',
   desc:'Convert a PDF to an editable Word document (.docx) free in your browser, with no upload. Real steps, formatting limits, and the scanned-PDF fix.',
