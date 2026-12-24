@@ -437,3 +437,17 @@ footer{margin-left:auto;margin-right:auto}
 .footsocial,.footstores{flex-wrap:wrap;justify-content:center}
 @media(max-width:430px){.footstore{width:52px}.footstores{gap:8px}.footsocial{gap:8px}}
 @media(max-width:430px){.footstore{width:48px}.footstores{gap:6px}.footstore-ic{width:44px;height:44px}}
+
+/* Metadata editor layout 2026-12-24 (Safwan): full-width stored box, 2-col fields */
+.opts.meta-opts{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.meta-view{grid-column:1/-1;margin-bottom:2px;padding:16px 18px}
+.meta-view .meta-head{font-weight:800;color:var(--accent);margin-bottom:10px}
+.meta-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px}
+.meta-row{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;align-items:baseline}
+.meta-row b{font-size:var(--fs-2);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.meta-row span{overflow-wrap:anywhere}
+.meta-view .meta-note{color:var(--muted);margin-top:12px}
+.opts.meta-opts .field.checkfield{grid-column:1/-1}
+.field .checkline{display:flex;align-items:center;gap:10px;margin:2px 0 0;cursor:pointer}
+.field .checkline input[type=checkbox]{width:20px;height:20px;min-height:0;flex:0 0 20px;padding:0;margin:0;accent-color:var(--accent)}
+@media(max-width:640px){.opts.meta-opts{grid-template-columns:minmax(0,1fr)}.meta-rows{grid-template-columns:minmax(0,1fr)}}

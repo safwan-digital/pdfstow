@@ -392,7 +392,7 @@ function friendlyError(e){
 function optFieldHTML(o){
   if(o.type==='select')return `<div class="field"><label>${o.label}</label><select id="opt_${o.key}">${o.options.map(v=>{const val=typeof v==='object'?v.v:v,lab=typeof v==='object'?v.l:v;return `<option value="${esc(val)}" ${val===o.def?'selected':''}>${esc(lab)}</option>`}).join('')}</select></div>`;
   if(o.type==='posgrid')return `<div class="field"><label>${o.label}</label><div class="posgrid" id="posgrid_${o.key}" role="radiogroup" aria-label="${o.label}"></div><input type="hidden" id="opt_${o.key}" value="${o.def}"><p class="pos-sentence" id="possent_${o.key}"></p></div>`;
-  if(o.type==='checkbox')return `<div class="field"><label class="checkline"><input id="opt_${o.key}" type="checkbox"> ${o.label}</label></div>`;
+  if(o.type==='checkbox')return `<div class="field checkfield"><label class="checkline"><input id="opt_${o.key}" type="checkbox"> ${o.label}</label></div>`;
   if(o.type==='password')return `<div class="field"><label>${o.label}</label><div class="pwwrap"><input id="opt_${o.key}" type="password" value="" autocomplete="new-password"><button type="button" class="eye" data-eye="${o.key}" aria-label="Show or hide password">${icon('eye',18)}</button></div><div id="pwhelp_${o.key}"></div></div>`;
   return `<div class="field"><label>${o.label}</label><input id="opt_${o.key}" type="${o.type}" value="${o.def||''}" placeholder="${o.placeholder||o.label}"></div>`;
 }
@@ -425,7 +425,7 @@ function openTool(id){current=TOOLS.find(t=>t.id===id);files=[];scanState.clear(
   let optsHtml=(current.opts||[]).map(optFieldHTML).join('');
   if(current.id==='scan')optsHtml='<div class="scan-actions"><label class="btn primary" for="scanCamInput">'+icon('camera',16)+' Take a photo</label><input id="scanCamInput" type="file" accept="image/*" capture="environment" class="hidden"><label class="btn secondary" for="fileInput">'+icon('plus',16)+' Add photos</label><p class="pm-hint">On a phone, “Take a photo” opens your camera. Your photos are processed on this device and never uploaded.</p></div>'+optsHtml;
   if(current.id==='metadata')optsHtml='<div class="meta-view" id="metaView">Choose a PDF above — its current title, author, subject & keywords will appear here, ready to edit.</div>'+optsHtml;
-  $('toolOpts').innerHTML=optsHtml;
+  $('toolOpts').className='opts'+(current.id==='metadata'?' meta-opts':'');$('toolOpts').innerHTML=optsHtml;
   (current.opts||[]).filter(o=>o.type==='posgrid').forEach(buildPosGrid);
   wirePasswordWidgets();
   if(current.id==='scan'){const ci=$('scanCamInput');if(ci)ci.addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''})}
@@ -680,7 +680,8 @@ function clearVisual(){visualSeq++;pm=null;ed=null;pe=null;peFail=null;const w=$
 function onFilesChanged(){if(!current)return;const needs=VISUAL_PM[current.id]||current.id==='split'||EDITOR_TOOLS.includes(current.id);if(needs&&files.length&&/\.pdf$/i.test(files[0].name))buildVisual();else if(!files.length)clearVisual();
   if(current.id==='metadata'&&files.length)loadMetadataView();refreshToolInfo()}
 async function loadMetadataView(){const view=$('metaView');if(!view||!files.length)return;metaLoaded=false;try{await ensurePdfLib();const doc=await PDFDocument.load(await bytes(files[0]));const cur={title:doc.getTitle()||'',author:doc.getAuthor()||'',subject:doc.getSubject()||'',keywords:doc.getKeywords()||''};metaLoaded=true;
-  view.innerHTML='<strong>Currently stored in this PDF:</strong><br>Title: '+(esc(cur.title)||'<em>— empty —</em>')+'<br>Author: '+(esc(cur.author)||'<em>— empty —</em>')+'<br>Subject: '+(esc(cur.subject)||'<em>— empty —</em>')+'<br>Keywords: '+(esc(cur.keywords)||'<em>— empty —</em>')+'<br><span style="color:var(--muted)">The fields below are filled in with these values — edit them, blank a field to clear it, then save.</span>';
+  const row=(k,v)=>'<div class="meta-row"><b>'+k+'</b><span>'+(esc(v)||'<em>— empty —</em>')+'</span></div>';
+  view.innerHTML='<div class="meta-head">Currently stored in this PDF</div><div class="meta-rows">'+row('Title',cur.title)+row('Author',cur.author)+row('Subject',cur.subject)+row('Keywords',cur.keywords)+'</div><div class="meta-note">The fields below are filled in with these values — edit them, blank a field to clear it, then save.</div>';
   const set=(k,v)=>{const el=$('opt_'+k);if(el)el.value=v};set('title',cur.title);set('author',cur.author);set('subject',cur.subject);set('keywords',cur.keywords)}catch(e){view.textContent='Could not read this PDF\'s metadata — it may be damaged or password-protected.'}}
 function refreshToolInfo(){const el=$('toolInfo');if(!el||!current)return;let txt='';
   // Page count arrives asynchronously via the file-card probe; read it back
