@@ -454,3 +454,7 @@ footer{margin-left:auto;margin-right:auto}
 
 /* Editor toolbar: wrap, never hide tools in a scroll row (2026-12-24 loaded audit) */
 .pe-tools{flex-wrap:wrap;overflow-x:visible}
+
+/* journey fix 2026-12-24: action always reachable, result not hidden under header */
+.actionrow{position:sticky;bottom:10px;z-index:40;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--stroke);border-radius:18px;padding:10px;box-shadow:var(--shadow)}
+.result{scroll-margin-top:90px}.thumb-move{display:flex;gap:4px;justify-content:center}

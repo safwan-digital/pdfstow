@@ -266,7 +266,7 @@ function renderTools(filter=''){
   let html='';
   if(!q){
     const pop=POPULAR.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
-    const rest=TOOLS.filter(t=>!POPULAR.includes(t.id));
+    const rest=TOOLS;
     html+=`<section class="cat" id="popular"><div class="shead"><h2>Popular</h2></div><div class="grid">${pop.map(card).join('')}</div></section>`;
     html+=`<section class="cat" id="all-tools"><div class="shead"><h2>All tools</h2><span class="count">32+</span></div><div class="grid">${rest.map(card).join('')}</div></section>`;
   }else{
@@ -390,11 +390,11 @@ function friendlyError(e){
 
 /* ================= Tool setup & options ================= */
 function optFieldHTML(o){
-  if(o.type==='select')return `<div class="field"><label>${o.label}</label><select id="opt_${o.key}">${o.options.map(v=>{const val=typeof v==='object'?v.v:v,lab=typeof v==='object'?v.l:v;return `<option value="${esc(val)}" ${val===o.def?'selected':''}>${esc(lab)}</option>`}).join('')}</select></div>`;
+  if(o.type==='select')return `<div class="field"><label for="opt_${o.key}">${o.label}</label><select id="opt_${o.key}">${o.options.map(v=>{const val=typeof v==='object'?v.v:v,lab=typeof v==='object'?v.l:v;return `<option value="${esc(val)}" ${val===o.def?'selected':''}>${esc(lab)}</option>`}).join('')}</select></div>`;
   if(o.type==='posgrid')return `<div class="field"><label>${o.label}</label><div class="posgrid" id="posgrid_${o.key}" role="radiogroup" aria-label="${o.label}"></div><input type="hidden" id="opt_${o.key}" value="${o.def}"><p class="pos-sentence" id="possent_${o.key}"></p></div>`;
   if(o.type==='checkbox')return `<div class="field checkfield"><label class="checkline"><input id="opt_${o.key}" type="checkbox"> ${o.label}</label></div>`;
-  if(o.type==='password')return `<div class="field"><label>${o.label}</label><div class="pwwrap"><input id="opt_${o.key}" type="password" value="" autocomplete="new-password"><button type="button" class="eye" data-eye="${o.key}" aria-label="Show or hide password">${icon('eye',18)}</button></div><div id="pwhelp_${o.key}"></div></div>`;
-  return `<div class="field"><label>${o.label}</label><input id="opt_${o.key}" type="${o.type}" value="${o.def||''}" placeholder="${o.placeholder||o.label}"></div>`;
+  if(o.type==='password')return `<div class="field"><label for="opt_${o.key}">${o.label}</label><div class="pwwrap"><input id="opt_${o.key}" type="password" value="" autocomplete="new-password"><button type="button" class="eye" data-eye="${o.key}" aria-label="Show or hide password">${icon('eye',18)}</button></div><div id="pwhelp_${o.key}"></div></div>`;
+  return `<div class="field"><label for="opt_${o.key}">${o.label}</label><input id="opt_${o.key}" type="${o.type}" value="${o.def||''}" placeholder="${o.placeholder||o.label}"></div>`;
 }
 const POS_WORDS={'top-left':'top left','top-center':'top center','top-right':'top right','middle-left':'middle left','center':'center','middle-right':'middle right','bottom-left':'bottom left','bottom-center':'bottom center','bottom-right':'bottom right'};
 const POS_DOTS={'top-left':[14,14],'top-center':[50,14],'top-right':[86,14],'middle-left':[14,50],'center':[50,50],'middle-right':[86,50],'bottom-left':[14,86],'bottom-center':[50,86],'bottom-right':[86,86]};
@@ -415,7 +415,7 @@ function openTool(id){current=TOOLS.find(t=>t.id===id);files=[];scanState.clear(
      its standalone page — never a hash. file:// (local QC harness only)
      cannot change path via the History API, so it keeps the legacy hash
      write there; production is https-only. */
-    try{if(/^https?:$/.test(location.protocol))history.replaceState(null,'','/'+SLUGS[id]+'/');else history.replaceState(null,'','#/'+id)}catch(e){}}if(LAZY_FOR[id])loadLib(LAZY_FOR[id]).catch(()=>{});ensureToolLibs(id).catch(()=>{});/* v4.7.2: also prefetch this tool's core libraries in the background — opening a tool is the earliest signal of intent, and the fetch then overlaps choosing a file instead of blocking the run. */$('homeView').classList.add('hidden');$('toolView').classList.remove('hidden');
+    try{if(/^https?:$/.test(location.protocol))history.pushState({tool:id},'','/'+SLUGS[id]+'/');else history.replaceState(null,'','#/'+id)}catch(e){}}if(LAZY_FOR[id])loadLib(LAZY_FOR[id]).catch(()=>{});ensureToolLibs(id).catch(()=>{});/* v4.7.2: also prefetch this tool's core libraries in the background — opening a tool is the earliest signal of intent, and the fetch then overlaps choosing a file instead of blocking the run. */$('homeView').classList.add('hidden');$('toolView').classList.remove('hidden');
   $('toolTitle').innerHTML='<span class="title-ic">'+icon(current.icon,24)+'</span>'+esc(current.name);$('toolDesc').innerHTML=expandDesc(current.desc);
   const n=$('toolNote'); if(current.note){n.textContent=current.note;n.classList.toggle('tag',current.note.trim().split(/\s+/).length<=3);n.classList.remove('hidden')}else n.classList.add('hidden');
   $('fileInput').accept=current.accept;$('fileInput').multiple=!!current.multiple;
@@ -431,7 +431,7 @@ function openTool(id){current=TOOLS.find(t=>t.id===id);files=[];scanState.clear(
   if(current.id==='scan'){const ci=$('scanCamInput');if(ci)ci.addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''})}
   if(current.id==='split'){const m=$('opt_mode');if(m)m.addEventListener('change',()=>{updateActionLabel();refreshToolInfo()})}
   if(current.id==='page-numbers'){const fnum=$('opt_first');if(fnum)fnum.addEventListener('input',()=>updatePosSentence('position'))}
-  wrapAdvanced(); updateActionLabel(); refreshToolInfo();
+  wrapAdvanced();$('toolOpts').onchange=()=>{if($('resultBox').innerHTML){$('resultBox').innerHTML='';$('status').textContent='Options changed — run the tool again for a fresh result.'}}; updateActionLabel(); refreshToolInfo();
   resetTool(false); window.scrollTo({top:0,behavior:'smooth'});}
 function resetTool(clear=true){if(clear)files=[];renderFileList();clearVisual();$('resultBox').innerHTML='';$('status').textContent='';setProg(0);$('progWrap').classList.add('hidden');refreshToolInfo();if(clear)$('fileInput').value=''}
 function opt(k){const el=$('opt_'+k);if(!el)return '';return el.type==='checkbox'?el.checked:el.value}
@@ -453,7 +453,7 @@ function addFiles(list){if(!list||!list.length)return;const acc=((current&&curre
   const big=good.find(f=>f.size>100*1048576),big50=good.find(f=>f.size>50*1048576);
   if(big)toast('\u201c'+big.name+'\u201d is very large ('+fmt(big.size)+') — processing may be slow or run out of memory on this device.');
   else if(big50)toast('\u201c'+big50.name+'\u201d is '+fmt(big50.size)+' — large files can be slow on a phone. Works best under ~50 MB per file.');
-  files=current&&current.multiple?files.concat(good):good.slice(0,1);renderFileList();onFilesChanged()}
+  files=current&&current.multiple?files.concat(good):good.slice(0,1);$('resultBox').innerHTML='';$('status').textContent='';renderFileList();onFilesChanged()}
 /* ---------- File cards: real first-page thumbnail + page count (benchmark A) ---------- */
 const probeCache=new WeakMap();
 function probePdf(f){if(probeCache.has(f))return probeCache.get(f);const p=(async()=>{try{await ensurePdfJs();const raw=await bytes(f);const pdf=await GD({data:raw.slice()}).promise;let thumb='';try{const pg=await pdf.getPage(1);const base=pg.getViewport({scale:1});const vp=pg.getViewport({scale:176/base.width});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;thumb=c.toDataURL('image/jpeg',.82)}catch(e){}return{pages:pdf.numPages,thumb}}catch(e){return{pages:0,thumb:''}}})();probeCache.set(f,p);return p}
@@ -477,7 +477,7 @@ function done(msg,extraHtml,headOpt){setProg(1,'Done');$('status').textContent=m
   if(extraHtml){const x=document.createElement('div');x.className='result-extra';x.innerHTML=extraHtml;rb.appendChild(x)}
   const rel=TOOLS.filter(t=>t.cat===current.cat&&t.id!==current.id).slice(0,4);
   const cont=document.createElement('div');cont.className='continue';cont.innerHTML='<span class="cont-label">Continue to</span>'+rel.map(t=>PAGE_TOOL?`<a class="cont-chip" href="/${SLUGS[t.id]}/">${icon(t.icon,15)} ${t.name}</a>`:`<button type="button" class="cont-chip" onclick="openTool('${t.id}')">${icon(t.icon,15)} ${t.name}</button>`).join('')+`<button type="button" class="cont-chip" onclick="resetTool()">${icon('rotate-ccw',15)} New task</button>`;rb.appendChild(cont);
-  const pv=document.createElement('p');pv.className='privacy-note';pv.innerHTML=icon('lock',13)+' Processed 100% locally — your file never left this device.';rb.appendChild(pv)}
+  const pv=document.createElement('p');pv.className='privacy-note';pv.innerHTML=icon('lock',13)+' Processed 100% locally — your file never left this device.';rb.appendChild(pv);setTimeout(()=>rb.scrollIntoView({behavior:'smooth',block:'start'}),60)}
 function infoDone(msg){setProg(0);$('progWrap').classList.add('hidden');$('status').textContent=msg;toast(msg)}
 async function bytes(f){return new Uint8Array(await f.arrayBuffer())}
 function parseRanges(str,total){const out=new Set(); if(!str||!str.trim())return null; str.split(',').map(s=>s.trim()).filter(Boolean).forEach(p=>{if(p.includes('-')){let[a,b]=p.split('-').map(x=>parseInt(x)); if(isNaN(a))a=1; if(isNaN(b)||p.trim().endsWith('-'))b=total; for(let i=Math.max(1,a);i<=Math.min(total,b);i++)out.add(i-1)}else{const n=parseInt(p);if(n>=1&&n<=total)out.add(n-1)}});return [...out].sort((a,b)=>a-b)}
@@ -692,7 +692,7 @@ function refreshToolInfo(){const el=$('toolInfo');if(!el||!current)return;let tx
   else if(current.id==='split'&&pages){const mode=opt('mode');if(mode==='each')txt=pages+' PDFs will be created — one per page, delivered as a ZIP file.';else if(mode==='pick')txt='Tap pages in the preview — the ones you pick are combined into 1 PDF.'}
   el.textContent=txt;el.classList.toggle('hidden',!txt)}
 /* ---------- Plain labels, collapsed advanced, friendly errors ---------- */
-const HIDE_OPTS={'remove-pages':['pages'],'extract-pages':['pages'],'organize':['order'],'rotate':['angle','pages'],'edit-pdf':['page'],'annotate':['page'],'redact':['page'],'split':['ranges'],'crop':['left','right','top','bottom']};
+const HIDE_OPTS={'remove-pages':['pages'],'extract-pages':['pages'],'organize':['order'],'rotate':['angle','pages'],'edit-pdf':['page'],'annotate':['page'],'redact':['page'],'crop':['left','right','top','bottom']};
 function wrapAdvanced(){if(!current)return;const hide=HIDE_OPTS[current.id];if(!hide)return;const box=$('toolOpts');if(!box)return;
   const fields=[...box.querySelectorAll('.field')].filter(f=>{const inp=f.querySelector('input,select,textarea');return inp&&hide.includes(inp.id.replace('opt_',''))});
   if(!fields.length)return;const det=document.createElement('details');det.className='adv';det.innerHTML='<summary>Advanced options — type instead of tapping</summary>';
@@ -725,7 +725,7 @@ async function buildVisual(){
   else if(current.id==='pdf-editor')buildPdfEditor(pdf);
   else buildEditor(pdf,current.id);
   updateActionLabel();
-  if(wasHidden)setTimeout(()=>{const vw=$('visualWrap');if(vw&&visualSeq===seq)vw.scrollIntoView({behavior:'smooth',block:'start'})},80);
+  if(wasHidden&&VISUAL_PM[current.id])setTimeout(()=>{const vw=$('visualWrap');if(vw&&visualSeq===seq)vw.scrollIntoView({behavior:'smooth',block:'start'})},80);
 }
 /* ---------- Page Manager (Remove / Extract / Organize / Rotate / Split-pick) ---------- */
 function buildPageManager(pdf,mode){
@@ -738,7 +738,7 @@ function buildPageManager(pdf,mode){
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){renderThumb(parseInt(en.target.dataset.idx));io.unobserve(en.target)}})},{rootMargin:'240px'});Object.values(pm.thumbEls).forEach(d=>{if(d.dataset.idx>=0)io.observe(d)})}else for(let i=0;i<pm.count;i++)renderThumb(i);
 }
 function makeThumb(i){const mode=pm.mode;const d=document.createElement('div');d.className='thumb';d.dataset.idx=i;
-  d.innerHTML=`<div class="thumb-wrap"><canvas></canvas><div class="thumb-fallback" style="display:none">${icon('file',30)}<span>Preview unavailable</span></div>${mode==='remove'?'<div class="thumb-x">'+icon('x',46)+'</div>':''}${(mode==='extract'||mode==='pick')?'<div class="thumb-check">'+icon('check',38)+'</div>':''}${mode==='rotate'?'<button type="button" class="rotbtn" title="Rotate this page 90°">'+icon('rotate-cw',18)+'</button>':''}${mode==='organize'?'<button type="button" class="thumb-del" title="Remove this page from the new document">'+icon('trash-2',15)+'</button>':''}</div>${mode==='organize'?'<div class="thumb-move"><button type="button" class="chipbtn" data-mv="-1" title="Move earlier">'+icon('chevron-left',15)+'</button><button type="button" class="chipbtn" data-mv="1" title="Move later">'+icon('chevron-right',15)+'</button></div>':''}<div class="thumb-label">Page ${i+1}</div>`;
+  d.innerHTML=`<div class="thumb-wrap"><canvas></canvas><div class="thumb-fallback" style="display:none">${icon('file',30)}<span>Preview unavailable</span></div>${mode==='remove'?'<div class="thumb-x">'+icon('x',46)+'</div>':''}${(mode==='extract'||mode==='pick')?'<div class="thumb-check">'+icon('check',38)+'</div>':''}${mode==='rotate'?'<button type="button" class="rotbtn" title="Rotate this page 90°">'+icon('rotate-cw',18)+'</button>':''}${mode==='organize'?'<button type="button" class="thumb-del" title="Remove this page from the new document">'+icon('trash-2',15)+'</button>':''}</div>${mode==='organize'?'<div class="thumb-move"><button type="button" class="chipbtn" data-mv="first" title="Move to first">'+icon('chevrons-left',15)+'</button><button type="button" class="chipbtn" data-mv="-1" title="Move earlier">'+icon('chevron-left',15)+'</button><button type="button" class="chipbtn" data-mv="1" title="Move later">'+icon('chevron-right',15)+'</button><button type="button" class="chipbtn" data-mv="last" title="Move to last">'+icon('chevrons-right',15)+'</button></div>':''}<div class="thumb-label">Page ${i+1}</div>`;
   pm.thumbEls[i]=d;
   if(mode==='remove'||mode==='extract'||mode==='pick'){d.addEventListener('click',()=>{if(pm.sel.has(i))pm.sel.delete(i);else pm.sel.add(i);d.classList.toggle('sel',pm.sel.has(i));pmSync();pmInfo()})}
   if(mode==='rotate'){d.querySelector('.rotbtn').addEventListener('click',ev=>{ev.stopPropagation();pm.rot[i]=((pm.rot[i]||0)+90)%360;d.querySelector('canvas').style.transform='rotate('+pm.rot[i]+'deg)';pmInfo()})}
@@ -772,7 +772,7 @@ function pmInfo(){if(!pm)return;const el=$('pmSelInfo');if(!el)return;let t='';
   el.textContent=t;updateActionLabel()}
 function pmSelectAll(){if(!pm)return;for(let i=0;i<pm.count;i++){pm.sel.add(i);pm.thumbEls[i].classList.add('sel')}pmSync();pmInfo()}
 function pmClearSel(){if(!pm)return;pm.sel.clear();Object.values(pm.thumbEls).forEach(d=>d.classList.remove('sel'));pmSync();pmInfo()}
-function moveThumb(pageIdx,dir){if(!pm)return;const pos=pm.order.indexOf(pageIdx);const j=pos+dir;if(j<0||j>=pm.order.length)return;const t=pm.order[pos];pm.order[pos]=pm.order[j];pm.order[j]=t;const grid=$('thumbGrid');pm.order.forEach(pi=>grid.appendChild(pm.thumbEls[pi]));pmSync();pmInfo()}
+function moveThumb(pageIdx,dir){if(!pm)return;const pos=pm.order.indexOf(pageIdx);if(dir==='first'||dir==='last'){pm.order.splice(pos,1);if(dir==='first')pm.order.unshift(pageIdx);else pm.order.push(pageIdx)}else{const j=pos+parseInt(dir);if(j<0||j>=pm.order.length)return;const t=pm.order[pos];pm.order[pos]=pm.order[j];pm.order[j]=t}const grid=$('thumbGrid');pm.order.forEach(pi=>grid.appendChild(pm.thumbEls[pi]));pmSync();pmInfo()}
 function attachThumbDrag(d){
   d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const startX=e.clientX,startY=e.clientY;let dragging=false;
     const move=ev=>{const dx=ev.clientX-startX,dy=ev.clientY-startY;
@@ -1695,7 +1695,7 @@ $('processBtn').addEventListener('click',async()=>{
   startJob();
   try{ await processTool(); }
   catch(err){ if(err&&err.__cancelled){$('status').textContent='Cancelled — nothing was changed.';setProg(0);$('progWrap').classList.add('hidden');toast('Cancelled.')}
-    else{reportError(err);const fe=friendlyError(err);setErrorStatus(fe);toast(fe);setProg(0);$('progWrap').classList.add('hidden')} }
+    else{reportError(err);const fe=friendlyError(err);setErrorStatus(fe);toast(fe);const emptyOpt=[...document.querySelectorAll('#toolOpts input[type=text],#toolOpts input[type=password],#toolOpts textarea')].find(el=>!el.value.trim()&&el.offsetParent);if(emptyOpt){emptyOpt.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>emptyOpt.focus(),350)}else $('status').scrollIntoView({behavior:'smooth',block:'center'});setProg(0);$('progWrap').classList.add('hidden')} }
   finally{ endJob(); }
 });
 /* Scan enhance (v4.7.28): plain pixel math on the photo — grayscale is a
@@ -1708,10 +1708,10 @@ async function zipOut(items,name){await ensureZip();if(items.length===1){downloa
 async function processTool(){
   const id=current.id, f=files[0];
   await ensureToolLibs(id);
-  if(id==='merge'){const out=await PDFDocument.create();for(let fi=0;fi<files.length;fi++){const src=await PDFDocument.load(await bytes(files[fi]));(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));tick(fi+1,files.length,'Merging PDFs')}await saveDoc(out,'pdfstow-merged.pdf');return done('Merged '+files.length+' PDFs into one file.')}
+  if(id==='merge'){const out=await PDFDocument.create();for(let fi=0;fi<files.length;fi++){const src=await PDFDocument.load(await bytes(files[fi]));(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));tick(fi+1,files.length,'Merging PDFs')}await saveDoc(out,baseName(files[0])+'-merged.pdf');return done(files.length>1?'Merged '+files.length+' PDFs into one file.':'Only 1 PDF added — add more files to merge them together. Your file is ready below.')}
   if(id==='html-to-pdf'){const html=await f.text();const div=document.createElement('div');div.innerHTML=html;const doc=await textToPdfDoc(div.innerText||div.textContent,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('HTML text converted to PDF (Beta — layout simplified).')}
   if(id==='word-to-pdf'){await loadLib('mammoth');if(!window.mammoth)throw userError('Word library failed to load — check connection and retry.');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});const doc=await textToPdfDoc(r.value,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('Word document converted (text-based Beta — layout simplified).')}
-  if(id==='images-to-pdf'){const doc=await PDFDocument.create();const margin=parseFloat(opt('margin'))||0;const sizes={A4:[595,842],Letter:[612,792]};for(let fi=0;fi<files.length;fi++){const file=files[fi];const b=await bytes(file);const img=file.type.includes('png')||/\.png$/i.test(file.name)?await doc.embedPng(b):await doc.embedJpg(b);let pw,ph;if(opt('size')==='Fit image'){pw=img.width+margin*2;ph=img.height+margin*2}else{[pw,ph]=sizes[opt('size')]||sizes.A4}const page=doc.addPage([pw,ph]);const s=Math.min((pw-margin*2)/img.width,(ph-margin*2)/img.height);const w=img.width*s,h=img.height*s;page.drawImage(img,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});tick(fi+1,files.length,'Building your PDF')}await saveDoc(doc,'pdfstow-images.pdf');return done(files.length+' image(s) converted to one PDF.')}
+  if(id==='images-to-pdf'){const doc=await PDFDocument.create();const margin=parseFloat(opt('margin'))||0;const sizes={A4:[595,842],Letter:[612,792]};for(let fi=0;fi<files.length;fi++){const file=files[fi];const b=await bytes(file);const img=file.type.includes('png')||/\.png$/i.test(file.name)?await doc.embedPng(b):await doc.embedJpg(b);let pw,ph;if(opt('size')==='Fit image'){pw=img.width+margin*2;ph=img.height+margin*2}else{[pw,ph]=sizes[opt('size')]||sizes.A4}const page=doc.addPage([pw,ph]);const s=Math.min((pw-margin*2)/img.width,(ph-margin*2)/img.height);const w=img.width*s,h=img.height*s;page.drawImage(img,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});tick(fi+1,files.length,'Building your PDF')}await saveDoc(doc,baseName(files[0])+'-images.pdf');return done(files.length+' image(s) converted to one PDF.')}
   if(id==='scan'){const doc=await PDFDocument.create();const mode=opt('enhance')||'color';const useA4=opt('size')!=='original';const A4=[595.28,841.89];
     for(let fi=0;fi<files.length;fi++){const file=files[fi];const rot=((scanState.get(file)||{rot:0}).rot%360+360)%360;const swap=rot===90||rot===270;
       const url=URL.createObjectURL(file);let im;try{im=await new Promise((res,rej)=>{const t=new Image();t.onload=()=>res(t);t.onerror=rej;t.src=url})}finally{URL.revokeObjectURL(url)}
@@ -1723,7 +1723,7 @@ async function processTool(){
       if(useA4){const pw=dh>=dw?A4[0]:A4[1],ph=dh>=dw?A4[1]:A4[0];const m=36;const s=Math.min((pw-m*2)/img.width,(ph-m*2)/img.height);const page=doc.addPage([pw,ph]);page.drawImage(img,{x:(pw-img.width*s)/2,y:(ph-img.height*s)/2,width:img.width*s,height:img.height*s})}
       else{const page=doc.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height})}
       tick(fi+1,files.length,'Building your PDF')}
-    doc.setTitle('Scanned document');await saveDoc(doc,'pdfstow-scan.pdf');return done(files.length+' photo'+(files.length>1?'s':'')+' turned into one PDF.')}
+    doc.setTitle('Scanned document');await saveDoc(doc,'scanned-document.pdf');return done(files.length+' photo'+(files.length>1?'s':'')+' turned into one PDF.')}
   // All remaining tools take a PDF first file
   const raw=await bytes(f);
   if(id==='pdf-to-text'){const pages=await extractText(raw,(i,n)=>tick(i,n,'Extracting text'));if(!hasReadableText(pages))return infoDone(NO_TEXT_MSG);download(new Blob([pages.join('\n\n--- Page break ---\n\n')],{type:'text/plain'}),baseName(f)+'.txt');return done('Extracted text from '+pages.length+' page(s).'+scannedPagesNote(pages))}
@@ -1732,7 +1732,7 @@ async function processTool(){
     if(words<20||sents.length<2)return infoDone(words?('Not enough readable text to summarize — this PDF has only '+words+' word(s) of text. Try a longer document.'):NO_TEXT_MSG+' Then summarize the result.');
     const freq={};text.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1});const scored=sents.map((s,i)=>({s,i,score:s.toLowerCase().split(/\s+/).reduce((a,w)=>a+(freq[w.replace(/[^a-z0-9]/g,'')]||0),0)}));const top=scored.sort((a,b)=>b.score-a.score).slice(0,Math.min(7,sents.length)).sort((a,b)=>a.i-b.i).map(x=>x.s.trim());const out='SUMMARY — '+f.name+'\nPages: '+pages.length+' · Words: '+words+'\n\n'+top.map(s=>'• '+s).join('\n');download(new Blob([out],{type:'text/plain'}),baseName(f)+'-summary.txt');$('resultBox').insertAdjacentHTML('beforeend','<div class="glass" style="padding:16px;border-radius:var(--r-md);white-space:pre-wrap">'+esc(out)+'</div>');return done('Summary ready — computed locally on this device.')}
   if(id==='compare'){if(files.length<2)throw userError('Choose 2 PDFs to compare.');const pa=await extractText(await bytes(files[0]),(i,n)=>tick(i,2*n,'Comparing PDFs')),pb=await extractText(await bytes(files[1]));if(!hasReadableText(pa)||!hasReadableText(pb))return infoDone(NO_TEXT_MSG.replace('this PDF','one of these PDFs'));const a=pa.join('\n').split('\n'),b=pb.join('\n').split('\n');const setB=new Set(b),setA=new Set(a);const onlyA=a.filter(l=>l.trim()&&!setB.has(l)),onlyB=b.filter(l=>l.trim()&&!setA.has(l));const report='COMPARE REPORT\n'+files[0].name+' vs '+files[1].name+'\n\nLines only in FIRST ('+onlyA.length+'):\n'+onlyA.join('\n')+'\n\nLines only in SECOND ('+onlyB.length+'):\n'+onlyB.join('\n');download(new Blob([report],{type:'text/plain'}),'pdfstow-compare.txt');return done('Comparison ready: '+onlyA.length+' / '+onlyB.length+' differing lines.'+(files.length>2?' (You added '+files.length+' files — the first two were compared.)':''))}
-  if(id==='pdf-to-jpg'||id==='pdf-to-png'){const isPng=id==='pdf-to-png';const blobs=await renderPages(raw,parseFloat(opt('scale'))||2,isPng?'image/png':'image/jpeg',.92,(i,n)=>tick(i,n,isPng?'Converting pages to PNG':'Converting pages to JPG'));await zipOut(blobs.map((b,i)=>({blob:b,name:baseName(f)+'-page-'+(i+1)+(isPng?'.png':'.jpg')})),baseName(f)+'-images.zip');return done(blobs.length+' page image(s) created'+(blobs.length>1?' — downloaded as one ZIP file.':'.'))}
+  if(id==='pdf-to-jpg'||id==='pdf-to-png'){const isPng=id==='pdf-to-png';const blobs=await renderPages(raw,parseFloat(opt('scale'))||2,isPng?'image/png':'image/jpeg',.92,(i,n)=>tick(i,n,isPng?'Converting pages to PNG':'Converting pages to JPG'));await zipOut(blobs.map((b,i)=>({blob:b,name:baseName(f)+'-page-'+(i+1)+(isPng?'.png':'.jpg')})),baseName(f)+(isPng?'-png-images.zip':'-jpg-images.zip'));return done(blobs.length+' page image(s) created'+(blobs.length>1?' — downloaded as one ZIP file.':'.'))}
   if(id==='compress'){
     const buildCopy=async(cfg,label)=>{const blobs=await renderPages(raw,cfg.s,'image/jpeg',cfg.q,(i,n)=>tick(i,n,label||'Compressing PDF'));const src=await PDFDocument.load(raw);const doc=await PDFDocument.create();for(let i=0;i<blobs.length;i++){const img=await doc.embedJpg(new Uint8Array(await blobs[i].arrayBuffer()));const sp=src.getPage(Math.min(i,src.getPageCount()-1));const page=doc.addPage([sp.getWidth(),sp.getHeight()]);page.drawImage(img,{x:0,y:0,width:page.getWidth(),height:page.getHeight()})}return doc.save()};
     const targetSel=opt('target');
@@ -1927,6 +1927,7 @@ renderTools();
    FAILS to load is reported by loadLib itself, in context, the moment a
    tool actually needs it.) */
 function cleanUrl(p){try{if(/^https?:$/.test(location.protocol))history.replaceState(null,'',p);else history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+window.addEventListener('popstate',()=>{if(!PAGE_TOOL&&!$('toolView').classList.contains('hidden')){$('toolView').classList.add('hidden');$('homeView').classList.remove('hidden')}});
 function goTools(){$('toolView').classList.add('hidden');$('homeView').classList.remove('hidden');cleanUrl('/');const t=$('tools');if(t)t.scrollIntoView({behavior:'smooth'})}
 function routeFromHash(){if(PAGE_TOOL)return;const h=location.hash||'';const m=/^#\/([\w-]+)$/.exec(h);if(m&&TOOLS.some(t=>t.id===m[1])){if(!current||current.id!==m[1])openTool(m[1]);else cleanUrl('/'+SLUGS[m[1]]+'/')}else if(h==='#tools')goTools();else if(current&&(h===''||h==='#'))showHome()}
 if(location.hash)routeFromHash();else if(/#$/.test(location.href))cleanUrl('/');
