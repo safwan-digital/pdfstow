@@ -270,7 +270,7 @@ function renderTools(filter=''){
     html+=`<section class="cat" id="popular"><div class="shead"><h2>Popular</h2></div><div class="grid">${pop.map(card).join('')}</div></section>`;
     html+=`<section class="cat" id="all-tools"><div class="shead"><h2>All tools</h2><span class="count">32+</span></div><div class="grid">${rest.map(card).join('')}</div></section>`;
   }else{
-    const list=TOOLS.filter(t=>(t.name+' '+t.desc+' '+cardText(t)+' '+t.cat).toLowerCase().includes(q));
+    const list=TOOLS.filter(t=>searchMatch(t,q));
     if(list.length)html=`<section class="cat"><div class="shead"><h2>${list.length} matching tool${list.length===1?'':'s'}</h2></div><div class="grid">${list.map(card).join('')}</div></section>`;
   }
   const sm=$('searchMeta');if(sm)sm.classList.add('hidden');
@@ -282,7 +282,10 @@ $('searchInput').addEventListener('input',e=>renderTools(e.target.value));
    exactly like its card (same /<slug>/ anchor + openTool intercept). The
    grid filter above still runs; the dropdown is the primary surface, so
    it owns the match / no-match messaging (searchMeta stays hidden). */
-const SEARCH_KEYS={'scan':'camera photo scanner photograph paper document','merge':'combine join together','split':'separate apart','remove-pages':'delete pages','extract-pages':'pull out pages','organize':'reorder arrange pages','rotate':'turn sideways upside down','crop':'trim cut margins','compress':'shrink smaller reduce size squeeze 100kb 200kb 500kb target size under kb','repair':'fix broken damaged corrupt','ocr':'scan scanned searchable recognition','images-to-pdf':'picture photo image jpg jpeg png','html-to-pdf':'html web page','word-to-pdf':'word doc docx','pdf-to-jpg':'picture photo image jpg jpeg','pdf-to-png':'picture photo image png','pdf-to-text':'text txt words extract','pdf-to-word':'word doc docx editable','pdf-to-excel':'excel spreadsheet xlsx table rows','pdf-to-markdown':'markdown md','pdf-editor':'edit change fix words typo editor write','edit-pdf':'add text write on','annotate':'note comment highlight sticky','page-numbers':'number numbering stamp','watermark':'stamp overlay faint text','sign-pdf':'sign signature autograph','redact':'black out hide censor sensitive','protect':'password lock encrypt secure','unlock':'password remove password decrypt unprotect','metadata':'title author keywords properties info','compare':'diff difference versus vs','summarize':'summary key points tldr'};
+const SEARCH_KEYS={'scan':'camera photo scanner photograph paper document snap picture to pdf','merge':'combine join together add append attach stitch bind multiple two files into one','split':'separate apart divide cut break extract pages ranges','remove-pages':'delete pages erase drop blank remove page','extract-pages':'pull out pages save selected copy pages','organize':'reorder arrange pages order sort move shuffle sequence','rotate':'turn sideways upside down flip orientation landscape portrait','crop':'trim cut margins resize page edges','compress':'shrink smaller reduce size squeeze optimize optimise lighter 100kb 200kb 500kb 1mb target under kb mb email size','repair':'fix broken damaged corrupt recover wont open error','ocr':'scan scanned searchable recognition text from image arabic hindi language','images-to-pdf':'picture photo image jpg jpeg png convert photos into','html-to-pdf':'html web page website convert','word-to-pdf':'word doc docx convert document','pdf-to-jpg':'picture photo image jpg jpeg convert pages','pdf-to-png':'picture photo image png convert pages','pdf-to-text':'text txt words extract copy text','pdf-to-word':'word doc docx editable convert','pdf-to-excel':'excel spreadsheet xlsx table rows csv convert','pdf-to-markdown':'markdown md convert','pdf-editor':'edit change fix words typo editor write fill form fillable add image logo stamp highlight draw shape link replace find','edit-pdf':'add text write on type fill','annotate':'note comment highlight sticky markup draw','page-numbers':'number numbering stamp footer header pagination','watermark':'stamp overlay faint text draft confidential background','sign-pdf':'sign signature autograph esign e-sign electronic add signature signed','redact':'black out hide censor sensitive remove text cover mask','protect':'password lock encrypt secure add password','unlock':'password remove password decrypt unprotect open locked','metadata':'title author keywords properties info details rename','compare':'diff difference versus vs changes two versions','summarize':'summary key points tldr shorten brief ai'};
+const SEARCH_STOP=new Set(['pdf','pdfs','file','files','tool','tools','online','free','make','how','to','a','an','the','my','i','want','need','please','can','you','me','for','of','in','on','with','and','or','do','does','get','give','turn']);
+function searchWords(q){const raw=q.toLowerCase().replace(/e-sign/g,'esign').split(/[^a-z0-9]+/).filter(Boolean);const kept=raw.filter(w=>!SEARCH_STOP.has(w));return (kept.length?kept:raw).map(w=>w.length>3&&w.endsWith('s')?w.slice(0,-1):w)}
+function searchMatch(t,q){const words=searchWords(q);if(!words.length)return true;const h=(t.name+' '+t.desc+' '+cardText(t)+' '+t.cat+' '+(SEARCH_KEYS[t.id]||'')).toLowerCase();return words.every(w=>h.includes(w))}
 (function(){
   const bar=document.querySelector('.search');const input=$('searchInput');
   if(!bar||!input||!bar.contains(input))return;
@@ -291,9 +294,9 @@ const SEARCH_KEYS={'scan':'camera photo scanner photograph paper document','merg
   let rows=[],sel=-1;
   const hay=t=>(t.name+' '+cardText(t)+' '+t.cat+' '+(SEARCH_KEYS[t.id]||'')).toLowerCase();
   function matches(q){
-    const words=q.toLowerCase().split(/\s+/).filter(Boolean);if(!words.length)return[];
+    const words=searchWords(q);if(!words.length)return[];
     const scored=[];
-    TOOLS.forEach(t=>{const h=hay(t);if(!words.every(w=>h.includes(w)))return;const nm=t.name.toLowerCase();scored.push({t,s:nm.includes(q.trim().toLowerCase())?0:1})});
+    TOOLS.forEach(t=>{if(!searchMatch(t,q))return;const nm=t.name.toLowerCase();scored.push({t,s:nm.includes(words[0])?0:(SEARCH_KEYS[t.id]||'').split(' ').includes(words[0])?1:2})});
     return scored.sort((a,b)=>a.s-b.s).slice(0,7).map(x=>x.t);
   }
   function close(){drop.classList.add('hidden');sel=-1;rows=[]}
@@ -303,7 +306,7 @@ const SEARCH_KEYS={'scan':'camera photo scanner photograph paper document','merg
     else{drop.innerHTML=list.map(t=>'<a class="sresult" role="option" href="/'+SLUGS[t.id]+'/" data-tool="'+t.id+'" onclick="openTool(\''+t.id+'\');return false"><span class="ic-in">'+icon(t.icon,20)+'</span><span class="st"><span class="sn">'+t.name+'</span><span class="sb">'+cardText(t)+'</span></span></a>').join('');rows=[...drop.querySelectorAll('.sresult')];sel=-1}
     place();drop.classList.remove('hidden');
   }
-  function mark(){rows.forEach((r,i)=>r.classList.toggle('sel',i===sel));if(sel>=0&&rows[sel])rows[sel].scrollIntoView({block:'nearest'})}
+  function mark(){rows.forEach((r,i)=>{r.classList.toggle('sel',i===sel);r.setAttribute('aria-selected',i===sel?'true':'false')});input.setAttribute('aria-expanded','true');if(sel>=0&&rows[sel])rows[sel].scrollIntoView({block:'nearest'})}
   input.addEventListener('input',()=>{const sm=$('searchMeta');if(sm)sm.classList.add('hidden');const q=input.value;if(!q.trim()){close();return}open(q)});
   input.addEventListener('focus',()=>{if(input.value.trim())open(input.value)});
   input.addEventListener('keydown',e=>{
@@ -351,7 +354,7 @@ try{const schemeMq=matchMedia('(prefers-color-scheme: dark)');const followScheme
 let busy=false, jobCancelled=false, jobWatchdog=null, ocrWorker=null, ocrCancelReject=null;
 const JOB_LABELS={'scan':'Building your PDF…','merge':'Merging PDFs…','split':'Splitting PDF…','remove-pages':'Removing pages…','extract-pages':'Extracting pages…','organize':'Reordering pages…','rotate':'Rotating pages…','crop':'Cropping PDF…','compress':'Compressing PDF…','repair':'Repairing PDF…','ocr':'Reading text (OCR)…','images-to-pdf':'Building your PDF…','html-to-pdf':'Converting HTML…','word-to-pdf':'Converting Word file…','pdf-to-jpg':'Converting pages to JPG…','pdf-to-png':'Converting pages to PNG…','pdf-to-text':'Extracting text…','pdf-to-word':'Converting to Word…','pdf-to-excel':'Building spreadsheet…','pdf-to-markdown':'Converting to Markdown…','pdf-editor':'Saving your edited PDF…','edit-pdf':'Adding your text…','annotate':'Adding your note…','page-numbers':'Adding page numbers…','watermark':'Adding watermark…','sign-pdf':'Stamping your signature…','redact':'Redacting — flattening pages…','protect':'Encrypting PDF…','unlock':'Unlocking PDF…','metadata':'Saving metadata…','compare':'Comparing PDFs…','summarize':'Summarizing…'};
 function cancelError(){const e=new Error('Cancelled.');e.__cancelled=true;return e}
-function setProg(p,text){const w=$('progWrap');if(w)w.classList.remove('hidden');if(typeof p==='number'){$('progBar').style.width=Math.round(Math.min(1,Math.max(0,p))*100)+'%';const pr=$('progBar').parentElement;if(pr)pr.classList.remove('indet')}if(text)$('progText').textContent=text}
+function setProg(p,text){const w=$('progWrap');if(w)w.classList.remove('hidden');if(typeof p==='number'){const pct=Math.round(Math.min(1,Math.max(0,p))*100);$('progBar').style.width=pct+'%';const pb=$('progBar').parentElement;if(pb){pb.setAttribute('role','progressbar');pb.setAttribute('aria-valuemin','0');pb.setAttribute('aria-valuemax','100');pb.setAttribute('aria-valuenow',String(pct));pb.setAttribute('aria-label','Progress')} const pr=$('progBar').parentElement;if(pr)pr.classList.remove('indet')}if(text)$('progText').textContent=text}
 function tick(i,total,label){if(jobCancelled)throw cancelError();if(total>0)setProg(.05+.9*(i/total),(label||'Working')+' — '+i+' of '+total)}
 function startJob(){busy=true;jobCancelled=false;const btn=$('processBtn');btn.disabled=true;btn.classList.remove('pulse');btn.textContent='Working…';$('resultBox').innerHTML='';setProg(.03,JOB_LABELS[current.id]||'Working…');$('status').textContent=JOB_LABELS[current.id]||'Working locally in your browser…';
   const cb=$('cancelBtn');if(cb)cb.classList.toggle('hidden',!CANCELLABLE.has(current.id));
@@ -385,7 +388,7 @@ function friendlyError(e){
   if(/timed? ?out/i.test(m))return 'That took too long on this device. Try again with a smaller file, or fewer pages.';
   if(tool==='word-to-pdf'&&/central directory|zip|docx|mammoth|not a valid/i.test(m))return 'We couldn\'t read this Word file. It may be damaged, or it may not really be a .docx file — save it again as .docx and try again.';
   if((tool==='images-to-pdf'||tool==='scan')&&/image|decode|jpg|jpeg|png|soi|signature/i.test(m))return 'We couldn\'t read that image. Try a JPG or PNG photo instead.';
-  if(/invalid pdf|no pdf header|failed to load pdf|InvalidPDF|missing pdf|not a pdf|corrupt|damaged|unexpected (eof|end)|invalid object|xref|trailer|parse/i.test(m))return 'We couldn\'t read this file. It may be damaged — try another copy, or the Repair PDF tool.';
+  if(/invalid pdf|no pdf header|failed to load pdf|InvalidPDF|missing pdf|not a pdf|corrupt|damaged|unexpected (eof|end)|invalid object|xref|trailer|parse|structure|header|object|dictionary|stream|font/i.test(m))return 'We couldn\'t read this file. It may be damaged — try another copy, or the Repair PDF tool.';
   return 'Something went wrong with this file. Please try again — or try a different copy of the file.'}
 
 /* ================= Tool setup & options ================= */
@@ -433,7 +436,13 @@ function openTool(id){current=TOOLS.find(t=>t.id===id);files=[];scanState.clear(
   if(current.id==='page-numbers'){const fnum=$('opt_first');if(fnum)fnum.addEventListener('input',()=>updatePosSentence('position'))}
   wrapAdvanced();$('toolOpts').onchange=()=>{if($('resultBox').innerHTML){$('resultBox').innerHTML='';$('status').textContent='Options changed — run the tool again for a fresh result.'}}; updateActionLabel(); refreshToolInfo();
   resetTool(false); window.scrollTo({top:0,behavior:'smooth'});}
-function resetTool(clear=true){if(clear)files=[];renderFileList();clearVisual();$('resultBox').innerHTML='';$('status').textContent='';setProg(0);$('progWrap').classList.add('hidden');refreshToolInfo();if(clear)$('fileInput').value=''}
+/* File-bound state must never leak into the next file: page selections,
+   order text, editor ops (via buildVisual), signature pad visibility and
+   metadata values all belong to the previous document. User preferences
+   (angle, watermark text, level…) deliberately survive. */
+function resetPerFileState(){['pages','order'].forEach(k=>{const el=$('opt_'+k);if(el)el.value=''});const pg=$('opt_page');if(pg)pg.value='1';metaLoaded=false;
+  const sw=$('sigWrap');if(sw&&!(current&&current.sig))sw.classList.add('hidden')}
+function resetTool(clear=true){if(clear){files=[];resetPerFileState()}renderFileList();clearVisual();$('resultBox').innerHTML='';$('status').textContent='';setProg(0);$('progWrap').classList.add('hidden');refreshToolInfo();if(clear){$('fileInput').value='';const dz2=$('dropZone');if(dz2)dz2.scrollIntoView({behavior:'smooth',block:'center'})}}
 function opt(k){const el=$('opt_'+k);if(!el)return '';return el.type==='checkbox'?el.checked:el.value}
 const dz=$('dropZone');['dragover','dragenter'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.add('drag')}));['dragleave','drop'].forEach(e=>dz.addEventListener(e,ev=>{ev.preventDefault();dz.classList.remove('drag')}));
 dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
@@ -443,6 +452,13 @@ dz.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
 dz.addEventListener('click',e=>{if(e.target.closest('label')||e.target===$('fileInput'))return;$('fileInput').click()});
 dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fileInput').click()}});
 $('fileInput').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+/* Enter in a text/number/password option runs the tool (keyboard users
+   should not have to tab to the button). */
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'||busy)return;const t=e.target;if(!t||!t.closest||!t.closest('#toolOpts'))return;if(t.tagName==='TEXTAREA'||t.type==='checkbox'||t.type==='range')return;e.preventDefault();const b=$('processBtn');if(b&&!b.disabled)b.click()});
+/* Dropping a file anywhere else must not navigate the browser to it
+   (work lost); on a tool page, treat it as adding the file. Paste too. */
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop'&&current&&!$('toolView').classList.contains('hidden')&&e.dataTransfer&&e.dataTransfer.files.length&&!e.target.closest('#dropZone'))addFiles([...e.dataTransfer.files])}));
+document.addEventListener('paste',e=>{if(!current||$('toolView').classList.contains('hidden'))return;const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;const fs2=e.clipboardData&&[...e.clipboardData.files];if(fs2&&fs2.length){e.preventDefault();addFiles(fs2)}});
 function addFiles(list){if(!list||!list.length)return;const acc=((current&&current.accept)||'').split(',').map(a=>a.trim().toLowerCase()).filter(Boolean);
   const bad=acc.length?list.find(f=>!acc.some(a=>f.name.toLowerCase().endsWith(a))):null;
   if(bad){const ext=(bad.name.split('.').pop()||'').toUpperCase();toast('That tool needs '+acc.map(a=>a.replace('.','').toUpperCase()).join(' or ')+' — \u201c'+bad.name+'\u201d is a '+ext+' file, so it was not added.')}
@@ -453,18 +469,49 @@ function addFiles(list){if(!list||!list.length)return;const acc=((current&&curre
   const big=good.find(f=>f.size>100*1048576),big50=good.find(f=>f.size>50*1048576);
   if(big)toast('\u201c'+big.name+'\u201d is very large ('+fmt(big.size)+') — processing may be slow or run out of memory on this device.');
   else if(big50)toast('\u201c'+big50.name+'\u201d is '+fmt(big50.size)+' — large files can be slow on a phone. Works best under ~50 MB per file.');
+  if(current&&current.multiple){const dup=good.find(f=>files.some(x=>x.name===f.name&&x.size===f.size));if(dup)toast('“'+dup.name+'” is already in the list — it was added again. Remove one copy if that was a mistake.')}
+  else if(files.length&&good[0]!==files[0])toast('Replaced “'+files[0].name+'” with “'+good[0].name+'”.');
+  if(!(current&&current.multiple))resetPerFileState();
   files=current&&current.multiple?files.concat(good):good.slice(0,1);$('resultBox').innerHTML='';$('status').textContent='';renderFileList();onFilesChanged()}
 /* ---------- File cards: real first-page thumbnail + page count (benchmark A) ---------- */
 const probeCache=new WeakMap();
-function probePdf(f){if(probeCache.has(f))return probeCache.get(f);const p=(async()=>{try{await ensurePdfJs();const raw=await bytes(f);const pdf=await GD({data:raw.slice()}).promise;let thumb='';try{const pg=await pdf.getPage(1);const base=pg.getViewport({scale:1});const vp=pg.getViewport({scale:176/base.width});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;thumb=c.toDataURL('image/jpeg',.82)}catch(e){}return{pages:pdf.numPages,thumb}}catch(e){return{pages:0,thumb:''}}})();probeCache.set(f,p);return p}
+function probePdf(f){if(probeCache.has(f))return probeCache.get(f);const p=(async()=>{try{await ensurePdfJs();const raw=await bytes(f);const pdf=await GD({data:raw.slice()}).promise;let thumb='';try{const pg=await pdf.getPage(1);const base=pg.getViewport({scale:1});const vp=pg.getViewport({scale:176/base.width});const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;thumb=c.toDataURL('image/jpeg',.82)}catch(e){}return{pages:pdf.numPages,thumb}}catch(e){return{pages:0,thumb:'',err:(e&&(e.name==='PasswordException'||/password/i.test(e.message||'')))?'password':'damaged'}}})();probeCache.set(f,p);return p}
 function renderFileList(){const el=$('fileList');if(!el)return;if(!files.length){el.innerHTML='';return}const multi=current&&current.multiple;
   el.innerHTML=files.map((f,i)=>{const isImg=/\.(jpe?g|png|webp)$/i.test(f.name)||/^image\//.test(f.type);const isPdf=/\.pdf$/i.test(f.name);
-    return `<div class="fileitem" data-idx="${i}">${isPdf?`<img class="fthumb" data-thumb alt="">`:isImg?`<img class="fthumb" data-thumb src="${URL.createObjectURL(f)}" alt=""${current&&current.id==='scan'?` style="transform:rotate(${((scanState.get(f)||{}).rot||0)}deg)"`:''}>`:`<span class="fthumb-ic">${icon(current?current.icon:'file-text',24)}</span>`}<span class="fname" title="${esc(f.name)}">${i+1}. ${esc(f.name)}<span class="fmeta" data-meta>${fmt(f.size)}</span></span><span class="fbtns">${current&&current.id==='scan'?`<button type="button" class="chipbtn" title="Rotate this page 90 degrees" onclick="rotateScanFile(${i})">${icon('rotate-cw',15)}</button>`:''}${multi&&files.length>1?`<button type="button" class="chipbtn" title="Move up" onclick="moveFile(${i},-1)">${icon('arrow-up',15)}</button><button type="button" class="chipbtn" title="Move down" onclick="moveFile(${i},1)">${icon('arrow-down',15)}</button>`:''}<button type="button" class="chipbtn rm" title="Remove file" onclick="removeFile(${i})">${icon('x',15)}</button></span></div>`}).join('')
+    return `<div class="fileitem" data-idx="${i}">${multi&&files.length>1?`<span class="draghandle" data-drag title="Drag to reorder" aria-hidden="true">${icon('grip',18)}</span>`:``}${isPdf?`<img class="fthumb" data-thumb alt="">`:isImg?`<img class="fthumb" data-thumb src="${URL.createObjectURL(f)}" alt=""${current&&current.id==='scan'?` style="transform:rotate(${((scanState.get(f)||{}).rot||0)}deg)"`:''}>`:`<span class="fthumb-ic">${icon(current?current.icon:'file-text',24)}</span>`}<span class="fname" title="${esc(f.name)}">${i+1}. ${esc(f.name)}<span class="fmeta" data-meta>${fmt(f.size)}</span></span><span class="fbtns">${current&&current.id==='scan'?`<button type="button" class="chipbtn" title="Rotate this page 90 degrees" onclick="rotateScanFile(${i})">${icon('rotate-cw',15)}</button>`:''}${multi&&files.length>1?`<button type="button" class="chipbtn" title="Move up" onclick="moveFile(${i},-1)">${icon('arrow-up',15)}</button><button type="button" class="chipbtn" title="Move down" onclick="moveFile(${i},1)">${icon('arrow-down',15)}</button>`:''}<button type="button" class="chipbtn rm" title="Remove file" onclick="removeFile(${i})">${icon('x',15)}</button></span></div>`}).join('')
   +`<div class="filebar"><span id="fileCount">${files.length} file${files.length>1?'s':''} ready</span><button type="button" class="chipbtn wide" onclick="resetTool()">${icon('x',15)} Clear all</button>${multi?`<label class="btn secondary addmore" for="fileInput">${icon('plus',15)} Add more files</label>`:''}</div>`;
-  files.forEach((f,i)=>{if(!/\.pdf$/i.test(f.name))return;probePdf(f).then(info=>{if(files[i]!==f)return;const item=el.querySelector(`.fileitem[data-idx="${i}"]`);if(!item)return;const img=item.querySelector('[data-thumb]');if(img&&info.thumb)img.src=info.thumb;const meta=item.querySelector('[data-meta]');if(meta&&info.pages)meta.textContent=fmt(f.size)+' · '+info.pages+' page'+(info.pages>1?'s':'');refreshToolInfo()})});
+  el.querySelectorAll('.fileitem').forEach(item=>attachFileDrag(item));
+  files.forEach((f,i)=>{if(!/\.pdf$/i.test(f.name))return;probePdf(f).then(info=>{if(files[i]!==f)return;const item=el.querySelector(`.fileitem[data-idx="${i}"]`);if(!item)return;const img=item.querySelector('[data-thumb]');if(img&&info.thumb)img.src=info.thumb;const meta=item.querySelector('[data-meta]');if(meta&&info.pages)meta.textContent=fmt(f.size)+' · '+info.pages+' page'+(info.pages>1?'s':'');else if(meta&&info.err){meta.textContent=fmt(f.size)+' · '+(info.err==='password'?'🔒 password-protected':'⚠ couldn\u2019t read this PDF');item.classList.add('filebad')}refreshToolInfo()})});
   updateActionLabel()}
-function removeFile(i){files.splice(i,1);renderFileList();onFilesChanged()}
-function moveFile(i,d){const j=i+d;if(j<0||j>=files.length)return;const t=files[i];files[i]=files[j];files[j]=t;renderFileList();onFilesChanged()}
+function clearStaleResult(){if($('resultBox').innerHTML){$('resultBox').innerHTML='';$('status').textContent='Files changed — run the tool again for a fresh result.'}}
+function removeFile(i){files.splice(i,1);clearStaleResult();renderFileList();onFilesChanged()}
+function moveFile(i,d){const j=i+d;if(j<0||j>=files.length)return;const t=files[i];files[i]=files[j];files[j]=t;clearStaleResult();renderFileList();onFilesChanged()}
+/* Drag-to-reorder for multi-file lists (merge/scan/images/compare):
+   grip handle only, touch-action:none on the handle so a phone drag
+   never fights page scroll; arrows stay for keyboard/precise moves.
+   DOM order is rearranged live; files[] commits on release. */
+function attachFileDrag(item){
+  const handle=item.querySelector('[data-drag]');if(!handle)return;
+  handle.addEventListener('pointerdown',e=>{
+    e.preventDefault();const startY=e.clientY,grabOff=e.clientY-item.getBoundingClientRect().top;let dragging=false,moved=false;
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
+    const move=ev=>{const dy=ev.clientY-startY;
+      if(!dragging&&Math.abs(dy)>4){dragging=true;item.classList.add('dragging')}
+      if(!dragging)return;
+      /* geometric target: elementFromPoint would hit the dragged item itself */
+      const sibs=[...item.parentNode.querySelectorAll('.fileitem')].filter(x=>x!==item);
+      for(const tEl of sibs){const r=tEl.getBoundingClientRect();const mid=r.top+r.height/2;
+        const before=item.compareDocumentPosition(tEl)&Node.DOCUMENT_POSITION_PRECEDING;
+        if(before&&ev.clientY<mid){item.parentNode.insertBefore(item,tEl);moved=true;break}
+        if(!before&&ev.clientY>mid){item.parentNode.insertBefore(item,tEl.nextSibling);moved=true;break}}
+      item.style.transform='';const ir=item.getBoundingClientRect();
+      item.style.transform=`translateY(${ev.clientY-grabOff-ir.top}px)`};
+    const up=()=>{item.classList.remove('dragging');item.style.transform='';
+      window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+      if(moved){const order=[...item.parentNode.querySelectorAll('.fileitem')].map(x=>parseInt(x.dataset.idx));
+        if(order.length===files.length&&order.every(n=>files[n])){files=order.map(n=>files[n]);clearStaleResult();renderFileList();onFilesChanged()}}};
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)});
+}
 function download(blob,name,label,cls){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
   if(cls){a.className=cls;a.textContent=label||('Download '+name);$('resultBox').appendChild(a);return a}
   a.innerHTML=icon('download',18)+' '+(label||('Download '+name));a.className='btn dlbtn';const b=document.createElement('div');b.className='dlrow';b.appendChild(a);const s=document.createElement('span');s.className='dlmeta';s.textContent=fmt(blob.size);b.appendChild(s);$('resultBox').appendChild(b);return a}
@@ -482,7 +529,7 @@ function infoDone(msg){setProg(0);$('progWrap').classList.add('hidden');$('statu
 async function bytes(f){return new Uint8Array(await f.arrayBuffer())}
 function parseRanges(str,total){const out=new Set(); if(!str||!str.trim())return null; str.split(',').map(s=>s.trim()).filter(Boolean).forEach(p=>{if(p.includes('-')){let[a,b]=p.split('-').map(x=>parseInt(x)); if(isNaN(a))a=1; if(isNaN(b)||p.trim().endsWith('-'))b=total; for(let i=Math.max(1,a);i<=Math.min(total,b);i++)out.add(i-1)}else{const n=parseInt(p);if(n>=1&&n<=total)out.add(n-1)}});return [...out].sort((a,b)=>a-b)}
 function wrapText(text,font,size,maxW){
-  if(COMPLEX_SCRIPT_RE.test(text))font={widthOfTextAtSize:(t,s)=>measureScriptText(t,s)};
+  if(needsCanvasText(text))font={widthOfTextAtSize:(t,s)=>measureScriptText(t,s)};
   /* A single word wider than the line is split into fitting chunks first,
      so it wraps instead of running off the page (Add Text long text fix). */
   const words=[];text.split(/\s+/).forEach(w=>{
@@ -508,19 +555,24 @@ function wrapText(text,font,size,maxW){
    image — visually correct in every language, no download. Trade-off
    stated honestly: that added text is a picture, not selectable. */
 const COMPLEX_SCRIPT_RE=/[\u0900-\u0D7F\u0F00-\u0FFF\u1000-\u109F\u1780-\u17FF\u3400-\u9FFF\uAC00-\uD7A3]/;
+const SCRIPT_RE=/[\u0400-\u04FF\u0590-\u08FF\u0E00-\u0E7F\u3040-\u30FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+/* Mixed script+Latin (e.g. Arabic + CONFIDENTIAL): the bundled script
+   subsets have no Latin glyphs, so shape the whole string on canvas
+   like complex scripts. Pure script keeps its embedded font. */
+function needsCanvasText(text){return COMPLEX_SCRIPT_RE.test(text)||(SCRIPT_RE.test(text)&&/[A-Za-z]/.test(text))}
 function measureScriptText(text,size){
   const c=document.createElement('canvas').getContext('2d');
-  c.font=size+'px "Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Bengali","Noto Sans CJK SC","Noto Sans KR",sans-serif';
+  c.font=size+'px "Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Bengali","Noto Sans CJK SC","Noto Sans KR","Noto Naskh Arabic","Noto Sans Arabic","Noto Sans Hebrew","Noto Sans Thai",sans-serif';
   return c.measureText(text).width;
 }
 async function drawTextSmart(p,text,opts){
-  if(!COMPLEX_SCRIPT_RE.test(text)){p.drawText(text,opts);return}
+  if(!needsCanvasText(text)){p.drawText(text,opts);return}
   const size=opts.size||12,scale=4;
   const wPt=Math.max(1,measureScriptText(text,size));
   const c=document.createElement('canvas');
   c.width=Math.ceil(wPt*scale)+8;c.height=Math.ceil(size*scale*1.6);
   const g=c.getContext('2d');
-  g.font=(size*scale)+'px "Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Bengali","Noto Sans CJK SC","Noto Sans KR",sans-serif';
+  g.font=(size*scale)+'px "Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Bengali","Noto Sans CJK SC","Noto Sans KR","Noto Naskh Arabic","Noto Sans Arabic","Noto Sans Hebrew","Noto Sans Thai",sans-serif';
   const col=opts.color||rgb(0,0,0);
   g.fillStyle='rgb('+Math.round((col.red??0)*255)+','+Math.round((col.green??0)*255)+','+Math.round((col.blue??0)*255)+')';
   g.textBaseline='alphabetic';
@@ -676,10 +728,10 @@ let pm=null, ed=null, pe=null, peFail=null, visualSeq=0;
    branch never refreshes the label. Recompute the action label from the
    cleared state, or state-dependent labels (Redact's "Cover N area(s)",
    Merge's "Merge N PDFs", selection counts…) keep their stale text. */
-function clearVisual(){visualSeq++;pm=null;ed=null;pe=null;peFail=null;const w=$('visualWrap');if(w){w.innerHTML='';w.classList.add('hidden')}updateActionLabel()}
+function clearVisual(){visualSeq++;pm=null;ed=null;pe=null;peFail=null;const w=$('visualWrap');if(w){w.innerHTML='';w.classList.add('hidden')}const sw=$('sigWrap');if(sw&&!(current&&current.sig))sw.classList.add('hidden');updateActionLabel()}
 function onFilesChanged(){if(!current)return;const needs=VISUAL_PM[current.id]||current.id==='split'||EDITOR_TOOLS.includes(current.id);if(needs&&files.length&&/\.pdf$/i.test(files[0].name))buildVisual();else if(!files.length)clearVisual();
   if(current.id==='metadata'&&files.length)loadMetadataView();refreshToolInfo()}
-async function loadMetadataView(){const view=$('metaView');if(!view||!files.length)return;metaLoaded=false;try{await ensurePdfLib();const doc=await PDFDocument.load(await bytes(files[0]));const cur={title:doc.getTitle()||'',author:doc.getAuthor()||'',subject:doc.getSubject()||'',keywords:doc.getKeywords()||''};metaLoaded=true;
+async function loadMetadataView(){const view=$('metaView');if(!view||!files.length)return;const srcFile=files[0];metaLoaded=false;try{await ensurePdfLib();const doc=await PDFDocument.load(await bytes(srcFile));if(files[0]!==srcFile)return;const cur={title:doc.getTitle()||'',author:doc.getAuthor()||'',subject:doc.getSubject()||'',keywords:doc.getKeywords()||''};metaLoaded=true;
   const row=(k,v)=>'<div class="meta-row"><b>'+k+'</b><span>'+(esc(v)||'<em>— empty —</em>')+'</span></div>';
   view.innerHTML='<div class="meta-head">Currently stored in this PDF</div><div class="meta-rows">'+row('Title',cur.title)+row('Author',cur.author)+row('Subject',cur.subject)+row('Keywords',cur.keywords)+'</div><div class="meta-note">The fields below are filled in with these values — edit them, blank a field to clear it, then save.</div>';
   const set=(k,v)=>{const el=$('opt_'+k);if(el)el.value=v};set('title',cur.title);set('author',cur.author);set('subject',cur.subject);set('keywords',cur.keywords)}catch(e){view.textContent='Could not read this PDF\'s metadata — it may be damaged or password-protected.'}}
@@ -712,7 +764,7 @@ function updateActionLabel(){const btn=$('processBtn');if(!btn||!current||busy)r
   else if(current.id==='scan')label=n?'Make PDF from '+n+' photo'+(n>1?'s':''):'Make PDF';
   else if(current.id==='images-to-pdf')label=n>1?'Make PDF from '+n+' images':'Make PDF';
   else if(current.id==='compare')label='Compare the 2 PDFs';
-  btn.textContent=label;btn.classList.toggle('pulse',n>0);if(current.id!=='pdf-editor')btn.disabled=false;const pfh=$('preFileHint');if(pfh)pfh.classList.toggle('hidden',n>0)}
+  btn.textContent=label;btn.classList.toggle('pulse',n>0);btn.disabled=current.id==='pdf-editor'&&!(pe&&(pe.ops.length||pe.pn.on));const pfh=$('preFileHint');if(pfh)pfh.classList.toggle('hidden',n>0)}
 async function buildVisual(){
   const seq=++visualSeq;pm=null;ed=null;pe=null;peFail=null;const w=$('visualWrap');if(!w)return;const wasHidden=w.classList.contains('hidden');w.classList.remove('hidden');w.innerHTML='<p class="vload">Rendering page previews…</p>';
   try{await ensurePdfJs()}catch(e){if(seq===visualSeq)w.innerHTML='<p class="vload">The preview library could not be loaded — check your connection and reload the page.</p>';return}
@@ -730,7 +782,7 @@ async function buildVisual(){
 /* ---------- Page Manager (Remove / Extract / Organize / Rotate / Split-pick) ---------- */
 function buildPageManager(pdf,mode){
   pm={mode,pdf,count:pdf.numPages,sel:new Set(),order:[...Array(pdf.numPages).keys()],rot:{},deleted:new Set(),blanks:0,rendered:new Set(),thumbEls:{}};
-  const hints={remove:'Tap pages to mark them for removal.',extract:'Tap pages to extract.',organize:'Drag thumbnails — or use '+icon('chevron-left',13)+' '+icon('chevron-right',13)+' — to reorder. Tap '+icon('trash-2',13)+' to take a page out, or add a blank page.',rotate:'Tap '+icon('rotate-cw',13)+' on a page to rotate just that page 90°.',pick:'If “How to split” is set to “Pick pages”, tap the pages to pull out together as one PDF.'};
+  const hints={remove:'Tap pages to mark them for removal.',extract:'Tap pages to extract.',organize:'Drag the grip handle on a page — or use '+icon('chevron-left',13)+' '+icon('chevron-right',13)+' — to reorder. Tap '+icon('trash-2',13)+' to take a page out, or add a blank page.',rotate:'Tap '+icon('rotate-cw',13)+' on a page to rotate just that page 90°.',pick:'If “How to split” is set to “Pick pages”, tap the pages to pull out together as one PDF.'};
   $('visualWrap').innerHTML=`<div class="pm"><div class="pm-toolbar"><strong>Pages (${pm.count})</strong><span class="pm-hint">${hints[mode]||''}</span>${(mode==='remove'||mode==='extract'||mode==='pick')?'<button type="button" class="chipbtn wide" onclick="pmSelectAll()">Select all</button><button type="button" class="chipbtn wide" onclick="pmClearSel()">Clear</button>':''}${mode==='organize'?'<button type="button" class="chipbtn wide" onclick="pmAddBlank()">+ Add blank page</button>':''}<span id="pmSelInfo" class="pm-info"></span></div><div class="thumbgrid mode-${mode}" id="thumbGrid"></div></div>`;
   const grid=$('thumbGrid');
   for(let i=0;i<pm.count;i++)grid.appendChild(makeThumb(i));
@@ -738,11 +790,16 @@ function buildPageManager(pdf,mode){
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){renderThumb(parseInt(en.target.dataset.idx));io.unobserve(en.target)}})},{rootMargin:'240px'});Object.values(pm.thumbEls).forEach(d=>{if(d.dataset.idx>=0)io.observe(d)})}else for(let i=0;i<pm.count;i++)renderThumb(i);
 }
 function makeThumb(i){const mode=pm.mode;const d=document.createElement('div');d.className='thumb';d.dataset.idx=i;
-  d.innerHTML=`<div class="thumb-wrap"><canvas></canvas><div class="thumb-fallback" style="display:none">${icon('file',30)}<span>Preview unavailable</span></div>${mode==='remove'?'<div class="thumb-x">'+icon('x',46)+'</div>':''}${(mode==='extract'||mode==='pick')?'<div class="thumb-check">'+icon('check',38)+'</div>':''}${mode==='rotate'?'<button type="button" class="rotbtn" title="Rotate this page 90°">'+icon('rotate-cw',18)+'</button>':''}${mode==='organize'?'<button type="button" class="thumb-del" title="Remove this page from the new document">'+icon('trash-2',15)+'</button>':''}</div>${mode==='organize'?'<div class="thumb-move"><button type="button" class="chipbtn" data-mv="first" title="Move to first">'+icon('chevrons-left',15)+'</button><button type="button" class="chipbtn" data-mv="-1" title="Move earlier">'+icon('chevron-left',15)+'</button><button type="button" class="chipbtn" data-mv="1" title="Move later">'+icon('chevron-right',15)+'</button><button type="button" class="chipbtn" data-mv="last" title="Move to last">'+icon('chevrons-right',15)+'</button></div>':''}<div class="thumb-label">Page ${i+1}</div>`;
+  d.innerHTML=`<div class="thumb-wrap"><canvas></canvas><div class="thumb-fallback" style="display:none">${icon('file',30)}<span>Preview unavailable</span></div>${mode==='remove'?'<div class="thumb-x">'+icon('x',46)+'</div>':''}${(mode==='extract'||mode==='pick')?'<div class="thumb-check">'+icon('check',38)+'</div>':''}${mode==='rotate'?'<button type="button" class="rotbtn" title="Rotate this page 90°">'+icon('rotate-cw',18)+'</button>':''}${mode==='organize'?'<span class="thumb-drag" data-drag title="Drag to reorder" aria-hidden="true">'+icon('grip',16)+'</span><button type="button" class="thumb-del" title="Remove this page from the new document">'+icon('trash-2',15)+'</button>':''}</div>${mode==='organize'?'<div class="thumb-move"><button type="button" class="chipbtn" data-mv="first" title="Move to first">'+icon('chevrons-left',15)+'</button><button type="button" class="chipbtn" data-mv="-1" title="Move earlier">'+icon('chevron-left',15)+'</button><button type="button" class="chipbtn" data-mv="1" title="Move later">'+icon('chevron-right',15)+'</button><button type="button" class="chipbtn" data-mv="last" title="Move to last">'+icon('chevrons-right',15)+'</button></div>':''}<div class="thumb-label">Page ${i+1}</div>`;
   pm.thumbEls[i]=d;
   if(mode==='remove'||mode==='extract'||mode==='pick'){d.addEventListener('click',()=>{if(pm.sel.has(i))pm.sel.delete(i);else pm.sel.add(i);d.classList.toggle('sel',pm.sel.has(i));pmSync();pmInfo()})}
   if(mode==='rotate'){d.querySelector('.rotbtn').addEventListener('click',ev=>{ev.stopPropagation();pm.rot[i]=((pm.rot[i]||0)+90)%360;d.querySelector('canvas').style.transform='rotate('+pm.rot[i]+'deg)';pmInfo()})}
-  if(mode==='organize'){d.querySelectorAll('[data-mv]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();moveThumb(i,parseInt(b.dataset.mv))}));d.querySelector('.thumb-del').addEventListener('click',ev=>{ev.stopPropagation();pmToggleDelete(i)});attachThumbDrag(d)}
+  if(mode==='remove'||mode==='extract'||mode==='pick'||mode==='organize'){d.tabIndex=0;d.setAttribute('role','button');
+    d.setAttribute('aria-label','Page '+(i+1)+(mode==='organize'?'. Arrow keys move it, Home and End send it to the start or end.':'. Press Enter to select or clear it.'));
+    d.addEventListener('keydown',ev=>{if(mode==='organize'){if(ev.key==='ArrowLeft'){ev.preventDefault();moveThumb(i,-1);d.focus()}else if(ev.key==='ArrowRight'){ev.preventDefault();moveThumb(i,1);d.focus()}else if(ev.key==='Home'){ev.preventDefault();moveThumb(i,'first');d.focus()}else if(ev.key==='End'){ev.preventDefault();moveThumb(i,'last');d.focus()}}
+      else if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();d.click();d.setAttribute('aria-pressed',pm.sel.has(i)?'true':'false')}});
+    if(mode!=='organize')d.setAttribute('aria-pressed','false')}
+  if(mode==='organize'){d.querySelectorAll('[data-mv]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();moveThumb(i,b.dataset.mv)}));d.querySelector('.thumb-del').addEventListener('click',ev=>{ev.stopPropagation();pmToggleDelete(i)});attachThumbDrag(d)}
   return d}
 /* V4.6.1: thumbnail renders are SERIALIZED through one promise chain and
    retried once. The old code fired every visible page render at once and
@@ -753,12 +810,12 @@ function makeThumb(i){const mode=pm.mode;const d=document.createElement('div');d
    fails twice shows the in-card "Preview unavailable" fallback instead of
    an empty box. */
 let pmRenderChain=Promise.resolve();
-function renderThumb(i){if(!pm||i<0||pm.rendered.has(i))return;pm.rendered.add(i);const job=async()=>{const el=pm&&pm.thumbEls?pm.thumbEls[i]:null;if(!el)return;let ok=false;for(let attempt=0;attempt<2&&!ok;attempt++){try{const pg=await pm.pdf.getPage(i+1);const base=pg.getViewport({scale:1});const vp=pg.getViewport({scale:300/base.width});const c=el.querySelector('canvas');if(!c)break;c.width=Math.max(1,Math.round(vp.width));c.height=Math.max(1,Math.round(vp.height));await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(c.width>0&&c.height>0)ok=true}catch(e){}}if(!ok){pm.rendered.delete(i);const c=el.querySelector('canvas');if(c)c.style.display='none';const fb=el.querySelector('.thumb-fallback');if(fb)fb.style.display='grid'}};pmRenderChain=pmRenderChain.then(job,job)}
+function renderThumb(i){if(!pm||i<0||pm.rendered.has(i))return;const pmRef=pm;pm.rendered.add(i);const job=async()=>{if(pm!==pmRef)return;const el=pmRef.thumbEls?pmRef.thumbEls[i]:null;if(!el)return;let ok=false;for(let attempt=0;attempt<2&&!ok;attempt++){try{const pg=await pmRef.pdf.getPage(i+1);if(pm!==pmRef)return;const base=pg.getViewport({scale:1});const vp=pg.getViewport({scale:300/base.width});const c=el.querySelector('canvas');if(!c)break;c.width=Math.max(1,Math.round(vp.width));c.height=Math.max(1,Math.round(vp.height));await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;if(c.width>0&&c.height>0)ok=true}catch(e){}}if(!ok&&pm===pmRef){pm.rendered.delete(i);const c=el.querySelector('canvas');if(c)c.style.display='none';const fb=el.querySelector('.thumb-fallback');if(fb)fb.style.display='grid'}};pmRenderChain=pmRenderChain.then(job,job)}
 function pmToggleDelete(i){if(!pm)return;if(pm.deleted.has(i)){pm.deleted.delete(i);pm.thumbEls[i].classList.remove('deleted')}else{pm.deleted.add(i);pm.thumbEls[i].classList.add('deleted')}pmSync();pmInfo()}
 function pmAddBlank(){if(!pm)return;pm.blanks++;const id=-pm.blanks;const d=document.createElement('div');d.className='thumb';d.dataset.idx=id;
-  d.innerHTML=`<div class="thumb-wrap"><div class="thumb-blank">${icon('file',32)}</div><button type="button" class="thumb-del" title="Remove this blank page">${icon('trash-2',15)}</button></div><div class="thumb-move"><button type="button" class="chipbtn" data-mv="-1" title="Move earlier">${icon('chevron-left',15)}</button><button type="button" class="chipbtn" data-mv="1" title="Move later">${icon('chevron-right',15)}</button></div><div class="thumb-label">Blank page</div>`;
+  d.innerHTML=`<div class="thumb-wrap"><div class="thumb-blank">${icon('file',32)}</div><span class="thumb-drag" data-drag title="Drag to reorder" aria-hidden="true">${icon('grip',16)}</span><button type="button" class="thumb-del" title="Remove this blank page">${icon('trash-2',15)}</button></div><div class="thumb-move"><button type="button" class="chipbtn" data-mv="first" title="Move to first">${icon('chevrons-left',15)}</button><button type="button" class="chipbtn" data-mv="-1" title="Move earlier">${icon('chevron-left',15)}</button><button type="button" class="chipbtn" data-mv="1" title="Move later">${icon('chevron-right',15)}</button><button type="button" class="chipbtn" data-mv="last" title="Move to last">${icon('chevrons-right',15)}</button></div><div class="thumb-label">Blank page</div>`;
   pm.thumbEls[id]=d;pm.order.push(id);$('thumbGrid').appendChild(d);
-  d.querySelectorAll('[data-mv]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();moveThumb(id,parseInt(b.dataset.mv))}));
+  d.querySelectorAll('[data-mv]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();moveThumb(id,b.dataset.mv)}));
   d.querySelector('.thumb-del').addEventListener('click',ev=>{ev.stopPropagation();pm.order=pm.order.filter(x=>x!==id);delete pm.thumbEls[id];d.remove();pmSync();pmInfo()});
   attachThumbDrag(d);pmSync();pmInfo()}
 function pmSync(){if(!pm)return;const sorted=[...pm.sel].sort((a,b)=>a-b).map(i=>i+1).join(',');
@@ -772,18 +829,21 @@ function pmInfo(){if(!pm)return;const el=$('pmSelInfo');if(!el)return;let t='';
   el.textContent=t;updateActionLabel()}
 function pmSelectAll(){if(!pm)return;for(let i=0;i<pm.count;i++){pm.sel.add(i);pm.thumbEls[i].classList.add('sel')}pmSync();pmInfo()}
 function pmClearSel(){if(!pm)return;pm.sel.clear();Object.values(pm.thumbEls).forEach(d=>d.classList.remove('sel'));pmSync();pmInfo()}
-function moveThumb(pageIdx,dir){if(!pm)return;const pos=pm.order.indexOf(pageIdx);if(dir==='first'||dir==='last'){pm.order.splice(pos,1);if(dir==='first')pm.order.unshift(pageIdx);else pm.order.push(pageIdx)}else{const j=pos+parseInt(dir);if(j<0||j>=pm.order.length)return;const t=pm.order[pos];pm.order[pos]=pm.order[j];pm.order[j]=t}const grid=$('thumbGrid');pm.order.forEach(pi=>grid.appendChild(pm.thumbEls[pi]));pmSync();pmInfo()}
+function moveThumb(pageIdx,dir){if(!pm)return;const pos=pm.order.indexOf(pageIdx);if(dir==='first'||dir==='last'){pm.order.splice(pos,1);if(dir==='first')pm.order.unshift(pageIdx);else pm.order.push(pageIdx)}else{const j=pos+parseInt(dir);if(j<0||j>=pm.order.length)return;const t=pm.order[pos];pm.order[pos]=pm.order[j];pm.order[j]=t}const grid=$('thumbGrid');pm.order.forEach(pi=>grid.appendChild(pm.thumbEls[pi]));clearStaleResult();pmSync();pmInfo()}
 function attachThumbDrag(d){
-  d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const startX=e.clientX,startY=e.clientY;let dragging=false;
+  d.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+    const onHandle=!!e.target.closest('[data-drag]');
+    if(e.pointerType==='touch'&&!onHandle)return; /* thumb body scrolls the page on phones; grip drags */
+    const startX=e.clientX,startY=e.clientY;let dragging=false;
+    if(onHandle){e.preventDefault();try{d.setPointerCapture(e.pointerId)}catch(_){}}
     const move=ev=>{const dx=ev.clientX-startX,dy=ev.clientY-startY;
-      if(!dragging&&Math.hypot(dx,dy)>9){dragging=true;d.classList.add('dragging');try{d.setPointerCapture(e.pointerId)}catch(_){}}
-      if(!dragging)return;d.style.transform=`translate(${dx}px,${dy}px)`;
+      if(!dragging&&Math.hypot(dx,dy)>9){dragging=true;d.classList.add('dragging');d.style.pointerEvents='none';try{d.setPointerCapture(e.pointerId)}catch(_){}}
+      if(!dragging)return;ev.preventDefault();d.style.transform=`translate(${dx}px,${dy}px)`;
       const over=document.elementFromPoint(ev.clientX,ev.clientY);const tEl=over&&over.closest?over.closest('.thumb'):null;
       if(tEl&&tEl!==d&&pm){const from=pm.order.indexOf(parseInt(d.dataset.idx));const to=pm.order.indexOf(parseInt(tEl.dataset.idx));if(from>-1&&to>-1&&from!==to){pm.order.splice(from,1);pm.order.splice(to,0,parseInt(d.dataset.idx));const grid=$('thumbGrid');pm.order.forEach(pi=>grid.appendChild(pm.thumbEls[pi]));pmSync();pmInfo()}}};
-    const up=()=>{d.classList.remove('dragging');d.style.transform='';d.removeEventListener('pointermove',move);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up)};
-    d.addEventListener('pointermove',move);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)});
+    const up=()=>{if(dragging)clearStaleResult();d.classList.remove('dragging');d.style.transform='';d.style.pointerEvents='';window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up)};
+    window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up)});
 }
-
 /* ---------- Placement editor (Sign / Edit / Annotate / Redact / Crop) ---------- */
 function buildEditor(pdf,kind){
   ed={kind,pdf,count:pdf.numPages,page:0,pageW:0,pageH:0,boxes:[],marker:null,rect:null,signPos:{fx:.52,fy:.76},signW:.38,crop:{fx:.07,fy:.07,fw:.86,fh:.86}};
@@ -954,7 +1014,7 @@ async function scriptFontForText(doc,text){
   return await cache.embedded.get(doc);
 }
 async function fontForText(doc,text,helv){
-  if(COMPLEX_SCRIPT_RE.test(text))return helv;/* canvas-rendered at draw time, see drawTextSmart */
+  if(needsCanvasText(text))return helv;/* canvas-rendered at draw time, see drawTextSmart */
   if(SCRIPT_FONTS.some(f=>f[0].test(text))){try{return await scriptFontForText(doc,text)}catch(e){if(e&&e.__user)throw e;throw userError('This text could not be added — its font failed to load. Check your connection and try again.')}}
   if(/[\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(text)){try{return await arabicFontForText(doc,text)}catch(e){if(e&&e.__user)throw e;throw userError('Arabic text could not be added — the Arabic font failed to load. Check your connection and try again.')}}
   const bad=unsupportedChars(text,helv);if(!bad.length)return helv;
@@ -1346,10 +1406,10 @@ function peComputeLines(tc){
 }
 function peMostSize(lines){if(!lines.length)return 12;const freq={};lines.forEach(l=>{const s=Math.max(6,Math.round(l.size));freq[s]=(freq[s]||0)+1});let best=12,n=0;Object.keys(freq).forEach(s=>{if(freq[s]>n){n=freq[s];best=parseInt(s)}});return best}
 async function peBuildLines(pg,pageIdx){
-  if(!pe)return;const cached=pe.lineCache[pageIdx];if(cached){pe.lines=cached.lines;pe.hasText=cached.hasText;pe.mostSize=cached.mostSize;pe.images=cached.images||[];pe.pageDy=cached.pageDy||0;return}
+  if(!pe)return;const peRef=pe;const cached=pe.lineCache[pageIdx];if(cached){pe.lines=cached.lines;pe.hasText=cached.hasText;pe.mostSize=cached.mostSize;pe.images=cached.images||[];pe.pageDy=cached.pageDy||0;return}
   let lines=[],hasText=false,mostSize=12,images=[],pageDy=0;
   if((pg.rotate||0)!==0){if(pe){pe.lineCache[pageIdx]={lines:[],hasText:false,mostSize:12,images:[],rot:pg.rotate};if(pe.page===pageIdx){pe.lines=[];pe.hasText=false;pe.mostSize=12;pe.images=[]}}return}
-  try{const tc=await pg.getTextContent();tc.items.forEach(it=>{it._fontName=peFontName(pg,it)});lines=peComputeLines(tc);hasText=lines.length>0;mostSize=peMostSize(lines);
+  try{const tc=await pg.getTextContent();if(pe!==peRef)return;tc.items.forEach(it=>{it._fontName=peFontName(pg,it)});lines=peComputeLines(tc);hasText=lines.length>0;mostSize=peMostSize(lines);
     const cv=$('peCanvas');if(cv)lines.forEach(l=>{l.cover=peSampleFrom(cv,l.fx,l.fTop,l.fw,l.fh,pe.pageW,pe.pageH);const ink=peDetectInk(cv,l,pe.pageW,pe.pageH);if(ink){l.ink=ink;l.inkCss=peRgbHex(ink)}});
     /* Ink snap (v4.7.41): some producers' fonts make the browser's
        preview paint the words LOWER than the text layer's baseline —
@@ -1374,12 +1434,12 @@ async function peBuildLines(pg,pageIdx){
       if(dys.length>=3){dys.sort((a,b)=>a-b);const med=dys[dys.length>>1];const emMed=(mostSize||12)/pe.pageH;if(Math.abs(med)<=emMed*1.6)pageDy=med}}catch(e){}}
     images=await peExtractImages(pg,pe.pageW,pe.pageH);
   }catch(e){lines=[];hasText=false}
-  if(pe){pe.lineCache[pageIdx]={lines,hasText,mostSize,images,pageDy};if(pe.page===pageIdx){pe.lines=lines;pe.hasText=hasText;pe.mostSize=mostSize;pe.images=images;pe.pageDy=pageDy}}
+  if(pe===peRef){pe.lineCache[pageIdx]={lines,hasText,mostSize,images,pageDy};if(pe.page===pageIdx){pe.lines=lines;pe.hasText=hasText;pe.mostSize=mostSize;pe.images=images;pe.pageDy=pageDy}}
 }
 /* Lines for any page (Find & Replace): renders that page offscreen at
    scale 1.5 so its cover colours are sampled from the right page. */
 async function peLinesForPage(i){
-  if(!pe)return{lines:[],rotated:false};if(i===pe.page)return{lines:pe.lines,rotated:pe.rot!==0};const cached=pe.lineCache[i];if(cached)return{lines:cached.lines,rotated:!!cached.rot};
+  if(!pe)return{lines:[],rotated:false};const peRef=pe;if(i===pe.page)return{lines:pe.lines,rotated:pe.rot!==0};const cached=pe.lineCache[i];if(cached)return{lines:cached.lines,rotated:!!cached.rot};
   const pg=await pe.pdf.getPage(i+1);const rot=pg.rotate||0;if(pe)pe.rotCache[i]=rot;
   if(rot){if(pe)pe.lineCache[i]={lines:[],hasText:false,mostSize:12,rot};return{lines:[],rotated:true}}
   const vp=pg.getViewport({scale:1});const save={w:pe.pageW,h:pe.pageH};pe.pageW=vp.width;pe.pageH=vp.height;
@@ -1387,8 +1447,7 @@ async function peLinesForPage(i){
   try{const tc=await pg.getTextContent();tc.items.forEach(it=>{it._fontName=peFontName(pg,it)});lines=peComputeLines(tc);
     if(lines.length){const v2=pg.getViewport({scale:1.5});const cv=document.createElement('canvas');cv.width=v2.width;cv.height=v2.height;try{await pg.render({canvasContext:cv.getContext('2d',{willReadFrequently:true}),viewport:v2}).promise;lines.forEach(l=>{l.cover=peSampleFrom(cv,l.fx,l.fTop,l.fw,l.fh,vp.width,vp.height);const ink=peDetectInk(cv,l,vp.width,vp.height);if(ink){l.ink=ink;l.inkCss=peRgbHex(ink)}})}catch(e){lines.forEach(l=>{l.cover=[1,1,1]})}}
   }catch(e){lines=[]}
-  pe.pageW=save.w;pe.pageH=save.h;
-  if(pe)pe.lineCache[i]={lines,hasText:lines.length>0,mostSize:peMostSize(lines),rot:0};
+  if(pe===peRef){pe.pageW=save.w;pe.pageH=save.h;pe.lineCache[i]={lines,hasText:lines.length>0,mostSize:peMostSize(lines),rot:0}}
   return{lines,rotated:false};
 }
 function peMakeEditOp(pageIdx,l,lineIdx,newText,fmt){
@@ -1708,7 +1767,7 @@ async function zipOut(items,name){await ensureZip();if(items.length===1){downloa
 async function processTool(){
   const id=current.id, f=files[0];
   await ensureToolLibs(id);
-  if(id==='merge'){const out=await PDFDocument.create();for(let fi=0;fi<files.length;fi++){const src=await PDFDocument.load(await bytes(files[fi]));(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p));tick(fi+1,files.length,'Merging PDFs')}await saveDoc(out,baseName(files[0])+'-merged.pdf');return done(files.length>1?'Merged '+files.length+' PDFs into one file.':'Only 1 PDF added — add more files to merge them together. Your file is ready below.')}
+  if(id==='merge'){const out=await PDFDocument.create();for(let fi=0;fi<files.length;fi++){let src;try{src=await PDFDocument.load(await bytes(files[fi]))}catch(e){throw userError('“'+files[fi].name+'” couldn\u2019t be read — it may be damaged or password-protected. Remove it, or try the Repair / Unlock tool first.')}try{(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p))}catch(e){throw userError('“'+files[fi].name+'” couldn\u2019t be read — it may be damaged or password-protected. Remove it, or try the Repair / Unlock tool first.')}tick(fi+1,files.length,'Merging PDFs')}await saveDoc(out,baseName(files[0])+'-merged.pdf');return done(files.length>1?'Merged '+files.length+' PDFs into one file.':'Only 1 PDF added — add more files to merge them together. Your file is ready below.')}
   if(id==='html-to-pdf'){const html=await f.text();const div=document.createElement('div');div.innerHTML=html;const doc=await textToPdfDoc(div.innerText||div.textContent,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('HTML text converted to PDF (Beta — layout simplified).')}
   if(id==='word-to-pdf'){await loadLib('mammoth');if(!window.mammoth)throw userError('Word library failed to load — check connection and retry.');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});const doc=await textToPdfDoc(r.value,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('Word document converted (text-based Beta — layout simplified).')}
   if(id==='images-to-pdf'){const doc=await PDFDocument.create();const margin=parseFloat(opt('margin'))||0;const sizes={A4:[595,842],Letter:[612,792]};for(let fi=0;fi<files.length;fi++){const file=files[fi];const b=await bytes(file);const img=file.type.includes('png')||/\.png$/i.test(file.name)?await doc.embedPng(b):await doc.embedJpg(b);let pw,ph;if(opt('size')==='Fit image'){pw=img.width+margin*2;ph=img.height+margin*2}else{[pw,ph]=sizes[opt('size')]||sizes.A4}const page=doc.addPage([pw,ph]);const s=Math.min((pw-margin*2)/img.width,(ph-margin*2)/img.height);const w=img.width*s,h=img.height*s;page.drawImage(img,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});tick(fi+1,files.length,'Building your PDF')}await saveDoc(doc,baseName(files[0])+'-images.pdf');return done(files.length+' image(s) converted to one PDF.')}
@@ -1732,7 +1791,7 @@ async function processTool(){
     if(words<20||sents.length<2)return infoDone(words?('Not enough readable text to summarize — this PDF has only '+words+' word(s) of text. Try a longer document.'):NO_TEXT_MSG+' Then summarize the result.');
     const freq={};text.toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1});const scored=sents.map((s,i)=>({s,i,score:s.toLowerCase().split(/\s+/).reduce((a,w)=>a+(freq[w.replace(/[^a-z0-9]/g,'')]||0),0)}));const top=scored.sort((a,b)=>b.score-a.score).slice(0,Math.min(7,sents.length)).sort((a,b)=>a.i-b.i).map(x=>x.s.trim());const out='SUMMARY — '+f.name+'\nPages: '+pages.length+' · Words: '+words+'\n\n'+top.map(s=>'• '+s).join('\n');download(new Blob([out],{type:'text/plain'}),baseName(f)+'-summary.txt');$('resultBox').insertAdjacentHTML('beforeend','<div class="glass" style="padding:16px;border-radius:var(--r-md);white-space:pre-wrap">'+esc(out)+'</div>');return done('Summary ready — computed locally on this device.')}
   if(id==='compare'){if(files.length<2)throw userError('Choose 2 PDFs to compare.');const pa=await extractText(await bytes(files[0]),(i,n)=>tick(i,2*n,'Comparing PDFs')),pb=await extractText(await bytes(files[1]));if(!hasReadableText(pa)||!hasReadableText(pb))return infoDone(NO_TEXT_MSG.replace('this PDF','one of these PDFs'));const a=pa.join('\n').split('\n'),b=pb.join('\n').split('\n');const setB=new Set(b),setA=new Set(a);const onlyA=a.filter(l=>l.trim()&&!setB.has(l)),onlyB=b.filter(l=>l.trim()&&!setA.has(l));const report='COMPARE REPORT\n'+files[0].name+' vs '+files[1].name+'\n\nLines only in FIRST ('+onlyA.length+'):\n'+onlyA.join('\n')+'\n\nLines only in SECOND ('+onlyB.length+'):\n'+onlyB.join('\n');download(new Blob([report],{type:'text/plain'}),'pdfstow-compare.txt');return done('Comparison ready: '+onlyA.length+' / '+onlyB.length+' differing lines.'+(files.length>2?' (You added '+files.length+' files — the first two were compared.)':''))}
-  if(id==='pdf-to-jpg'||id==='pdf-to-png'){const isPng=id==='pdf-to-png';const blobs=await renderPages(raw,parseFloat(opt('scale'))||2,isPng?'image/png':'image/jpeg',.92,(i,n)=>tick(i,n,isPng?'Converting pages to PNG':'Converting pages to JPG'));await zipOut(blobs.map((b,i)=>({blob:b,name:baseName(f)+'-page-'+(i+1)+(isPng?'.png':'.jpg')})),baseName(f)+(isPng?'-png-images.zip':'-jpg-images.zip'));return done(blobs.length+' page image(s) created'+(blobs.length>1?' — downloaded as one ZIP file.':'.'))}
+  if(id==='pdf-to-jpg'||id==='pdf-to-png'){const isPng=id==='pdf-to-png';const blobs=await renderPages(raw,parseFloat(opt('scale'))||2,isPng?'image/png':'image/jpeg',.92,(i,n)=>tick(i,n,isPng?'Converting pages to PNG':'Converting pages to JPG'));await zipOut(blobs.map((b,i)=>({blob:b,name:baseName(f)+'-page-'+(i+1)+(isPng?'.png':'.jpg')})),baseName(f)+(isPng?'-png-images.zip':'-jpg-images.zip'));return done(blobs.length+' page image(s) created'+(blobs.length>1?' — ready below as one ZIP file.':'.'))}
   if(id==='compress'){
     const buildCopy=async(cfg,label)=>{const blobs=await renderPages(raw,cfg.s,'image/jpeg',cfg.q,(i,n)=>tick(i,n,label||'Compressing PDF'));const src=await PDFDocument.load(raw);const doc=await PDFDocument.create();for(let i=0;i<blobs.length;i++){const img=await doc.embedJpg(new Uint8Array(await blobs[i].arrayBuffer()));const sp=src.getPage(Math.min(i,src.getPageCount()-1));const page=doc.addPage([sp.getWidth(),sp.getHeight()]);page.drawImage(img,{x:0,y:0,width:page.getWidth(),height:page.getHeight()})}return doc.save()};
     const targetSel=opt('target');
@@ -1784,7 +1843,7 @@ async function processTool(){
     if(jobCancelled)throw cancelError();
     const doc=await textToPdfDoc(allText,baseName(f)+' OCR');await saveDoc(doc,baseName(f)+'-ocr.pdf');download(new Blob([allText],{type:'text/plain'}),baseName(f)+'-ocr.txt');
     const words=allText.trim()?allText.trim().split(/\s+/).length:0;
-    return done(words<10?'OCR finished, but found almost no readable text — the scan may be blank or too blurry. The results were still downloaded so you can check them.':'OCR finished for '+n+' page(s). A searchable PDF and a plain-text file were downloaded.')}
+    return done((words<10?'OCR finished, but found almost no readable text — the scan may be blank or too blurry. The results are ready below so you can check them.':'OCR finished for '+n+' of '+pdf.numPages+' page(s). A searchable PDF and a plain-text file are ready below.')+(n<pdf.numPages?' Only the first '+n+' pages were read — raise “Max pages to OCR” to read more.':''))}
   if(id==='pdf-to-word'){const pages=await extractText(raw,(i,n)=>tick(i,n,'Reading pages'));if(!hasReadableText(pages))return infoDone(NO_TEXT_MSG);download(await makeDocx(pages,baseName(f)),baseName(f)+'.docx');return done('Word file created (Beta, text-based — layout simplified).'+scannedPagesNote(pages))}
   if(id==='pdf-to-excel'){await loadLib('xlsx').catch(()=>{});const pages=await extractText(raw,(i,n)=>tick(i,n,'Reading pages'));if(!hasReadableText(pages))return infoDone(NO_TEXT_MSG);const rows=[];let maxCols=1;pages.forEach((p,pi)=>p.split('\n').forEach(l=>{const cells=l.split(/\s{2,}/).map(s=>s.trim()).filter(s=>s.length);const row=['Page '+(pi+1),...(cells.length?cells:[l.trim()])];if(row.length-1>maxCols)maxCols=row.length-1;rows.push(row)}));
     const header=['Page',...Array.from({length:maxCols},(_,i)=>'Column '+(i+1))];const full=[header,...rows.map(r=>[...r,...Array(Math.max(0,maxCols-(r.length-1))).fill('')])];
@@ -1837,7 +1896,7 @@ async function processTool(){
     }
     if(pe.pn.on){const font=await getFont('Helvetica');doc.getPages().forEach((p,i)=>{const {width:W}=p.getSize();const label=String(pe.pn.start+i);const tw=font.widthOfTextAtSize(label,10);let x=(W-tw)/2;if(pe.pn.pos==='bottom-left')x=36;if(pe.pn.pos==='bottom-right')x=W-tw-36;p.drawText(label,{x,y:24,size:10,font,color:rgb(.25,.25,.25)})})}
     const nChanges=pe.ops.length+(pe.pn.on?1:0);await saveDoc(doc,baseName(f)+'-edited.pdf');return done('Your edited PDF is ready — '+nChanges+' change'+(nChanges===1?'':'s')+' applied.'+(peFormOk?' It includes '+peFormOk+' fillable form field'+(peFormOk===1?'':'s')+'.':'')+(peFormFail?' ('+peFormFail+' form field'+(peFormFail===1?'':'s')+' could not be added.)':'')+(peLinkOk?' '+peLinkOk+' clickable link'+(peLinkOk===1?'':'s')+' added.':''))}
-  if(id==='split'){const items=[];if(opt('mode')==='pick'){if(!(pm&&pm.mode==='pick'&&pm.sel.size))throw userError('Tap at least one page in the preview above first.');const idx=[...pm.sel].sort((a,b)=>a-b);const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-picked.pdf');return done('Extracted '+idx.length+' picked page(s) as one PDF.')}if(opt('mode')==='each'){for(let i=0;i<total;i++){const d=await PDFDocument.create();const [p]=await d.copyPages(doc,[i]);d.addPage(p);items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-page-'+(i+1)+'.pdf'});tick(i+1,total,'Splitting PDF')}}else{const ranges=opt('ranges').split(',').map(s=>s.trim()).filter(Boolean);for(let r=0;r<ranges.length;r++){const idx=parseRanges(ranges[r],total);if(!idx||!idx.length)continue;const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-part-'+(r+1)+'.pdf'})}}if(!items.length)throw userError('No valid ranges — check the ranges under Advanced options (e.g. 1-3, 4-6).');await zipOut(items,baseName(f)+'-split.zip');return done('Split into '+items.length+' file(s)'+(items.length>1?' — downloaded as one ZIP file.':'.'))}
+  if(id==='split'){const items=[];if(opt('mode')==='pick'){if(!(pm&&pm.mode==='pick'&&pm.sel.size))throw userError('Tap at least one page in the preview above first.');const idx=[...pm.sel].sort((a,b)=>a-b);const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-picked.pdf');return done('Extracted '+idx.length+' picked page(s) as one PDF.')}if(opt('mode')==='each'){for(let i=0;i<total;i++){const d=await PDFDocument.create();const [p]=await d.copyPages(doc,[i]);d.addPage(p);items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-page-'+(i+1)+'.pdf'});tick(i+1,total,'Splitting PDF')}}else{const ranges=opt('ranges').split(',').map(s=>s.trim()).filter(Boolean);for(let r=0;r<ranges.length;r++){const idx=parseRanges(ranges[r],total);if(!idx||!idx.length)continue;const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));items.push({blob:new Blob([await d.save()],{type:'application/pdf'}),name:baseName(f)+'-part-'+(r+1)+'.pdf'})}}if(!items.length)throw userError('No valid ranges — check the ranges under Advanced options (e.g. 1-3, 4-6).');await zipOut(items,baseName(f)+'-split.zip');return done('Split into '+items.length+' file(s)'+(items.length>1?' — ready below as one ZIP file.':'.'))}
   if(id==='remove-pages'){const rm=new Set((pm&&pm.mode==='remove'&&pm.sel.size)?[...pm.sel]:(parseRanges(opt('pages'),total)||[]));if(!rm.size)throw userError('Tap pages in the preview above to mark them for removal — or type page numbers under Advanced options.');if(rm.size>=total)throw userError('You cannot remove every page — keep at least one.');const keep=doc.getPageIndices().filter(i=>!rm.has(i));const nd=await PDFDocument.create();(await nd.copyPages(doc,keep)).forEach(p=>nd.addPage(p));await saveDoc(nd,baseName(f)+'-trimmed.pdf');return done('Removed '+rm.size+' page(s). '+keep.length+' remain.')}
   if(id==='extract-pages'){let idx=null;if(pm&&pm.mode==='extract'&&pm.sel.size)idx=[...pm.sel].sort((a,b)=>a-b);else if(opt('pages').trim())idx=parseRanges(opt('pages'),total);if(!idx||!idx.length)throw userError('Tap at least one page in the preview above first — or type page numbers under Advanced options.');const d=await PDFDocument.create();(await d.copyPages(doc,idx)).forEach(p=>d.addPage(p));await saveDoc(d,baseName(f)+'-extract.pdf');return done('Extracted '+idx.length+' page(s) into a new PDF.')}
   if(id==='organize'){
@@ -1859,7 +1918,7 @@ async function processTool(){
     await saveDoc(doc,baseName(f)+'-cropped.pdf');return done('Cropped all pages to your selection.')}
   if(id==='repair'){await saveDoc(doc,baseName(f)+'-repaired.pdf');return done('Repaired / cleanly re-saved. Pages: '+total+'. If the original already opened fine, it may not have needed repair.')}
   if(id==='page-numbers'){const font=await doc.embedFont(StandardFonts.Helvetica);const pos=opt('position'),fmtOpt=opt('format'),first=parseInt(opt('first'))||1;doc.getPages().forEach((p,i)=>{const {width,height}=p.getSize();const num=first+i;const label=fmtOpt==='n'?String(num):fmtOpt==='Page n'?'Page '+num:num+' / '+(first+total-1);const tw=font.widthOfTextAtSize(label,10);let x=(width-tw)/2;if(pos.includes('left'))x=36;if(pos.includes('right'))x=width-tw-36;let y=24;if(pos.startsWith('top'))y=height-30;else if(pos.startsWith('middle'))y=height/2;p.drawText(label,{x,y,size:10,font,color:rgb(.25,.25,.25)})});await saveDoc(doc,baseName(f)+'-numbered.pdf');return done('Page numbers added — starting at '+first+', at the '+POS_WORDS[pos]+' of every page.')}
-  if(id==='watermark'){let font=await doc.embedFont(StandardFonts.HelveticaBold);const text=opt('text').trim();if(!text)throw userError('Type the watermark text first.');font=await fontForText(doc,text,font);/* ₹/✓ switch to wide DejaVu; ASCII stays HelveticaBold, no lazy load */const size=parseFloat(opt('size'))||42;const op=Math.min(.6,Math.max(.05,parseFloat(opt('opacity'))||.25));const pos=opt('position');const ang=pos==='center'?35:0,th=ang*Math.PI/180,cos=Math.cos(th),sin=Math.sin(th);for(const p of doc.getPages()){const {width,height}=p.getSize();let sz=size,tw=COMPLEX_SCRIPT_RE.test(text)?measureScriptText(text,sz):font.widthOfTextAtSize(text,sz);if(tw>width-48){sz=size*(width-48)/tw;tw=COMPLEX_SCRIPT_RE.test(text)?measureScriptText(text,sz):font.widthOfTextAtSize(text,sz)}let cx=width/2;if(pos.includes('left'))cx=tw/2+36;if(pos.includes('right'))cx=width-tw/2-36;let cy=height/2;if(pos.startsWith('top'))cy=height-sz*.8;if(pos.startsWith('bottom'))cy=sz*.9;const ox=tw/2,oy=sz*.35;await drawTextSmart(p,text,{x:cx-(cos*ox-sin*oy),y:cy-(sin*ox+cos*oy),size:sz,font,color:rgb(.55,.6,.7),opacity:op,rotate:degrees(ang)})}const outBytes=await doc.save();download(new Blob([outBytes],{type:'application/pdf'}),baseName(f)+'-watermarked.pdf');const prevHtml=await firstPagePreview(outBytes);return done('Watermark added at the '+POS_WORDS[pos]+' of every page.',prevHtml)}
+  if(id==='watermark'){let font=await doc.embedFont(StandardFonts.HelveticaBold);const text=opt('text').trim();if(!text)throw userError('Type the watermark text first.');font=await fontForText(doc,text,font);/* ₹/✓ switch to wide DejaVu; ASCII stays HelveticaBold, no lazy load */const size=parseFloat(opt('size'))||42;const op=Math.min(.6,Math.max(.05,parseFloat(opt('opacity'))||.25));const pos=opt('position');const ang=pos==='center'?35:0,th=ang*Math.PI/180,cos=Math.cos(th),sin=Math.sin(th);for(const p of doc.getPages()){const {width,height}=p.getSize();let sz=size,tw=needsCanvasText(text)?measureScriptText(text,sz):font.widthOfTextAtSize(text,sz);if(tw>width-48){sz=size*(width-48)/tw;tw=needsCanvasText(text)?measureScriptText(text,sz):font.widthOfTextAtSize(text,sz)}let cx=width/2;if(pos.includes('left'))cx=tw/2+36;if(pos.includes('right'))cx=width-tw/2-36;let cy=height/2;if(pos.startsWith('top'))cy=height-sz*.8;if(pos.startsWith('bottom'))cy=sz*.9;const ox=tw/2,oy=sz*.35;await drawTextSmart(p,text,{x:cx-(cos*ox-sin*oy),y:cy-(sin*ox+cos*oy),size:sz,font,color:rgb(.55,.6,.7),opacity:op,rotate:degrees(ang)})}const outBytes=await doc.save();download(new Blob([outBytes],{type:'application/pdf'}),baseName(f)+'-watermarked.pdf');const prevHtml=await firstPagePreview(outBytes);return done('Watermark added at the '+POS_WORDS[pos]+' of every page.',prevHtml)}
   if(id==='edit-pdf'||id==='annotate'){
     const text=opt('text').trim();if(!text)throw userError(id==='edit-pdf'?'Type the text you want to add first.':'Type your note text first.');
     let pi=(parseInt(opt('page'))||1)-1;let px=50,py=700,rect=null,textRot=0;
@@ -1897,7 +1956,7 @@ async function processTool(){
     if(opt('clearmeta')){doc.setTitle('');doc.setAuthor('');doc.setSubject('');doc.setKeywords([]);await saveDoc(doc,baseName(f)+'-metadata.pdf');return done('All metadata cleared and saved.')}
     doc.setTitle(opt('title'));doc.setAuthor(opt('author'));doc.setSubject(opt('subject'));const kw=opt('keywords').trim();doc.setKeywords(kw?kw.split(',').map(s=>s.trim()).filter(Boolean):[]);
     await saveDoc(doc,baseName(f)+'-metadata.pdf');return done('Metadata saved — Title: “'+(opt('title')||'—')+'”, Author: “'+(opt('author')||'—')+'”.')}
-  if(id==='protect'){if(!opt('password'))throw userError('Enter a password.');if(opt('password')!==opt('confirm'))throw userError('Passwords do not match.');if(typeof doc.encrypt!=='function')throw userError('Encryption engine unavailable in this build.');doc.encrypt({userPassword:opt('password'),ownerPassword:opt('password'),permissions:{printing:'highResolution',modifying:false,copying:false,annotating:false,fillingForms:false,contentAccessibility:true,documentAssembly:false}});await saveDoc(doc,baseName(f)+'-protected.pdf');return done('PDF encrypted with your password. Keep it safe — it cannot be recovered if forgotten.')}
+  if(id==='protect'){if(!opt('password'))throw userError('Enter a password.');if(opt('password').length<8)throw userError('Use at least 8 characters — a short password is easy to guess. Add letters and a number.');if(opt('password')!==opt('confirm'))throw userError('Passwords do not match.');if(typeof doc.encrypt!=='function')throw userError('Encryption engine unavailable in this build.');doc.encrypt({userPassword:opt('password'),ownerPassword:opt('password'),permissions:{printing:'highResolution',modifying:false,copying:false,annotating:false,fillingForms:false,contentAccessibility:true,documentAssembly:false}});await saveDoc(doc,baseName(f)+'-protected.pdf');return done('PDF encrypted with your password. Keep it safe — it cannot be recovered if forgotten.')}
   if(id==='unlock'){throw userError('Unlock is handled earlier in the pipeline.')}
   throw userError('Unknown tool.');
 }

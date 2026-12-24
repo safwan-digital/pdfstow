@@ -458,3 +458,28 @@ footer{margin-left:auto;margin-right:auto}
 /* journey fix 2026-12-24: action always reachable, result not hidden under header */
 .actionrow{position:sticky;bottom:10px;z-index:40;background:var(--glass);backdrop-filter:blur(18px);border:1px solid var(--stroke);border-radius:18px;padding:10px;box-shadow:var(--shadow)}
 .result{scroll-margin-top:90px}.thumb-move{display:flex;gap:4px;justify-content:center}
+
+/* v4.7.73 drag handles: grip-only drag, page scroll stays on thumb body */
+.draghandle{flex:none;align-self:center;display:grid;place-items:center;width:36px;min-height:44px;margin:-6px 0 -6px -6px;color:var(--muted);cursor:grab;touch-action:none;border-radius:var(--r-sm);-webkit-user-select:none;user-select:none}
+.draghandle:active{cursor:grabbing;color:var(--ink)}
+.fileitem{align-items:center}
+.fileitem.dragging{position:relative;z-index:6;box-shadow:var(--shadow);opacity:.95}
+.thumb-drag{position:absolute;top:4px;left:4px;z-index:3;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(10,18,32,.55);color:#fff;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.thumb-drag:active{cursor:grabbing}
+.thumb:focus-visible{outline:3px solid var(--ringc);outline-offset:2px}
+.fileitem.filebad{border:1px solid rgba(190,60,40,.45)}
+.fileitem.filebad .fmeta{color:#b03a2a;font-weight:700}
+/* v4.7.73 mobile file rows: name must stay readable with grip+buttons */
+.fileitem,.thumb{scroll-margin-bottom:110px}
+@media (max-width:560px){
+ .fileitem{gap:6px;padding:10px}
+ .draghandle{width:28px;margin-left:-4px}
+ .fthumb,.fthumb-ic{width:34px;height:44px}
+ .fname{min-width:0;font-size:13px}
+ .fbtns{gap:4px}
+ .fbtns .chipbtn{min-width:40px;padding:0 6px}
+}
+/* organize move row: 4 buttons must fit inside the thumb card */
+.thumb-move{display:flex;gap:3px;justify-content:center;margin-top:6px}
+.thumb-move .chipbtn{flex:1 1 0;min-width:0;min-height:40px;padding:0 2px}
+.thumb-drag{width:30px;height:30px;border-radius:8px}
