@@ -65,7 +65,7 @@ const subHeader = header
 
 /* ---- tool pages ---- */
 /* Lucide icon per tool (mirrors app.js TOOLS) for the tool-page H1 chip. */
-const ICONS = { 'scan': 'scan', 'merge': 'combine', 'split': 'scissors', 'remove-pages': 'file-x-2', 'extract-pages': 'file-output', 'organize': 'layers', 'rotate': 'rotate-cw', 'crop': 'crop', 'compress': 'minimize-2', 'repair': 'wrench', 'ocr': 'scan-text', 'images-to-pdf': 'images', 'html-to-pdf': 'globe', 'word-to-pdf': 'file-type-2', 'pdf-to-jpg': 'image', 'pdf-to-png': 'image-down', 'pdf-to-text': 'align-left', 'pdf-to-word': 'file-text', 'pdf-to-excel': 'table-2', 'pdf-to-markdown': 'file-code-2', 'pdf-editor': 'pencil', 'edit-pdf': 'pen-line', 'annotate': 'sticky-note', 'page-numbers': 'hash', 'watermark': 'stamp', 'sign-pdf': 'signature', 'redact': 'eye-off', 'protect': 'lock', 'unlock': 'lock-open', 'metadata': 'tags', 'compare': 'git-compare-arrows', 'summarize': 'sparkles' };
+const ICONS = { 'scan': 'scan', 'merge': 'combine', 'split': 'scissors', 'remove-pages': 'file-x-2', 'extract-pages': 'file-output', 'organize': 'layers', 'rotate': 'rotate-cw', 'crop': 'crop', 'compress': 'minimize-2', 'repair': 'wrench', 'ocr': 'scan-text', 'images-to-pdf': 'images', 'html-to-pdf': 'globe', 'word-to-pdf': 'file-type-2', 'pdf-to-jpg': 'image', 'pdf-to-png': 'image-down', 'pdf-to-text': 'align-left', 'pdf-to-word': 'file-text', 'pdf-to-excel': 'table-2', 'pdf-to-markdown': 'file-code-2', 'pdf-editor': 'pencil', 'edit-pdf': 'pen-line', 'annotate': 'sticky-note', 'page-numbers': 'hash', 'watermark': 'stamp', 'sign-pdf': 'signature', 'redact': 'eye-off', 'protect': 'lock', 'unlock': 'lock-open', 'metadata': 'tags', 'compare': 'git-compare-arrows', 'summarize': 'sparkles', 'form-fill': 'clipboard-list', 'qr-pdf': 'qr-code', 'pdf-to-ppt': 'presentation', 'translate-pdf': 'languages', 'pdf-a': 'archive' };
 const bySlug = Object.fromEntries(TOOLS.map(t => [t.slug, t]));
 const nameOf = slug => bySlug[slug].h1;
 let made = 0;
@@ -374,7 +374,7 @@ comparePage({
       ['<strong>Account</strong>', 'None. No sign-up for any tool.', 'Free use is offered; Premium is an account plan.'],
       ['<strong>Price</strong>', 'Free. All 32+ tools, no paid tier, no watermark.', 'Free plan with limited document processing; Premium listed at $5/month billed annually ($60/year) on their pricing page, checked December 2026.'],
       ['<strong>Free limits</strong>', 'No task or file-count limits. Very large files are limited by your device, not by a plan.', 'Free plan limits batch sizes and file sizes per task (for example, fewer files per merge or compress task); Premium removes those limits.'],
-      ['<strong>Tools</strong>', '32+ tools: merge, split, compress, edit text, OCR, sign, redact and more. Some Office conversions are text-based Beta.', 'A larger catalog, including tools PDFStow does not offer, such as PDF to PowerPoint, PDF/A and Translate.'],
+      ['<strong>Tools</strong>', '32+ tools: merge, split, compress, edit text, OCR, sign, redact and more. Some Office conversions are text-based Beta.', 'A larger catalog of tools overall.'],
       ['<strong>Editing existing text</strong>', 'Yes, free — field by field in the PDF Editor. Edits cover the old words; they do not erase them.', 'Edit PDF is included in the free plan, with free-plan file limits.'],
       ['<strong>Open source</strong>', 'Yes — the full source code is public on GitHub, so the no-upload claim can be checked.', 'No.'],
       ['<strong>Ads</strong>', 'No advertising.', 'Premium is sold as ad-free.'],
@@ -489,13 +489,13 @@ ${trustThemeScript}
 console.log('blog pages:', POSTS.length + 1);
 
 /* ---- sitemap.xml (39 URLs) ---- */
-const ORDER = ['merge-pdf', 'compress-pdf', 'jpg-to-pdf', 'pdf-to-word', 'pdf-to-jpg', 'word-to-pdf', 'split-pdf', 'pdf-to-excel', 'sign-pdf', 'ocr-pdf', 'edit-pdf', 'pdf-to-png', 'pdf-to-text', 'rotate-pdf', 'watermark-pdf', 'protect-pdf', 'unlock-pdf', 'remove-pages', 'extract-pages', 'organize-pdf', 'crop-pdf', 'page-numbers', 'annotate-pdf', 'html-to-pdf', 'pdf-editor', 'pdf-metadata', 'repair-pdf', 'compare-pdf', 'pdf-to-markdown', 'summarize-pdf', 'redact-pdf', 'scan-pdf'];
+const ORDER = ['merge-pdf', 'compress-pdf', 'jpg-to-pdf', 'pdf-to-word', 'pdf-to-jpg', 'word-to-pdf', 'split-pdf', 'pdf-to-excel', 'sign-pdf', 'ocr-pdf', 'edit-pdf', 'pdf-to-png', 'pdf-to-text', 'rotate-pdf', 'watermark-pdf', 'protect-pdf', 'unlock-pdf', 'remove-pages', 'extract-pages', 'organize-pdf', 'crop-pdf', 'page-numbers', 'annotate-pdf', 'html-to-pdf', 'pdf-editor', 'pdf-metadata', 'repair-pdf', 'compare-pdf', 'pdf-to-markdown', 'summarize-pdf', 'redact-pdf', 'scan-pdf', 'fill-pdf-form', 'add-qr-code-to-pdf', 'pdf-to-ppt', 'translate-pdf', 'pdf-to-pdfa'];
 const TOP = new Set(ORDER.slice(0, 10));
 /* Per-page lastmod: set a page's date here when its own content changes;
    pages touched by a site-wide release take that release's date. */
 const RELEASE_DATE = '2026-11-27';
-const CHANGED_DATE = '2026-12-16';
-const CHANGED = new Set(['extract-pages', 'edit-pdf', 'pdf-editor', 'pdf-to-jpg', 'watermark-pdf', 'ocr-pdf']);
+const CHANGED_DATE = '2026-12-25';
+const CHANGED = new Set(['extract-pages', 'edit-pdf', 'pdf-editor', 'pdf-to-jpg', 'watermark-pdf', 'ocr-pdf', 'fill-pdf-form', 'add-qr-code-to-pdf', 'pdf-to-ppt', 'translate-pdf', 'pdf-to-pdfa']);
 const TRUST_DATES = { about: '2026-12-25', privacy: '2026-11-27', terms: '2026-11-17', contact: '2026-11-22' };
 const urls = [{ loc: BASE + '/', pr: '1.0', cf: 'weekly', dt: RELEASE_DATE }]
   .concat(ORDER.map(s => ({ loc: `${BASE}/${s}/`, pr: TOP.has(s) ? '0.9' : '0.8', cf: 'weekly', dt: CHANGED.has(s) ? CHANGED_DATE : RELEASE_DATE })))
@@ -518,5 +518,6 @@ llms = llms.replace('- [About, Privacy and Terms](https://pdfstow.com/trust/): H
 llms = llms.replace('- [Text to PDF](https://pdfstow.com/text-to-pdf/): Turn plain text into a clean PDF.',
   '- [PDF Editor](https://pdfstow.com/pdf-editor/): Edit the words in a PDF line by line, add text, images and a signature — all in one place.');
 llms = llms.replace('https://github.com/safwan-digital/aurelia-pdf', 'https://github.com/safwan-digital/pdfstow');
+llms += '\n- [Fill PDF Form](https://pdfstow.com/fill-pdf-form/): Fill form fields, checkboxes and dropdowns inside a PDF.\n- [Add QR Code to PDF](https://pdfstow.com/add-qr-code-to-pdf/): Stamp a QR code or barcode onto PDF pages.\n- [PDF to PowerPoint](https://pdfstow.com/pdf-to-ppt/): Turn PDF pages into PowerPoint slides with editable text.\n- [Translate PDF](https://pdfstow.com/translate-pdf/): Translate PDF text Arabic, English and more, on-device.\n- [PDF to PDF/A](https://pdfstow.com/pdf-to-pdfa/): Make an archival PDF/A copy for long-term storage.\n';
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llms);
 console.log('llms.txt written');

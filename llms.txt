@@ -106,3 +106,9 @@ Key facts:
 - [Pinterest pdfstow](https://www.pinterest.com/pdfstow/)
 - [LinkedIn PDFStow](https://www.linkedin.com/company/pdfstow/)
 - [YouTube @pdfstow](https://www.youtube.com/@pdfstow)
+
+- [Fill PDF Form](https://pdfstow.com/fill-pdf-form/): Fill form fields, checkboxes and dropdowns inside a PDF.
+- [Add QR Code to PDF](https://pdfstow.com/add-qr-code-to-pdf/): Stamp a QR code or barcode onto PDF pages.
+- [PDF to PowerPoint](https://pdfstow.com/pdf-to-ppt/): Turn PDF pages into PowerPoint slides with editable text.
+- [Translate PDF](https://pdfstow.com/translate-pdf/): Translate PDF text Arabic, English and more, on-device.
+- [PDF to PDF/A](https://pdfstow.com/pdf-to-pdfa/): Make an archival PDF/A copy for long-term storage.
