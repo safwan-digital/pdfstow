@@ -692,3 +692,17 @@ footer p.footcredit{border-top:1px solid #29436E;margin-top:34px;padding-top:20p
 .sig-sw{left:-13px;bottom:-13px;cursor:nesw-resize}.sig-se{right:-13px;bottom:-13px;cursor:nwse-resize}
 .sign-scope.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
 .sign-mode.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Sign deep-test fixes 2026-12-25: compact dropzone after load, sticky bar never covers pad/preview */
+.drop.compact{padding:14px 16px}
+.drop.compact .drop-ic,.drop.compact #acceptHint{display:none}
+.drop.compact p{margin:0 0 8px}
+#sigpad,#edCanvas,.sign-chip{scroll-margin-bottom:130px;scroll-margin-top:90px}
+#toolView{padding-bottom:110px}
+
+/* Popular/all card text wrap fix 2026-12-25 (440px phone cut) */
+@media(max-width:899px){.grid,.popgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.card{min-width:0;overflow:hidden}
+.cardtxt{min-width:0;flex:1}
+.card h3{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.25}
+.card p{white-space:normal;overflow:hidden;text-overflow:clip;overflow-wrap:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.35}
