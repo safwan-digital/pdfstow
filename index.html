@@ -164,10 +164,10 @@
           <label style="font-weight:700" for="sigpad">Draw your signature</label>
           <canvas id="sigpad" width="800" height="260"></canvas>
           <div class="sigrow">
-            <span class="pm-hint">Pen color:</span>
+            <span class="pm-hint">Pen color:</span><button type="button" class="colordot" data-sigcolor="#1a365d" style="background:#1a365d" aria-label="Blue pen"></button>
             <button type="button" class="colordot sel" data-sigcolor="#111111" style="background:#111111" aria-label="Black pen"></button>
             <button type="button" class="colordot" data-sigcolor="#3b3e45" style="background:#3b3e45" aria-label="Graphite pen"></button>
-            <button type="button" class="btn secondary" onclick="clearSig()">Clear signature</button>
+            <label class="pm-hint" for="sigPenWidth">Thickness</label><input type="range" id="sigPenWidth" min="1" max="8" value="3" style="width:110px" aria-label="Pen thickness"><button type="button" class="btn secondary" onclick="clearSig()">Clear signature</button>
           </div>
           <p class="pm-hint">The checkered background means your signature is transparent — no white box on your document.</p>
         </div>
@@ -177,6 +177,10 @@
             <button type="button" class="fontpick sel" data-sigfont="'Segoe Script','Brush Script MT',cursive" style="font-family:'Segoe Script','Brush Script MT',cursive">Signature</button>
             <button type="button" class="fontpick" data-sigfont="'Snell Roundhand','Apple Chancery',cursive" style="font-family:'Snell Roundhand','Apple Chancery',cursive">Signature</button>
             <button type="button" class="fontpick" data-sigfont="'Lucida Handwriting','Comic Sans MS',cursive" style="font-family:'Lucida Handwriting',cursive">Signature</button>
+            <button type="button" class="fontpick" data-sigfont="'Bradley Hand','Segoe Print','Comic Sans MS',cursive" style="font-family:'Bradley Hand','Segoe Print',cursive">Signature</button>
+            <button type="button" class="fontpick" data-sigfont="'Zapfino','Palace Script MT','Edwardian Script ITC',cursive" style="font-family:'Zapfino','Palace Script MT',cursive">Signature</button>
+            <button type="button" class="fontpick" data-sigfont="'Vladimir Script','Kunstler Script','Brush Script MT',cursive" style="font-family:'Vladimir Script','Kunstler Script',cursive">Signature</button>
+            <button type="button" class="fontpick" data-sigfont="Georgia,'Times New Roman',serif" style="font-family:Georgia,serif;font-style:italic">Signature</button>
           </div>
           <div class="sigrow"><span class="pm-hint">Color:</span>
             <button type="button" class="colordot sel" data-sigtype-color="#111111" style="background:#111111" aria-label="Black"></button>
@@ -188,9 +192,15 @@
         <div id="sigUploadPane" class="hidden">
           <label class="btn secondary" for="sigFile">Choose a signature image</label>
           <input id="sigFile" type="file" accept="image/*" class="hidden">
-          <p class="pm-hint">A PNG with a transparent background works best. The image is used exactly as you upload it.</p>
+          <p class="pm-hint">A PNG with a transparent background works best.</p><label class="sigdate"><input type="checkbox" id="sigTransparent" checked> Make white background transparent</label>
         </div>
+        <div class="field" style="max-width:420px;margin-top:12px"><label for="sigInitials">Initials (optional)</label><input id="sigInitials" type="text" maxlength="12" placeholder="e.g. AS" autocomplete="off"><p class="pm-hint">Stamped under your signature on every signed page.</p></div>
         <label class="sigdate"><input type="checkbox" id="sigDate"> Add today's date next to the signature</label>
+        <label class="sigdate"><input type="checkbox" id="sigFlatten"> Flatten signed pages — bake the signature in (signed pages become pictures, text no longer selectable)</label>
+        <p class="pm-hint">This is a visual signature, like signing paper — not a cryptographic digital certificate. For contracts that need certified digital signing, use a certified signing service.</p>
+        <label class="sigdate"><input type="checkbox" id="sigSaveLocal"> Save my signature on this device for next time</label>
+        <p class="pm-hint" id="sigSaveHint">Off by default. Saved only in this browser on this device — never uploaded. Untick to delete it.</p>
+        <div style="margin-top:12px"><label class="btn secondary" for="sigStampFile">Add company stamp image</label><input id="sigStampFile" type="file" accept="image/*" class="hidden"> <button type="button" class="btn secondary hidden" id="sigStampRemove">Remove stamp</button><div id="sigStampPrev" style="margin-top:8px"></div><p class="pm-hint">Optional company stamp, placed under your signature on every signed page.</p></div>
       </div>
       <div class="progrow hidden" id="progWrap"><div class="progress"><div class="bar" id="progBar"></div></div><span id="progText" class="progtext"></span></div>
       <p id="status" style="color:var(--muted)" aria-live="polite"></p>
