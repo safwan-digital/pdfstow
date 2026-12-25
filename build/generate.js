@@ -29,6 +29,11 @@ const toolViewStart = findA(l => l.includes('id="toolView"'), 'toolView');
 const footerStart = findA(l => l.startsWith('<footer>'), 'footer start');
 const footerEnd = findA(l => l.trim() === '</footer>', 'footer end');
 const headTpl = idx.slice(0, headEnd + 1).join('\n');            // doctype .. </head>
+/* Same CSP meta as index.html, reused verbatim on every generated page
+   that does not inherit headTpl (trust/blog/comparison/stubs) so the
+   policy can never drift between pages. */
+const cspMeta = (headTpl.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/) || [])[0];
+if (!cspMeta) throw new Error('generate: CSP meta not found in index.html head');
 const sprite = idx.slice(bodyIdx + 1, headerStart).join('\n');  // svg sprite block
 const header = idx.slice(headerStart, headerEnd + 1).join('\n');
 const toolView = idx.slice(toolViewStart, footerStart - 1).join('\n'); // toolView .. </section> (before </main>)
@@ -145,6 +150,7 @@ function trustHead(title, desc, slug) {
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+${cspMeta}
 <title>${esc(title)}</title>
 <meta name="description" content="${escA(desc)}">
 <link rel="canonical" href="${BASE}/${slug}/">
@@ -269,6 +275,7 @@ fs.writeFileSync(path.join(ROOT, 'trust.html'), `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+${cspMeta}
 <title>Privacy — PDFStow</title>
 <meta name="description" content="This page has moved to the PDFStow Privacy page.">
 <link rel="canonical" href="${BASE}/privacy/">
@@ -288,6 +295,7 @@ fs.writeFileSync(path.join(ROOT, 'text-to-pdf', 'index.html'), `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
+${cspMeta}
 <title>PDF Editor — PDFStow</title>
 <meta name="description" content="Text to PDF has moved: PDFStow's PDF Editor now covers it — edit a PDF's words, add text, images and a signature in one place.">
 <link rel="canonical" href="${BASE}/pdf-editor/">

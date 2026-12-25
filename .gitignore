@@ -4,3 +4,9 @@ tests/
 node_modules/
 *.log
 .DS_Store
+
+# Secrets — never commit
+.env*
+*.pem
+*.key
+credentials*
