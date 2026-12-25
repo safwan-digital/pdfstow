@@ -874,7 +874,7 @@ function buildEditor(pdf,kind){
   ed={kind,pdf,count:pdf.numPages,page:0,pageW:0,pageH:0,boxes:[],marker:null,rect:null,signPos:{fx:.52,fy:.76},signW:.38,crop:{fx:.07,fy:.07,fw:.86,fh:.86}};
   const titles={'crop':'Crop — drag on the page to select what to keep','sign-pdf':'Place your signature — drag it anywhere on the page','edit-pdf':'Click on the page to place your text','annotate':'Drag a rectangle for your note','redact':'Drag rectangles to cover sensitive areas'};
   $('visualWrap').innerHTML=`<div class="pm"><div class="pm-toolbar"><strong>${titles[kind]||''}</strong><span class="pm-nav"><button type="button" class="chipbtn wide" id="edPrev" onclick="edNav(-1)">${icon('chevron-left',15)} Prev</button><span id="edPageInfo" class="pm-info"></span><button type="button" class="chipbtn wide" id="edNext" onclick="edNav(1)">Next ${icon('chevron-right',15)}</button></span></div><div class="stage" id="edStage"><canvas id="edCanvas"></canvas><div id="edOverlay"></div></div><div id="edExtra"></div></div>`;
-  if(kind==='sign-pdf'){$('edExtra').innerHTML=`<div class="field" style="margin-top:12px;max-width:340px"><label>Signature size</label><input type="range" id="signSize" min="12" max="85" value="38"></div><p class="pm-hint">Create your signature with Draw, Type or Upload (below the preview) — it appears here and can be dragged to any position, on any page. Placement assumes unrotated pages.</p>`;const ss=$('signSize');ss.disabled=!sigDrawn;ss.addEventListener('input',e=>{ed.signW=e.target.value/100;drawEdOverlay()})}
+  if(kind==='sign-pdf'){$('edExtra').innerHTML=`<div class="field" style="margin-top:12px;max-width:420px"><label>Signature size — <span id="signSizeVal">38%</span> of page width</label><div style="display:flex;align-items:center;gap:10px"><span class="pm-hint">Small</span><input type="range" id="signSize" min="8" max="90" value="38" style="flex:1" aria-label="Signature size"><span class="pm-hint">Big</span></div></div><p class="pm-hint">Create your signature with Draw, Type or Upload (below the preview) — drag it to move, drag a corner or use the size slider to scale. Keyboard: click the signature, arrow keys move, + / − resize. Placement assumes unrotated pages.</p>`;const ss=$('signSize');ss.disabled=!sigDrawn;ss.addEventListener('input',e=>{setSignW(e.target.value/100)})}
   if(kind==='redact'){$('edExtra').innerHTML='<div id="boxList" style="margin-top:10px"></div>';renderBoxList()}
   if(kind==='crop'){$('edExtra').innerHTML='<p class="pm-hint">Drag on the page to draw the area to keep — drag its edges or corners to adjust it. The same selection is applied to every page. You can also type exact trims under “Advanced options” below.</p>';['left','right','top','bottom'].forEach(k=>{const el=$('opt_'+k);if(el&&!el.dataset.cropW){el.dataset.cropW='1';el.addEventListener('input',syncCropFromOpts)}})}
   if(kind==='edit-pdf'||kind==='annotate'){$('edExtra').innerHTML='<p class="pm-hint">Page selector above and the “Page number” field under Advanced options stay in sync.</p>'}
@@ -1068,14 +1068,50 @@ async function fontForText(doc,text,helv){
     return await wideEmbedded.get(doc);
   }catch(e){if(e&&e.__user)throw e;throw userError(wideFontError(bad))}
 }
+function signHf(w){if(!sigArt||!ed||!ed.pageW||!ed.pageH)return 0;return w*(sigArt.height/Math.max(1,sigArt.width))*ed.pageW/ed.pageH}
+function clampSign(){ed.signW=Math.min(.9,Math.max(.08,ed.signW));ed.signPos.fx=Math.min(1-ed.signW,Math.max(0,ed.signPos.fx));ed.signPos.fy=Math.min(Math.max(0,1-signHf(ed.signW)),Math.max(0,ed.signPos.fy))}
+function syncSignSize(){const ss=$('signSize'),v=$('signSizeVal');if(ss)ss.value=Math.round(ed.signW*100);if(v)v.textContent=Math.round(ed.signW*100)+'%'}
+function setSignW(w){if(!ed)return;const cx=ed.signPos.fx+ed.signW/2,cy=ed.signPos.fy+signHf(ed.signW)/2;ed.signW=w;clampSign();ed.signPos.fx=cx-ed.signW/2;ed.signPos.fy=cy-signHf(ed.signW)/2;clampSign();syncSignSize();drawEdOverlay()}
 function drawEdOverlay(){
   if(!ed||ed._dragging)return;const ov=$('edOverlay');if(!ov)return;ov.innerHTML='';
-  if(ed.kind==='sign-pdf'){if(!sigDrawn||!sigArt)return;const b=document.createElement('div');b.className='sigbox';b.id='sigBox';b.style.left=(ed.signPos.fx*100)+'%';b.style.top=(ed.signPos.fy*100)+'%';b.style.width=(ed.signW*100)+'%';const img=document.createElement('img');img.src=sigArt.toDataURL('image/png');img.alt='Your signature';b.appendChild(img);ov.appendChild(b);
-    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const start=fracFromEvent(e);const off={dx:start.fx-ed.signPos.fx,dy:start.fy-ed.signPos.fy};b.setPointerCapture(e.pointerId);
-      const move=ev=>{const p=fracFromEvent(ev);ed.signPos.fx=Math.min(1-ed.signW,Math.max(0,p.fx-off.dx));ed.signPos.fy=Math.min(.98,Math.max(0,p.fy-off.dy));b.style.left=(ed.signPos.fx*100)+'%';b.style.top=(ed.signPos.fy*100)+'%'};
-      const up=()=>{b.removeEventListener('pointermove',move);b.removeEventListener('pointerup',up)};b.addEventListener('pointermove',move);b.addEventListener('pointerup',up)});return}
+  if(ed.kind==='sign-pdf'){if(!sigDrawn||!sigArt)return;clampSign();syncSignSize();const b=document.createElement('div');b.className='sigbox';b.id='sigBox';b.tabIndex=0;b.setAttribute('role','slider');b.setAttribute('aria-label','Signature — drag to move, drag a corner to resize, arrow keys move, plus and minus resize');b.style.left=(ed.signPos.fx*100)+'%';b.style.top=(ed.signPos.fy*100)+'%';b.style.width=(ed.signW*100)+'%';const img=document.createElement('img');img.src=sigArt.toDataURL('image/png');img.alt='Your signature';b.appendChild(img);ov.appendChild(b);
+    const place=()=>{b.style.left=(ed.signPos.fx*100)+'%';b.style.top=(ed.signPos.fy*100)+'%';b.style.width=(ed.signW*100)+'%';syncSignSize()};
+    b.addEventListener('pointerdown',e=>{if(e.target.closest('.sig-handle'))return;e.preventDefault();e.stopPropagation();b.focus();const start=fracFromEvent(e);const off={dx:start.fx-ed.signPos.fx,dy:start.fy-ed.signPos.fy};try{b.setPointerCapture(e.pointerId)}catch(_){}
+      const move=ev=>{const p=fracFromEvent(ev);ed.signPos.fx=p.fx-off.dx;ed.signPos.fy=p.fy-off.dy;clampSign();place()};
+      const up=()=>{b.removeEventListener('pointermove',move);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up)};b.addEventListener('pointermove',move);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});
+    ['nw','ne','sw','se'].forEach(k=>{const h=document.createElement('div');h.className='sig-handle sig-'+k;h.title='Drag to resize signature';b.appendChild(h);
+      h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.focus();const start=fracFromEvent(e);const o={fx:ed.signPos.fx,fy:ed.signPos.fy,w:ed.signW,h:signHf(ed.signW)};try{h.setPointerCapture(e.pointerId)}catch(_){}
+        const move=ev=>{const p=fracFromEvent(ev);const dx=p.fx-start.fx;let nw=k.includes('e')?o.w+dx:o.w-dx;nw=Math.min(.9,Math.max(.08,nw));const nh=signHf(nw);
+          ed.signW=nw;ed.signPos.fx=k.includes('w')?o.fx+o.w-nw:o.fx;ed.signPos.fy=k.includes('n')?o.fy+o.h-nh:o.fy;clampSign();place()};
+        const up=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)})});
+    b.addEventListener('keydown',e=>{const st=e.shiftKey?.001:.01;let used=true;
+      if(e.key==='ArrowLeft')ed.signPos.fx-=st;else if(e.key==='ArrowRight')ed.signPos.fx+=st;
+      else if(e.key==='ArrowUp')ed.signPos.fy-=st;else if(e.key==='ArrowDown')ed.signPos.fy+=st;
+      else if(e.key==='+'||e.key==='=')setSignW(ed.signW*1.05);
+      else if(e.key==='-'||e.key==='_')setSignW(ed.signW/1.05);
+      else used=false;
+      if(used){e.preventDefault();if(e.key.indexOf('Arrow')===0){clampSign();place()}}});return}
   if(ed.kind==='edit-pdf'){if(ed.marker&&ed.marker.page===ed.page){const m=document.createElement('div');m.className='marker';m.style.left=(ed.marker.fx*100)+'%';m.style.top=(ed.marker.fy*100)+'%';m.textContent=($('opt_text')?$('opt_text').value:'')||'Text';ov.appendChild(m)}return}
-  if(ed.kind==='annotate'){if(ed.rect&&ed.rect.page===ed.page)ov.appendChild(rectDiv(ed.rect,'notebox',''));return}
+  if(ed.kind==='annotate'){if(ed.rect&&ed.rect.page===ed.page){const r=ed.rect;const d=rectDiv(r,'notebox','');d.tabIndex=0;d.title='Drag to move — drag corner to resize';d.setAttribute('aria-label','Note box — drag to move, drag corner to resize, arrow keys move, plus and minus resize');ov.appendChild(d);
+    const place=()=>{d.style.left=(r.fx*100)+'%';d.style.top=(r.fy*100)+'%';d.style.width=(r.fw*100)+'%';d.style.height=(r.fh*100)+'%'};
+    const clampR=()=>{r.fw=Math.min(1,Math.max(.03,r.fw));r.fh=Math.min(1,Math.max(.02,r.fh));r.fx=Math.min(1-r.fw,Math.max(0,r.fx));r.fy=Math.min(1-r.fh,Math.max(0,r.fy))};
+    d.addEventListener('pointerdown',e=>{if(e.target.closest('.sig-handle'))return;e.preventDefault();e.stopPropagation();d.focus();const start=fracFromEvent(e);const o={fx:r.fx,fy:r.fy};try{d.setPointerCapture(e.pointerId)}catch(_){}
+      const move=ev=>{const p=fracFromEvent(ev);r.fx=o.fx+p.fx-start.fx;r.fy=o.fy+p.fy-start.fy;clampR();place()};
+      const up=()=>{d.removeEventListener('pointermove',move);d.removeEventListener('pointerup',up);d.removeEventListener('pointercancel',up)};d.addEventListener('pointermove',move);d.addEventListener('pointerup',up);d.addEventListener('pointercancel',up)});
+    ['nw','ne','sw','se'].forEach(k=>{const h=document.createElement('div');h.className='sig-handle sig-'+k;h.title='Drag to resize note';d.appendChild(h);
+      h.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();d.focus();const start=fracFromEvent(e);const o={...r};try{h.setPointerCapture(e.pointerId)}catch(_){}
+        const move=ev=>{const p=fracFromEvent(ev),dx=p.fx-start.fx,dy=p.fy-start.fy;
+          if(k.includes('e'))r.fw=o.fw+dx;else{r.fw=o.fw-dx;r.fx=o.fx+dx}
+          if(k.includes('s'))r.fh=o.fh+dy;else{r.fh=o.fh-dy;r.fy=o.fy+dy}
+          clampR();place()};
+        const up=()=>{h.removeEventListener('pointermove',move);h.removeEventListener('pointerup',up);h.removeEventListener('pointercancel',up)};h.addEventListener('pointermove',move);h.addEventListener('pointerup',up);h.addEventListener('pointercancel',up)})});
+    d.addEventListener('keydown',e=>{const st=e.shiftKey?.001:.01;let used=true;
+      if(e.key==='ArrowLeft')r.fx-=st;else if(e.key==='ArrowRight')r.fx+=st;
+      else if(e.key==='ArrowUp')r.fy-=st;else if(e.key==='ArrowDown')r.fy+=st;
+      else if(e.key==='+'||e.key==='='){r.fw*=1.05;r.fh*=1.05}
+      else if(e.key==='-'||e.key==='_'){r.fw/=1.05;r.fh/=1.05}
+      else used=false;
+      if(used){e.preventDefault();clampR();place()}})}return}
   if(ed.kind==='redact'){ed.boxes.forEach((bx,i)=>{if(bx.page!==ed.page)return;const d=rectDiv(bx,'rbox','');const x=document.createElement('button');x.type='button';x.className='rbox-x';x.innerHTML=icon('x',12);x.title='Remove this box';x.addEventListener('pointerdown',ev=>ev.stopPropagation());x.addEventListener('click',ev=>{ev.stopPropagation();ed.boxes.splice(i,1);drawEdOverlay();renderBoxList()});d.appendChild(x);ov.appendChild(d)});return}
   if(ed.kind==='crop'){const d=document.createElement('div');d.className='crop-rect';const place=()=>{d.style.left=(ed.crop.fx*100)+'%';d.style.top=(ed.crop.fy*100)+'%';d.style.width=(ed.crop.fw*100)+'%';d.style.height=(ed.crop.fh*100)+'%'};place();ov.appendChild(d);
     const MIN=.04;
@@ -1659,6 +1695,7 @@ document.addEventListener('keydown',e=>{
   if(mod)return;
   if(e.key==='Delete'||e.key==='Backspace'){if(pe.sel>=0){e.preventDefault();peDeleteSel()}return}
   if(e.key==='Escape'){if(pe.editLine>=0){pe.editLine=-1;peRenderModeBar();peDrawOverlay()}else if(pe.sel>=0){pe.sel=-1;peDrawOverlay()}else{const p=$('pePn');if(p&&!p.classList.contains('hidden')){p.classList.add('hidden');const b=$('pePnBtn');if(b)b.classList.remove('sel')}}return}
+  if((e.key==='+'||e.key==='='||e.key==='-'||e.key==='_')&&pe.sel>=0){const op=pe.ops[pe.sel];if(op&&(op.type==='image'||op.type==='stamp')){e.preventDefault();const f=(e.key==='+'||e.key==='=')?1.05:1/1.05;op.fw=Math.min(1-op.fx,Math.max(.04,op.fw*f));op.fh=op.fw*pe.pageW/(op.aspect*pe.pageH);if(op.fh>1-op.fy){op.fh=1-op.fy;op.fw=op.fh*op.aspect*pe.pageH/pe.pageW}peDrawOverlay()}return}
   if(e.key.indexOf('Arrow')===0&&pe.sel>=0){const cvs=$('peCanvas');if(!cvs)return;const st=e.shiftKey?10:1;const dx=(e.key==='ArrowRight'?st:e.key==='ArrowLeft'?-st:0)/Math.max(1,cvs.clientWidth);const dy=(e.key==='ArrowDown'?st:e.key==='ArrowUp'?-st:0)/Math.max(1,cvs.clientHeight);if(dx||dy){e.preventDefault();peNudge(dx,dy)}return}
 });
 /* Placed objects: tap selects (class-only, no redraw), drag moves at

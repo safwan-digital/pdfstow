@@ -664,3 +664,29 @@ footer p.footcredit{border-top:1px solid #29436E;margin-top:34px;padding-top:20p
 .eyebrow{text-transform:uppercase}
 .logo{gap:8px;letter-spacing:-.02em}
 @media(max-width:760px){.hero{padding-left:18px;padding-right:18px;margin-left:calc(50% - 50vw)}}
+
+/* Result/download card redesign 2026-12-25 (Safwan screenshot): full-width
+   balanced B style — was capped 680px leaving empty right side. */
+.result{max-width:none;width:100%;box-sizing:border-box}
+.result:not(:empty){margin-top:18px;padding:22px 24px;border-radius:20px;background:linear-gradient(180deg,rgba(44,115,72,.07),rgba(44,115,72,.03));border:1px solid rgba(44,115,72,.28);box-shadow:0 10px 30px rgba(26,54,93,.07)}
+[data-theme=dark] .result:not(:empty){background:linear-gradient(180deg,rgba(87,184,126,.10),rgba(87,184,126,.04));border-color:rgba(87,184,126,.32)}
+.result-head{font-size:20px;font-weight:800;letter-spacing:-.01em;margin:0 0 14px;gap:11px}
+.result-head .ic{flex:none;width:34px;height:34px;padding:7px;border-radius:50%;background:rgba(44,115,72,.14);color:var(--ok);box-sizing:border-box}
+.result-extra{margin:0 0 12px;font-size:14px;line-height:1.55}
+.dlrow{display:flex;align-items:stretch;gap:12px;width:100%;margin:0 0 10px}
+.result a.dlbtn{flex:1 1 auto;min-width:0;min-height:60px;margin:0;padding:14px 20px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:16px;font-weight:750;line-height:1.35;overflow-wrap:anywhere;word-break:break-word}
+.result a.dlbtn .ic{flex:none}
+.dlmeta{flex:none;align-self:center;padding:8px 14px;border-radius:999px;background:var(--card-solid);border:1px solid rgba(var(--acc-rgb),.35);color:var(--ink);font-size:13px;font-weight:800;white-space:nowrap}
+.result .continue{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(var(--acc-rgb),.28)}
+.result .continue .cont-label{flex:0 0 100%;margin:0 0 2px}
+.result .cont-chip{margin:0;min-height:44px;padding:9px 16px;background:var(--card-solid);border:1px solid rgba(var(--acc-rgb),.35);font-weight:650}
+.result .cont-chip:hover{border-color:var(--accent3)}
+.result .privacy-note{display:flex;align-items:center;gap:7px;margin:14px 0 0;font-size:13px}
+@media(max-width:640px){.result:not(:empty){padding:18px 16px;border-radius:18px}.result-head{font-size:18px}.dlrow{flex-direction:column;gap:8px}.result a.dlbtn{width:100%;min-height:58px;padding:13px 16px;font-size:15px}.dlmeta{align-self:flex-start}.result .cont-chip{flex:1 1 calc(50% - 4px);justify-content:center;text-align:center}}
+
+/* Signature/note corner handles 2026-12-25 */
+.sigbox:focus,.notebox:focus{outline:2px solid var(--accent3);outline-offset:2px}
+.notebox{cursor:grab;touch-action:none}
+.sig-handle{position:absolute;width:26px;height:26px;border-radius:50%;background:var(--accent);border:2.5px solid #fff;box-shadow:0 2px 8px rgba(7,13,26,.35);z-index:5;touch-action:none}
+.sig-nw{left:-13px;top:-13px;cursor:nwse-resize}.sig-ne{right:-13px;top:-13px;cursor:nesw-resize}
+.sig-sw{left:-13px;bottom:-13px;cursor:nesw-resize}.sig-se{right:-13px;bottom:-13px;cursor:nwse-resize}
