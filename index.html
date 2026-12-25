@@ -37,7 +37,7 @@
 </script>
 <link rel="manifest" href="/manifest.json">
 <script>try{if(/^https?:$/.test(location.protocol)&&/\/index\.html$/.test(location.pathname)){history.replaceState(null,'',location.pathname.replace(/\/index\.html$/,'/')+location.search+location.hash)}}catch(e){}try{localStorage.removeItem('aurelia-palette');var _t=localStorage.getItem('aurelia-theme');if(_t==='dark'||(_t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('js-anim')}catch(e){}</script>
-<link rel="stylesheet" href="/styles.css?v=85">
+<link rel="stylesheet" href="/styles.css?v=86">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -108,7 +108,7 @@
 </defs></svg>
 <header class="glass">
   <a class="logo" href="/" onclick="showHome();return false"><img class="logo-icon" src="logo-icon-sm.webp" alt="PDFStow — free PDF tools online" width="38" height="49">PDF<span>Stow</span></a>
-  <nav><a href="/#tools">Tools</a><a href="/privacy/">Privacy</a><a href="/about/">About</a></nav>
+  <nav><a href="/#tools">Tools</a><a href="/privacy/">Privacy</a><a href="/blog/">Blog</a><a href="/about/">About</a><a class="cta" href="/#popular">Start free</a></nav>
   <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ic" width="16" height="16" aria-hidden="true"><use href="#i-moon"/></svg> Dark</button>
 </header>
 <main class="wrap">
@@ -116,9 +116,18 @@
     <div class="hero">
       <p class="eyebrow">PDFSTOW.COM · FREE · NO SIGN-UP · NO UPLOADS</p>
       <h1>Every PDF tool.<br><em>Private. Free.</em></h1>
-      <div class="search glass"><input id="searchInput" type="search" placeholder="Search tools — try “compress”" aria-label="Search tools"></div>
+      <p class="sub">Pick a tool. Drop your file. Done.</p>
+      <div class="hero-drop" id="heroDrop" role="button" tabindex="0" aria-label="Choose a PDF file">
+        <b>Drop your PDF here</b>
+        <p>Your file never leaves your device.</p>
+        <span class="bigbtn">Choose PDF file</span>
+        <input id="heroFile" type="file" accept=".pdf,application/pdf" multiple class="hidden">
+        <div class="hero-choose hidden" id="heroChoose" aria-live="polite"></div>
+      </div>
+      <div class="search glass"><input id="searchInput" type="search" placeholder="Search tools" aria-label="Search tools"><button type="button" class="searchbtn" id="searchBtn">Search</button></div>
       <p id="searchMeta" class="searchmeta hidden" aria-live="polite"></p>
       <p class="trustline">Your files never leave your device.</p>
+      <div class="trustpills"><span>✓ No uploads</span><span>✓ No sign-up</span><span>✓ No limits</span><span>✓ Arabic + global</span></div>
     </div>
     <div id="tools"></div>
     <details class="seo-collapse glass home-about"><summary>About PDFStow tools</summary><div class="seo-inner"><p>PDFStow is a free set of 32+ PDF tools that runs entirely in your browser: merge, split, compress, convert, edit, sign, OCR and protect PDFs without uploading your files and without an account. Because processing happens on your device, it works the same on phone, tablet and desktop, and your documents stay private.</p><p><strong>What is PDFStow?</strong> PDFStow — spelled P-D-F-S-T-O-W, sometimes written “PDF Stow” — is this website, <a href="/">pdfstow.com</a>: free online PDF tools with no upload. People use PDFStow to <a href="/compress-pdf/">compress a PDF to 200KB</a> (or 100KB, 500KB, 1MB), <a href="/merge-pdf/">merge PDF files online free</a>, <a href="/pdf-editor/">edit a PDF without uploading</a>, convert PDF to Word or JPG, sign, redact and OCR — including Arabic, Urdu and Hindi documents, with OCR in 17 languages. Looking for an <a href="/pdfstow-vs-ilovepdf/">iLovePDF alternative</a> that never uploads your documents? That is exactly what PDFStow is built for. Is PDFStow free? Yes — every tool, no account, no watermark.</p><p><a href="/blog/">Read the PDF guides</a> ·  · <a href="/pdf-editor-without-uploading/">Edit a PDF without uploading</a></p></div></details>
@@ -209,6 +218,6 @@
   <p class="footcredit">PDFStow by <a href="https://safwan.digital" target="_blank" rel="noopener">Safwan Digital</a> · Free forever<br><a href="https://imagestow.com" target="_blank" rel="noopener">ImageStow</a> — free image tools</p>
 </footer>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-<script src="app.js?v=82" defer></script>
+<script src="app.js?v=83" defer></script>
 <script src="demo.js?v=5" defer></script>
 </body></html>

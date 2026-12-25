@@ -269,6 +269,9 @@ const SLUGS={'scan':'scan-pdf','merge':'merge-pdf','split':'split-pdf','remove-p
    URL there — the address already names the tool. On the home SPA,
    openTool mirrors that same clean /<slug>/ path (v4.6.1). */
 const PAGE_TOOL=(document.body&&document.body.dataset&&document.body.dataset.tool)||null;function clearSearch(){const si=$('searchInput');if(si)si.value='';renderTools('')}
+let activeCat='All';
+const EASY_CATS={'All':null,'Organize':['Organize','Optimize'],'Convert':['Convert to PDF','Convert from PDF'],'Edit & Sign':['Edit'],'Security & more':['Security','Compare & AI']};
+function setCat(c){activeCat=c;renderTools(($('searchInput')||{}).value||'')}
 function renderTools(filter=''){
   const q=filter.trim().toLowerCase();
   const card=t=>`<a class="card glass" href="/${SLUGS[t.id]}/" onclick="openTool('${t.id}');return false"><span class="icchip"><span class="ic-in">${icon(t.icon,22)}</span></span><span class="cardtxt"><h3>${t.name}</h3><p>${expandDesc(cardText(t))}</p></span><span class="cardarr" aria-hidden="true">${icon('chevron-right',18)}</span></a>`;
@@ -276,8 +279,10 @@ function renderTools(filter=''){
   if(!q){
     const pop=POPULAR.map(id=>TOOLS.find(t=>t.id===id)).filter(Boolean);
     const rest=TOOLS;
-    html+=`<section class="cat" id="popular"><div class="shead"><h2>Popular</h2></div><div class="grid">${pop.map(card).join('')}</div></section>`;
-    html+=`<section class="cat" id="all-tools"><div class="shead"><h2>All tools</h2><span class="count">32+</span></div><div class="grid">${rest.map(card).join('')}</div></section>`;
+    html+=`<section class="cat" id="popular"><div class="shead"><h2>Popular tools</h2><p class="hint">Tap one to start.</p></div><div class="grid popgrid">${pop.map(card).join('')}</div></section>`;
+    const tabs=Object.keys(EASY_CATS).map(c=>`<button type="button" class="tabbtn${c===activeCat?' on':''}" aria-pressed="${c===activeCat}" onclick="setCat('${c}')">${c}</button>`).join('');
+    const shown=EASY_CATS[activeCat]?rest.filter(t=>EASY_CATS[activeCat].includes(t.cat)):rest;
+    html+=`<section class="cat" id="all-tools"><div class="shead"><h2>All tools</h2><span class="count">32+</span><p class="hint">32+ free tools. No counter.</p></div><div class="tabs" role="group" aria-label="Tool categories">${tabs}</div><div class="grid">${shown.map(card).join('')}</div></section>`;
   }else{
     const list=TOOLS.filter(t=>searchMatch(t,q));
     if(list.length)html=`<section class="cat"><div class="shead"><h2>${list.length} matching tool${list.length===1?'':'s'}</h2></div><div class="grid">${list.map(card).join('')}</div></section>`;
@@ -286,6 +291,18 @@ function renderTools(filter=''){
   $('tools').innerHTML=html||`<div class="emptystate glass"><p>No tools match \u201c${esc(filter.trim())}\u201d. Try a shorter word — or browse them all.</p><button class="btn" type="button" onclick="clearSearch()">Show all tools</button></div>`;
 }
 $('searchInput').addEventListener('input',e=>renderTools(e.target.value));
+/* B-Easy hero drop: file stays in memory, user picks what to do with it. */
+(function(){const dz=$('heroDrop'),fi=$('heroFile'),ch=$('heroChoose');if(!dz||!fi||!ch)return;let pending=[];
+function offer(list){pending=[...list].filter(f=>/\.pdf$/i.test(f.name));if(!pending.length){toast('Please choose a PDF file.');return}
+ ch.innerHTML='<b>'+esc(pending[0].name)+'</b><span>What do you want to do?</span>'+POPULAR.map(id=>{const t=TOOLS.find(x=>x.id===id);return '<button type="button" class="choosebtn" data-tool="'+id+'">'+t.name+'</button>'}).join('');
+ ch.classList.remove('hidden');ch.querySelectorAll('.choosebtn').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const fs2=pending;openTool(b.dataset.tool);addFiles(fs2)}))}
+dz.addEventListener('click',e=>{if(e.target.closest('.choosebtn'))return;fi.click()});
+dz.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('.choosebtn')){e.preventDefault();fi.click()}});
+fi.addEventListener('change',()=>{offer(fi.files);fi.value=''});
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('drag')}));
+dz.addEventListener('drop',e=>offer(e.dataTransfer.files));
+const sb=$('searchBtn');if(sb)sb.addEventListener('click',()=>{const si=$('searchInput');si.focus();si.dispatchEvent(new Event('input',{bubbles:true}))});})();
 /* ===== V4.6.0: real search — results dropdown under the hero bar =====
    Matches name, card blurb, category and a synonym map; a result behaves
    exactly like its card (same /<slug>/ anchor + openTool intercept). The
