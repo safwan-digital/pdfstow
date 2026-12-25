@@ -15,10 +15,10 @@
      are bypassed entirely: the fetch handler returns without respondWith,
      so analytics traffic is never cached and never stale-served.
    Only GET requests are handled; range requests are left to the network. */
-const CACHE = 'pdfstow-v4.7.74';
+const CACHE = 'pdfstow-v4.7.75';
 const SHELL = [
   './', 'index.html',
-  'app.js?v=81', 'app.js',
+  'app.js?v=82', 'app.js',
   'styles.css?v=85', 'styles.css',
   'trust.html', 'about/', 'privacy/', 'terms/', 'contact/', 'manifest.json',
   'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png',

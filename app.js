@@ -155,7 +155,16 @@ function startErrorTracking(){
               const vals=(event.exception&&event.exception.values)||[];
               for(const v of vals){const fr=(v.stacktrace&&v.stacktrace.frames)||[];if(fr.length&&fr.every(f=>String(f.filename||f.abs_path||'').indexOf('clarity.ms')>=0))return null;}
               if(event.request){delete event.request.headers;if(event.request.url)event.request.url=event.request.url.split('?')[0];}
-              delete event.user;
+              delete event.user;delete event.extra;
+              /* Filename scrub: library errors can embed the user's file
+                 name — it must never reach Sentry. Replace every known
+                 selected-file name (and its base) in messages, and any
+                 remaining quoted document-like filename. */
+              const scrub=t=>{if(typeof t!=='string')return t;let o=t;
+                try{(typeof files!=='undefined'?files:[]).forEach(f=>{[f&&f.name,f&&f.name&&f.name.replace(/\.[^.]+$/,'')].forEach(n=>{if(n&&n.length>2)o=o.split(n).join('[file]')})})}catch(_){}
+                return o.replace(/["'\u201c][^"'\u201d\n]{1,120}\.(?:pdf|docx?|xlsx?|csv|html?|txt|md|jpe?g|png|webp)["'\u201d]/gi,'[file]')};
+              if(event.message)event.message=scrub(event.message);
+              vals.forEach(v=>{if(v.value)v.value=scrub(v.value)});
               if(event.breadcrumbs)event.breadcrumbs=event.breadcrumbs.map(b=>({timestamp:b.timestamp,type:b.type,level:b.level,category:b.category}));
             }catch(e){}
             return event;
@@ -244,7 +253,7 @@ const $=id=>document.getElementById(id);
 function toast(m){const t=$('toast');t.textContent=m;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),4200)}
 function showHome(){if(PAGE_TOOL){location.href='/';return}cleanUrl('/');$('homeView').classList.remove('hidden');$('toolView').classList.add('hidden');window.scrollTo({top:0,behavior:'smooth'})}
 function fmt(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB'}
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 const icon=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const expandDesc=d=>d.replace(/\[\[([\w-]+)\]\]/g,(m,n)=>icon(n,14));
 const pillHTML=note=>{if(!note)return '';const txt=note.split('—')[0].trim();const cls=txt.split(/\s+/).filter(Boolean).length<=3?'pill tag':'pill';return `<span class="${cls}">${txt}</span>`};
@@ -514,7 +523,7 @@ function attachFileDrag(item){
 }
 function download(blob,name,label,cls){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
   if(cls){a.className=cls;a.textContent=label||('Download '+name);$('resultBox').appendChild(a);return a}
-  a.innerHTML=icon('download',18)+' '+(label||('Download '+name));a.className='btn dlbtn';const b=document.createElement('div');b.className='dlrow';b.appendChild(a);const s=document.createElement('span');s.className='dlmeta';s.textContent=fmt(blob.size);b.appendChild(s);$('resultBox').appendChild(b);return a}
+  a.innerHTML=icon('download',18);a.appendChild(document.createTextNode(' '+(label||('Download '+name))));a.className='btn dlbtn';const b=document.createElement('div');b.className='dlrow';b.appendChild(a);const s=document.createElement('span');s.className='dlmeta';s.textContent=fmt(blob.size);b.appendChild(s);$('resultBox').appendChild(b);return a}
 /* Result panel (benchmark C): tool-specific success line, sizes, a
    "Continue to" row of related tools, and the privacy line. The download
    anchor stays the FIRST <a> in #resultBox. */
@@ -1762,13 +1771,37 @@ $('processBtn').addEventListener('click',async()=>{
    gray paper goes white and ink goes black. No “AI”, nothing uploaded. */
 function scanEnhance(data,mode){for(let i=0;i<data.length;i+=4){const lum=Math.round(.299*data[i]+.587*data[i+1]+.114*data[i+2]);if(mode==='gray'){data[i]=data[i+1]=data[i+2]=lum}else if(mode==='bw'){let v=(lum-128)*1.6+128;v=v<0?0:v>255?255:v;const o=v<150?0:255;data[i]=data[i+1]=data[i+2]=o}}return data}
 function scanEnhanceCanvas(g,w,h,mode){try{const im=g.getImageData(0,0,w,h);scanEnhance(im.data,mode);g.putImageData(im,0,0)}catch(e){}}
+/* HTML-to-PDF: parse the user's HTML in an INERT document (DOMParser
+   documents never run scripts, load subresources or fire handlers),
+   strip active/embedding elements, then read text with block breaks.
+   The old live-div innerHTML let a crafted .html run code / phone home
+   (img onerror, external src) the moment it was converted. */
+function htmlToText(html){
+  const doc=new DOMParser().parseFromString(String(html||''),'text/html');
+  doc.querySelectorAll('script,style,iframe,object,embed,link,meta,noscript,template,form,button,input,select,textarea,svg,canvas,video,audio,img').forEach(el=>el.remove());
+  const BLOCK=new Set(['ADDRESS','ARTICLE','ASIDE','BLOCKQUOTE','DD','DIV','DL','DT','FIELDSET','FIGCAPTION','FIGURE','FOOTER','H1','H2','H3','H4','H5','H6','HEADER','HR','LI','MAIN','NAV','OL','P','PRE','SECTION','TABLE','TR','UL']);
+  let out='';
+  const walk=node=>{node.childNodes.forEach(n=>{
+    if(n.nodeType===3){out+=n.textContent;return}
+    if(n.nodeType!==1)return;
+    if(n.tagName==='BR'){out+='\n';return}
+    const block=BLOCK.has(n.tagName);
+    if(block)out+='\n';
+    if(n.tagName==='LI')out+='- ';
+    walk(n);
+    if(n.tagName==='TD'||n.tagName==='TH')out+='  ';
+    if(block)out+='\n';
+  })};
+  if(doc.body)walk(doc.body);
+  return out.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
 async function saveDoc(doc,name){download(new Blob([await doc.save()],{type:'application/pdf'}),name)}
 async function zipOut(items,name){await ensureZip();if(items.length===1){download(items[0].blob,items[0].name)}else{const zip=new JSZip();items.forEach(i=>zip.file(i.name,i.blob));download(await zip.generateAsync({type:'blob'}),name)}}
 async function processTool(){
   const id=current.id, f=files[0];
   await ensureToolLibs(id);
   if(id==='merge'){const out=await PDFDocument.create();for(let fi=0;fi<files.length;fi++){let src;try{src=await PDFDocument.load(await bytes(files[fi]))}catch(e){throw userError('“'+files[fi].name+'” couldn\u2019t be read — it may be damaged or password-protected. Remove it, or try the Repair / Unlock tool first.')}try{(await out.copyPages(src,src.getPageIndices())).forEach(p=>out.addPage(p))}catch(e){throw userError('“'+files[fi].name+'” couldn\u2019t be read — it may be damaged or password-protected. Remove it, or try the Repair / Unlock tool first.')}tick(fi+1,files.length,'Merging PDFs')}await saveDoc(out,baseName(files[0])+'-merged.pdf');return done(files.length>1?'Merged '+files.length+' PDFs into one file.':'Only 1 PDF added — add more files to merge them together. Your file is ready below.')}
-  if(id==='html-to-pdf'){const html=await f.text();const div=document.createElement('div');div.innerHTML=html;const doc=await textToPdfDoc(div.innerText||div.textContent,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('HTML text converted to PDF (Beta — layout simplified).')}
+  if(id==='html-to-pdf'){const html=await f.text();const doc=await textToPdfDoc(htmlToText(html),baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('HTML text converted to PDF (Beta — layout simplified).')}
   if(id==='word-to-pdf'){await loadLib('mammoth');if(!window.mammoth)throw userError('Word library failed to load — check connection and retry.');const r=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});const doc=await textToPdfDoc(r.value,baseName(f));await saveDoc(doc,baseName(f)+'.pdf');return done('Word document converted (text-based Beta — layout simplified).')}
   if(id==='images-to-pdf'){const doc=await PDFDocument.create();const margin=parseFloat(opt('margin'))||0;const sizes={A4:[595,842],Letter:[612,792]};for(let fi=0;fi<files.length;fi++){const file=files[fi];const b=await bytes(file);const img=file.type.includes('png')||/\.png$/i.test(file.name)?await doc.embedPng(b):await doc.embedJpg(b);let pw,ph;if(opt('size')==='Fit image'){pw=img.width+margin*2;ph=img.height+margin*2}else{[pw,ph]=sizes[opt('size')]||sizes.A4}const page=doc.addPage([pw,ph]);const s=Math.min((pw-margin*2)/img.width,(ph-margin*2)/img.height);const w=img.width*s,h=img.height*s;page.drawImage(img,{x:(pw-w)/2,y:(ph-h)/2,width:w,height:h});tick(fi+1,files.length,'Building your PDF')}await saveDoc(doc,baseName(files[0])+'-images.pdf');return done(files.length+' image(s) converted to one PDF.')}
   if(id==='scan'){const doc=await PDFDocument.create();const mode=opt('enhance')||'color';const useA4=opt('size')!=='original';const A4=[595.28,841.89];
@@ -1847,7 +1880,7 @@ async function processTool(){
   if(id==='pdf-to-word'){const pages=await extractText(raw,(i,n)=>tick(i,n,'Reading pages'));if(!hasReadableText(pages))return infoDone(NO_TEXT_MSG);download(await makeDocx(pages,baseName(f)),baseName(f)+'.docx');return done('Word file created (Beta, text-based — layout simplified).'+scannedPagesNote(pages))}
   if(id==='pdf-to-excel'){await loadLib('xlsx').catch(()=>{});const pages=await extractText(raw,(i,n)=>tick(i,n,'Reading pages'));if(!hasReadableText(pages))return infoDone(NO_TEXT_MSG);const rows=[];let maxCols=1;pages.forEach((p,pi)=>p.split('\n').forEach(l=>{const cells=l.split(/\s{2,}/).map(s=>s.trim()).filter(s=>s.length);const row=['Page '+(pi+1),...(cells.length?cells:[l.trim()])];if(row.length-1>maxCols)maxCols=row.length-1;rows.push(row)}));
     const header=['Page',...Array.from({length:maxCols},(_,i)=>'Column '+(i+1))];const full=[header,...rows.map(r=>[...r,...Array(Math.max(0,maxCols-(r.length-1))).fill('')])];
-    if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(full);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Extracted');const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});download(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),baseName(f)+'.xlsx')}else{download(new Blob([full.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')],{type:'text/csv'}),baseName(f)+'.csv')}return done('Spreadsheet created (Beta — text split into rows/columns by spacing; table layout is not preserved).'+scannedPagesNote(pages))}
+    if(window.XLSX){const ws=XLSX.utils.aoa_to_sheet(full);const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Extracted');const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});download(new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),baseName(f)+'.xlsx')}else{download(new Blob([full.map(r=>r.map(c=>{let v=String(c);if(/^\s*[=+\-@]/.test(v)||/^[\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'}).join(',')).join('\n')],{type:'text/csv'}),baseName(f)+'.csv')}return done('Spreadsheet created (Beta — text split into rows/columns by spacing; table layout is not preserved).'+scannedPagesNote(pages))}
   if(id==='unlock'){
     const looksEnc=(()=>{try{const td=new TextDecoder('latin1');const head=td.decode(raw.slice(0,65536));const tail=td.decode(raw.slice(Math.max(0,raw.length-65536)));return head.includes('/Encrypt')||tail.includes('/Encrypt')}catch(e){return false}})();
     let opened=null,needsPw=false;
@@ -1961,7 +1994,7 @@ async function processTool(){
   throw userError('Unknown tool.');
 }
 async function makeDocx(pages,title){
-  const escx=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const escx=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
   const isRtl=l=>{let rc=0,lt=0;for(const ch of l){if(/[\u0590-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(ch))rc++;if(/\p{L}/u.test(ch))lt++}return rc>0&&lt>0&&rc/lt>.3};
   const paras=pages.map(p=>p.split('\n').map(l=>isRtl(l)
     ?`<w:p><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:rFonts w:cs="Arial"/><w:rtl/></w:rPr><w:t xml:space="preserve">${escx(l)}</w:t></w:r></w:p>`
