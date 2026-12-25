@@ -131,7 +131,7 @@ console.log('tool pages:', made);
 
 /* ---- trust pages ---- */
 const trustStyle = `<style>
-.trust{max-width:820px;margin:0 auto;padding:8px 20px 30px}
+.trust{display:block;max-width:820px;margin:0 auto;padding:8px 20px 30px}
 .trust section{margin:0 0 26px;padding:26px 28px;border-radius:var(--r-lg)}
 .trust h1{margin:0 0 12px;font-size:30px;letter-spacing:-.01em}
 .trust h2{margin:0 0 12px;font-size:20px}

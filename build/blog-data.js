@@ -7,6 +7,43 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'edit-pdf-without-uploading',
+  title:'How to Edit a PDF Without Uploading It',
+  desc:'Edit PDF text, add words, images and a signature free in your browser, with no upload. Real steps, plus the honest cover-versus-erase limit.',
+  date:'2026-12-25',
+  intro:'To edit a PDF without uploading it, open PDFStow PDF Editor, add your file, tap a text field to retype it or pick a tool to add text, an image or a signature, then select Save edited PDF and download the result. Editing runs inside your browser, so the document never leaves your device.',
+  sections:[
+    {h:'Why edit in the browser instead of uploading?',ps:[
+      'The PDFs people most need to edit are rarely public documents. They are contracts with a wrong date, application forms with an old phone number, invoices, medical letters and certificates. Most online editors ask for that file to be uploaded to their servers before you can change a single word.',
+      'A browser editor works the other way round: the tool comes to your device, and the file stays there. Nothing is sent, stored or shared, and there is no account to create.']},
+    {h:'Step by step: edit a PDF',ps:[
+      '1. Open PDF Editor and add your PDF. It opens as a page preview on your device; nothing is uploaded.',
+      '2. To change words already in the file, use Edit text and tap the field you want to change. Type the new wording. Each value on a form or receipt is its own field, so changing one leaves the rest of the row untouched.',
+      '3. To add something new, pick a tool above the page: Add text for new words, Add image for a picture or logo, Sign for a signature, or Mark, Shapes, Draw, Cover, Stamps, Form fields and Link for the rest.',
+      '4. Check the color and size. The editor detects each field\u2019s text color and shows it as a color code in the editing bar; keep it for a match, or pick a new one. Placed items can be dragged.',
+      '5. Select Save edited PDF, download the file, and open it once before sending. Read every changed field on the saved copy, not only on the preview.']},
+    {h:'The honest limit: edits cover, they do not erase',ps:[
+      'This is the part most editors do not say plainly. When you retype a field here, the old words are covered and the field is re-typed in the closest standard font. The old words are hidden from view, but they are still inside the file. The Cover tool works the same way: it hides, it does not remove.',
+      'For everyday fixes — a corrected date, a new address on your own form, a fixed spelling — covering is enough. For anything sensitive that another person must never recover, such as a name, an account number or a price on a shared document, do not edit or cover it. Use Redact PDF instead: redaction removes the text properly, and our redaction guide shows the safety check to run before sharing.']},
+    {h:'When the editor cannot change the words',ps:[
+      'A scanned PDF is a picture of a page, so its words are not text and cannot be tapped or retyped. You can still add text, images, highlights and a signature on top. To change the scanned words themselves, run the file through OCR PDF first to recognize the printed text, or recreate that page.',
+      'A PDF locked with a password that stops it opening must be unlocked before editing — use Unlock PDF on a file you own, then edit the unlocked copy. A rotated page is paused in the editor because edits could not be placed accurately on it; the other pages in the same file still work. Words in scripts the standard fonts cannot print can be covered but not re-typed, and the editor tells you when a field is one of those.',
+      'Whole-paragraph rewriting is also better done in the original document. This editor is at its best field by field: values, dates, names and short lines, with headings, logos and layout left exactly as they were.']},
+    {h:'Useful extras in the same workspace',ps:[
+      'Find & Replace searches every page and re-types each field containing your words; it is an exact, case-sensitive match.',
+      'Form fields places real, fillable text fields and checkboxes that anyone can complete after saving — proper form fields, not pictures. The Link tool makes any area clickable, pointing to a web address you type. Page numbers, when switched on, are stamped on every page as you save.',
+      'If you only need to write in one blank — a name, a date, a short note — the smaller Add Text tool is quicker than the full editor. And if the edited file comes out too large to email or upload to a portal, Compress PDF can aim at a target size afterward.']},
+  ],
+  faqs:[
+    {q:'How do I edit a PDF for free?',a:'Open PDF Editor, add your file, tap a field to retype it or add text, an image or a signature, then select Save edited PDF and download. It is free, with no account and no watermark.'},
+    {q:'Can I edit the existing text, not just add text on top?',a:'Yes, field by field. Tap a field and type the new wording; that field is covered and re-typed in the closest standard font, and the rest of the page is untouched.'},
+    {q:'Does editing remove the old words completely?',a:'No. Editing covers the old words — they are hidden but still inside the file. If sensitive text must be gone for good, use Redact PDF, which truly removes it.'},
+    {q:'Why can I not edit the words in my PDF?',a:'The usual reasons are that the file is a scan (a picture, so run OCR PDF first), it is password-locked (unlock a file you own first), or the page is rotated, which the editor pauses.'},
+    {q:'Can I find and replace a word on every page?',a:'Yes. Find & Replace searches all pages and re-types each field containing your exact, case-sensitive match.'},
+    {q:'Is my document uploaded for editing?',a:'No. The editor runs inside your browser on your own device. Your document never leaves it, and nothing is stored.'},
+  ],
+  related:[['pdf-editor','PDF Editor'],['edit-pdf','Add Text to a PDF'],['redact-pdf','Redact PDF'],['ocr-pdf','OCR PDF'],['blog/redact-pdf-properly','Redact a PDF properly, not just cover it']],
+},
 { slug:'convert-jpg-to-pdf',
   title:'How to Convert JPG to PDF Without Uploading',
   desc:'Convert one JPG or many JPG and PNG images into a single PDF free in your browser, with no upload. Real steps, page-size choices, and honest limits.',

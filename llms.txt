@@ -73,6 +73,7 @@ Key facts:
 ## Blog
 
 - [PDFStow Blog](https://pdfstow.com/blog/): Plain-words guides to everyday PDF tasks.
+- [How to edit a PDF without uploading it](https://pdfstow.com/blog/edit-pdf-without-uploading/): Change text fields, add words, images and a signature in your browser, with the honest cover-versus-erase limit.
 - [How to convert JPG to PDF without uploading](https://pdfstow.com/blog/convert-jpg-to-pdf/): Combine one or many JPG and PNG images into a single PDF, with page-size choices and honest quality limits.
 - [How to convert PDF to Word without uploading](https://pdfstow.com/blog/convert-pdf-to-word/): Get editable .docx text back from a PDF, with honest formatting limits and the scanned-PDF OCR fix.
 - [How to convert PDF to PNG without uploading](https://pdfstow.com/blog/convert-pdf-to-png/): Turn every page into a crisp PNG image, with quality choices and PNG vs JPG guidance.
