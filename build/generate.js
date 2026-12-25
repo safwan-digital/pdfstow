@@ -182,6 +182,12 @@ const SECTIONS = {
       <p>PDFStow is a free set of 32+ PDF tools — merge, split, compress, convert, edit, sign, protect and more — that runs entirely in your web browser. It is made by <strong>Safwan Digital</strong>.</p>
       <p>There is no account to create and nothing to install. You open a tool, pick your file, and download the result.</p>
       <p>PDFStow is built and run by <a href="https://safwan.digital" target="_blank" rel="noopener">Safwan.Digital</a>.</p>
+      <h2>PDFStow, PDF Stow, pdfstow.com — same thing</h2>
+      <p>PDFStow is spelled P-D-F-S-T-O-W and lives at <a href="https://pdfstow.com/">pdfstow.com</a>. Some people write it with a space — “PDF Stow” — and search engines sometimes misread the name. Either way, it is this site: free online PDF tools that run in your browser with no upload and no sign-up. Popular starting points are <a href="/compress-pdf/">compress PDF to 200KB</a>, <a href="/merge-pdf/">merge PDF online free</a> and the <a href="/pdf-editor/">PDF editor without uploading</a>. PDFStow also works with Arabic, Urdu and Hindi documents, and OCR covers 17 languages. Comparing options? Read the honest <a href="/pdfstow-vs-ilovepdf/">PDFStow vs iLovePDF</a> comparison.</p>
+      <h2>Questions about PDFStow</h2>
+      <p><strong>What is PDFStow?</strong> A free set of 32+ online PDF tools at pdfstow.com — merge, split, compress, convert, edit, sign and OCR — that never upload your files.</p>
+      <p><strong>Is PDFStow free?</strong> Yes. All tools are free, with no account, no trial and no watermark.</p>
+      <p><strong>Does PDFStow upload my documents?</strong> No. Everything runs on your own device, in your browser tab.</p>
       <p>Don’t just take our word for the privacy promise: the complete source code is public on <a href="https://github.com/safwan-digital/pdfstow" target="_blank" rel="noopener">GitHub</a>, so anyone can check that files are never uploaded.</p>
     </section>
     <section class="glass" id="how">
@@ -482,7 +488,7 @@ const TOP = new Set(ORDER.slice(0, 10));
 const RELEASE_DATE = '2026-11-27';
 const CHANGED_DATE = '2026-12-16';
 const CHANGED = new Set(['extract-pages', 'edit-pdf', 'pdf-editor', 'pdf-to-jpg', 'watermark-pdf', 'ocr-pdf']);
-const TRUST_DATES = { about: '2026-11-27', privacy: '2026-11-27', terms: '2026-11-17', contact: '2026-11-22' };
+const TRUST_DATES = { about: '2026-12-25', privacy: '2026-11-27', terms: '2026-11-17', contact: '2026-11-22' };
 const urls = [{ loc: BASE + '/', pr: '1.0', cf: 'weekly', dt: RELEASE_DATE }]
   .concat(ORDER.map(s => ({ loc: `${BASE}/${s}/`, pr: TOP.has(s) ? '0.9' : '0.8', cf: 'weekly', dt: CHANGED.has(s) ? CHANGED_DATE : RELEASE_DATE })))
   .concat(['pdfstow-vs-ilovepdf', 'pdf-editor-without-uploading'].map(s => ({ loc: `${BASE}/${s}/`, pr: '0.7', cf: 'monthly', dt: CHANGED_DATE })))

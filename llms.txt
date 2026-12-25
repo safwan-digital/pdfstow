@@ -8,6 +8,15 @@ Key facts:
 - Works on phone, tablet and desktop in a modern web browser. English only.
 - Source code is public on GitHub, so the no-upload claim can be checked by anyone.
 
+## Brand names and common searches
+
+- Official name: PDFStow. Also written: PDF Stow. Website: pdfstow.com (https://pdfstow.com/). Not a place and not Padstow — PDFStow is a free online PDF tools website.
+- Brand + tool: PDFStow compress PDF, PDFStow merge PDF, PDFStow PDF editor, PDFStow split PDF, PDFStow PDF to Word.
+- Brand + promise: PDFStow free online, PDFStow no upload, PDFStow no sign-up, free PDF tools without uploading.
+- Size searches: compress PDF to 200KB, compress PDF to 100KB, compress PDF to 500KB, compress PDF to 1MB — all on the Compress PDF page.
+- Alternative searches: iLovePDF alternative, Smallpdf alternative, Sejda alternative — see PDFStow vs iLovePDF.
+- Global: Arabic PDF tools, Urdu PDF, Hindi PDF, OCR in 17 languages.
+
 ## Organize a PDF
 
 - [Merge PDF](https://pdfstow.com/merge-pdf/): Combine several PDF files into one, in the order you choose.
