@@ -1,9 +1,9 @@
 # PDFStow
 
-> PDFStow is a free set of PDF tools that runs entirely in your web browser. Your files are never uploaded — every tool works on your own device. No sign-up, no install, no watermark. PDFStow is made by Safwan Digital.
+> PDFStow is a free set of 32+ PDF tools that runs entirely in your web browser. Your files are never uploaded — every tool works on your own device. No sign-up, no install, no watermark. PDFStow is made by Safwan Digital.
 
 Key facts:
-- Price: free. All tools, no paid tier.
+- Price: free. All 32+ tools, no paid tier.
 - Privacy: files are processed 100% in the browser and never leave the user's device. There is no server upload, no account, and no file storage.
 - Works on phone, tablet and desktop in a modern web browser. English only.
 - Source code is public on GitHub, so the no-upload claim can be checked by anyone.
@@ -89,7 +89,7 @@ Key facts:
 
 ## About and trust
 
-- [All PDFStow tools](https://pdfstow.com/): The home page lists all tools, with search.
+- [All PDFStow tools](https://pdfstow.com/tools/): The full list of 32+ tools.
 - [About PDFStow](https://pdfstow.com/about/): What PDFStow is and how it works. PDFStow is made by Safwan Digital (safwan.digital).
 - [Privacy](https://pdfstow.com/privacy/): Why files are never uploaded, and what hosting, library and analytics services can see.
 - [Terms](https://pdfstow.com/terms/): The simple terms of use.
@@ -98,7 +98,7 @@ Key facts:
 
 ## Optional
 
-- [PDFStow home](https://pdfstow.com/): Start page with search across all tools.
+- [PDFStow home](https://pdfstow.com/): Start page with search across all 32+ tools.
 
 ## Official profiles
 
@@ -108,6 +108,8 @@ Key facts:
 - [LinkedIn PDFStow](https://www.linkedin.com/company/pdfstow/)
 - [YouTube @pdfstow](https://www.youtube.com/@pdfstow)
 
+- [PDFStow vs Smallpdf](https://pdfstow.com/pdfstow-vs-smallpdf/): Honest comparison — uploads, free daily limits, exact-size compression.
+- [PDFStow vs Sejda](https://pdfstow.com/pdfstow-vs-sejda/): Honest comparison — uploads, free hourly limits, editing depth.
 - [Fill PDF Form](https://pdfstow.com/fill-pdf-form/): Fill form fields, checkboxes and dropdowns inside a PDF.
 - [Add QR Code to PDF](https://pdfstow.com/add-qr-code-to-pdf/): Stamp a QR code or barcode onto PDF pages.
 - [PDF to PowerPoint](https://pdfstow.com/pdf-to-ppt/): Turn PDF pages into PowerPoint slides with editable text.

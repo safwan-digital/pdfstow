@@ -62,7 +62,15 @@ module.exports = [
     {q:'Is it free to remove pages here?',a:'Yes — completely free, no account, no watermark.'},
     {q:'Does it change my original file?',a:'No. You download a new PDF without the removed pages; the original stays as it was.'},
     {q:'How do I choose the pages?',a:'Tap the thumbnails in the preview. Marked pages are removed when you run the tool.'},
-    {q:'Are my files uploaded?',a:'No. The work happens in your browser, on your own device.'}],
+    {q:'Are my files uploaded?',a:'No. The work happens in your browser, on your own device.'},
+    {q:'Can I remove blank pages from a scanned PDF?',a:'Yes. Add the PDF, tap the blank pages in the preview to mark them, then download the trimmed file. The pages that stay keep their original quality — removing pages does not re-scan or shrink them.'},
+    {q:'Does removing pages make the file smaller?',a:'Usually a little, because there are fewer pages. If the file is still too big to send or upload, run the trimmed PDF through Compress PDF next — the two tools work well together.'}],
+  mid:[
+    {h:'Take out the pages that should not be there',ps:['Most PDFs arrive with pages you do not need: a blank page from a scan, an old cover sheet, an appendix nobody asked for, the one page with details that should not be shared. Remove Pages deletes just those pages and saves the rest as a new PDF, in the original order. Your original file is never changed, so if you mark the wrong page you can simply run it again.']},
+    {h:'Tap the pages, or type the numbers',ps:['Add your PDF and tap the page thumbnails you want to delete — marked pages are shown in the preview before anything happens, so you can check your picks first. Prefer typing? Enter page numbers under Advanced options instead. One rule: at least one page must stay, so a file can never be emptied by mistake. When you are ready, select Remove pages and download the trimmed PDF.']},
+    {h:'Remove, extract or split — which one?',ps:['All three tools choose pages, but they keep different things. Remove Pages keeps the whole document minus the pages you mark. Extract Pages keeps only the pages you pick, as one new file. Split PDF breaks a document into several files, or one file per page. If the document is right except for a few pages, remove. If you only need a few pages, extract. If you need parts, split.']},
+    {h:'Honest limits: removing is not hiding',ps:['Removing a page takes that page out of the new file — it does not hide words on the pages that stay. If a kept page contains a name, number or paragraph that must truly be gone, use Redact PDF, which removes the content itself; drawing a box over text in an editor only covers it. File details such as title or author can also stay in the trimmed file — check them with the Metadata tool before sharing if that matters.']},
+    {h:'Your document stays on your device',ps:['Removing pages here runs entirely in your browser. Your document is never uploaded to a server, nothing is stored or shared, and no account is needed. That matters for the files people trim most: contracts, statements, forms and personal records. Very large files work best on a computer, where the browser has more room to work.']}],
   related:['extract-pages','organize-pdf','split-pdf','merge-pdf'] },
 
 { id:'extract-pages', slug:'extract-pages', h1:'Extract Pages',
@@ -283,7 +291,15 @@ module.exports = [
     {q:'Is PDF to PNG free here?',a:'Yes — completely free, no account, no watermark on your images.'},
     {q:'Are my documents uploaded?',a:'No. The conversion runs in your browser, on your own device.'},
     {q:'PNG or JPG — which should I choose?',a:'PNG for crisp text, logos and design work; JPG for photos and smaller file sizes.'},
-    {q:'What happens with a multi-page PDF?',a:'Each page becomes a separate PNG, in page order, delivered as a ZIP when there are several.'}],
+    {q:'What happens with a multi-page PDF?',a:'Each page becomes a separate PNG, in page order, delivered as a ZIP when there are several.'},
+    {q:'Can I convert just one page of a PDF to PNG?',a:'Yes. Run Extract Pages first to keep only the page you need, then convert that one-page PDF here — or convert the whole file and keep the one PNG you want from the ZIP.'},
+    {q:'Why is my PNG file so large?',a:'PNG keeps every edge sharp, which takes more space than JPG, and higher quality settings make bigger images. Choose a lower quality level for screen use, or use PDF to JPG when a smaller file matters more than sharp text.'}],
+  mid:[
+    {h:'When a page needs to be a picture',ps:['Some places will not take a PDF: a slide, a design file, a form that asks for an image, a chat or post where a picture shows instantly and a document does not. PDF to PNG turns each page into a crisp PNG image you can place anywhere, exactly as the page looks — same layout, same fonts, same colors.']},
+    {h:'Every page, in order',ps:['Add your PDF, choose the image quality, and select Convert. Every page becomes its own PNG, in page order; a single page downloads as one image, and several pages arrive together as one ZIP file. Higher quality means sharper text and larger files, so pick the level that matches where the image will be used — screen, slide or print.']},
+    {h:'PNG or JPG — pick by the page',ps:['PNG keeps sharp edges: text, tables, logos, line drawings and screenshots stay clean, with no fuzzy halos around letters. JPG makes smaller files but softens exactly those edges, which suits photos more than documents. Rule of thumb: if the page is mostly words or graphics, PNG; if it is mostly photographs and size matters, use PDF to JPG instead.']},
+    {h:'Honest limits: a picture is not editable text',ps:['A PNG shows the page — it does not contain the words as text, so nothing in the image can be searched, copied or edited. If you need the words themselves, use PDF to Text or PDF to Word; if the PDF is a scan and you need its text, run OCR PDF first. PNG files are also larger than JPG, so a long document at high quality can make a heavy ZIP — lower the quality or convert only the pages you need (Extract Pages first) if size matters.']},
+    {h:'Your document stays on your device',ps:['Converting here runs entirely in your browser. Your document is never uploaded to a server, nothing is stored or shared, and no account is needed. That matters for the pages people turn into images most: ID copies, certificates, invoices and signed forms. Very large files work best on a computer, where the browser has more room to work.']}],
   related:['pdf-to-jpg','jpg-to-pdf','compress-pdf','pdf-to-text'] },
 
 { id:'pdf-to-text', slug:'pdf-to-text', h1:'PDF to Text',

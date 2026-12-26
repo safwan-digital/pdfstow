@@ -319,7 +319,7 @@ const compareStyle = `<style>
 .cmp td strong{color:var(--ink)}
 .cmp .tblwrap{overflow-x:auto}
 </style>`;
-function comparePage({ slug, title, desc, h1, answer, sections, faqs, related }) {
+function comparePage({ slug, title, desc, h1, answer, sections, faqs, related, disclaimer }) {
   const faqLd = ldjson({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   const head = trustHead(title, desc, slug).replace('</head>', `${compareStyle}\n<script type="application/ld+json">\n${faqLd}\n</script>\n</head>`);
   const secs = sections.map(x => `    <section class="glass">\n      <h2>${esc(x.h)}</h2>\n${x.html}\n    </section>`).join('\n');
@@ -341,9 +341,9 @@ ${secs}
       <h2>Questions</h2>
 ${faqHtml}
     </section>
-${slug === 'pdfstow-vs-ilovepdf' ? `    <section class="glass">
+${disclaimer ? `    <section class="glass">
       <h2>Trademark disclaimer</h2>
-      <p>iLovePDF is a trademark of its respective owner. PDFStow is not affiliated with, sponsored by, or endorsed by iLovePDF. This page is an independent, factual comparison based on publicly available information checked in December 2026; plans, prices and features can change, so check the official site for the latest details. No iLovePDF logo or copied text is used on this page.</p>
+      <p>${esc(disclaimer)}</p>
     </section>
 ` : ''}    <section class="glass">
       <h2>Try the tools</h2>
@@ -380,16 +380,17 @@ comparePage({
       ['<strong>Ads</strong>', 'No advertising.', 'Premium is sold as ad-free.'],
     ]) + '\n      <p>iLovePDF details above are from their public pricing page, checked in December 2026. Plans and limits can change — check their site for the latest.</p>' },
     { h: 'When PDFStow is the better pick', html: '      <p>Choose PDFStow when the document is private — contracts, IDs, bank statements, medical forms — and you do not want it on anyone\u2019s server. Choose it when you hit a free limit elsewhere: there is no task counter, no batch cap and no account wall here. And choose it when you want proof, not promises: the source code is public, so anyone can verify that files never leave the device.</p>' },
-    { h: 'When iLovePDF is the better pick', html: '      <p>Honestly: iLovePDF has tools PDFStow does not — PDF to PowerPoint, PDF/A conversion, translation, and server-side processing that can handle very large files your device might struggle with. It is also the more established service, with desktop and mobile apps on Premium. If you need one of those tools, or your file is too big for your browser, iLovePDF is a reasonable choice — just know the file is uploaded to their servers.</p>' },
+    { h: 'When iLovePDF is the better pick', html: '      <p>Honestly: iLovePDF is the more established service, and its server-side processing can handle very large files your device might struggle with. It is also the more established service, with desktop and mobile apps on Premium. If you need one of those tools, or your file is too big for your browser, iLovePDF is a reasonable choice — just know the file is uploaded to their servers.</p>' },
     { h: 'The privacy difference, in plain words', html: '      <p>With a server-based tool, your document travels to a company\u2019s computer, is processed there, and comes back. Good companies encrypt that journey and delete files afterwards, but you are trusting their word and their security. With PDFStow there is no journey: the tool code comes to your browser, the work happens on your device, and the file never moves. For everyday documents either way works; for sensitive ones, not uploading is simply one less risk.</p>' },
   ],
   faqs: [
     { q: 'Is PDFStow really free, with no catch?', a: 'Yes. All tools are free, with no account, no trial, no watermark and no paid tier. The tools run in your browser, which is also why there are no server costs to pass on.' },
     { q: 'Does iLovePDF upload my files?', a: 'Yes — iLovePDF processes documents on its servers, so files are uploaded for processing and the result is downloaded. Their pricing page describes regional file processing and encrypted handling. PDFStow never uploads: processing happens in your browser.' },
-    { q: 'Can PDFStow replace iLovePDF for everything?', a: 'For the common jobs — merge, split, compress, convert, edit, sign, OCR — yes for most people. iLovePDF still offers some tools PDFStow does not, such as PDF to PowerPoint, PDF/A and Translate, and server processing for very large files.' },
+    { q: 'Can PDFStow replace iLovePDF for everything?', a: 'For the common jobs — merge, split, compress, convert, edit, sign, OCR — yes for most people. iLovePDF still offers server processing for very large files and a more established app ecosystem.' },
     { q: 'Which is better for private documents?', a: 'PDFStow, because the file never leaves your device. There is nothing to intercept, store or leak, and the public source code lets anyone check that claim.' },
   ],
   related: [['merge-pdf', 'Merge PDF'], ['compress-pdf', 'Compress PDF'], ['pdf-editor', 'PDF Editor'], ['ocr-pdf', 'OCR PDF'], ['pdf-editor-without-uploading', 'PDF editor without uploading']],
+  disclaimer: 'iLovePDF is a trademark of its respective owner. PDFStow is not affiliated with, sponsored by, or endorsed by iLovePDF. This page is an independent, factual comparison based on publicly available information checked in December 2026; plans, prices and features can change, so check the official site for the latest details. No iLovePDF logo or copied text is used on this page.',
 });
 comparePage({
   slug: 'pdf-editor-without-uploading',
@@ -411,7 +412,64 @@ comparePage({
   ],
   related: [['pdf-editor', 'PDF Editor'], ['edit-pdf', 'Add Text'], ['sign-pdf', 'Sign PDF'], ['redact-pdf', 'Redact PDF'], ['pdfstow-vs-ilovepdf', 'PDFStow vs iLovePDF']],
 });
-console.log('comparison pages: 2');
+
+comparePage({
+  slug: 'pdfstow-vs-smallpdf',
+  title: 'PDFStow vs Smallpdf — Honest Comparison | PDFStow',
+  desc: 'PDFStow vs Smallpdf, compared honestly: uploads, free daily limits, sign-up and exact-size compression. PDFStow runs in your browser with no counter.',
+  h1: 'PDFStow vs Smallpdf',
+  answer: 'The short answer: Smallpdf is a polished, established service, and its free plan limits how many documents you can process per day and uploads files to its servers. PDFStow runs in your browser instead — no upload, no sign-up and no daily counter, so your files never leave your device.',
+  sections: [
+    { h: 'Side by side', html: cmpTable([
+      ['', 'PDFStow', 'Smallpdf free'],
+      ['<strong>Where files are processed</strong>', 'In your browser, on your device. Files are never uploaded.', 'On Smallpdf servers — you upload the file and download the result.'],
+      ['<strong>Account</strong>', 'None. No sign-up for any tool.', 'Free use is limited; more use needs an account/paid plan.'],
+      ['<strong>Free limits</strong>', 'No daily counter and no task cap. Very large files are limited by your device, not by a plan.', 'Free plan limits documents per day.'],
+      ['<strong>Compress to an exact size</strong>', 'Target sizes built in — compress toward 100KB, 200KB, 500KB or 1MB for upload forms.', 'Quality presets rather than an exact-size target.'],
+      ['<strong>Languages</strong>', 'Arabic, Urdu and Hindi documents supported; OCR covers 17 languages.', 'Interface in many languages; document-language depth varies by tool.'],
+      ['<strong>Image tools</strong>', 'ImageStow twin site for image conversion, resizing and compression.', 'Separate image tools under the same brand family.'],
+      ['<strong>Open source</strong>', 'Yes — the full source code is public on GitHub, so the no-upload claim can be checked.', 'No.'],
+    ]) + '\n      <p>Smallpdf details above are from their public pages, checked in December 2026. Plans and limits can change — check their site for the latest.</p>' },
+    { h: 'When PDFStow is the better pick', html: '      <p>Choose PDFStow when the document is private — contracts, IDs, statements, forms — and you do not want it on anyone\u2019s server. Choose it when you hit the daily free limit elsewhere: there is no counter here. And choose it when a portal asks for a file under an exact size, such as 200KB — that target is built into Compress PDF.</p>' },
+    { h: 'When Smallpdf is the better pick', html: '      <p>Honestly: Smallpdf is stronger for polished Office conversion, AI features and team workflows, and its server processing can handle very large files your device might struggle with. If you need those, Smallpdf is a reasonable choice — just know the file is uploaded to their servers and the free plan counts your documents.</p>' },
+  ],
+  faqs: [
+    { q: 'Is PDFStow free with no daily limit?', a: 'Yes. The tools are free, with no account, no watermark and no daily counter. Very large files are limited by your device, not by a plan.' },
+    { q: 'Does Smallpdf upload my files?', a: 'Yes — Smallpdf processes documents on its servers, so files are uploaded for processing and the result is downloaded. PDFStow never uploads: processing happens in your browser.' },
+    { q: 'Is there a Smallpdf alternative with no sign-up?', a: 'PDFStow is one: merge, split, compress to an exact size, edit, sign, convert and OCR in your browser, with no account and no upload.' },
+  ],
+  related: [['compress-pdf', 'Compress PDF'], ['merge-pdf', 'Merge PDF'], ['pdf-editor', 'PDF Editor'], ['sign-pdf', 'Sign PDF'], ['pdfstow-vs-ilovepdf', 'PDFStow vs iLovePDF']],
+  disclaimer: 'Smallpdf is a trademark of its respective owner. PDFStow is not affiliated with, sponsored by, or endorsed by Smallpdf. This page is an independent, factual comparison based on publicly available information checked in December 2026; plans, prices and features can change, so check the official site for the latest details. No Smallpdf logo or copied text is used on this page.',
+});
+comparePage({
+  slug: 'pdfstow-vs-sejda',
+  title: 'PDFStow vs Sejda — Honest Comparison | PDFStow',
+  desc: 'PDFStow vs Sejda, compared honestly: uploads, free hourly limits, sign-up and exact-size compression. PDFStow runs in your browser with no counter.',
+  h1: 'PDFStow vs Sejda',
+  answer: 'The short answer: Sejda is a capable, established editor, and its free plan limits how many tasks you can run per hour and uploads files for most online tools. PDFStow runs in your browser instead — no upload, no sign-up and no hourly counter, so your files never leave your device.',
+  sections: [
+    { h: 'Side by side', html: cmpTable([
+      ['', 'PDFStow', 'Sejda free'],
+      ['<strong>Where files are processed</strong>', 'In your browser, on your device. Files are never uploaded.', 'On Sejda servers for most online tools (their desktop app works locally).'],
+      ['<strong>Account</strong>', 'None. No sign-up for any tool.', 'Free use is limited; more use needs an account/paid plan.'],
+      ['<strong>Free limits</strong>', 'No hourly counter and no task cap. Very large files are limited by your device, not by a plan.', 'Free plan limits tasks per hour.'],
+      ['<strong>Compress to an exact size</strong>', 'Target sizes built in — compress toward 100KB, 200KB, 500KB or 1MB for upload forms.', 'Quality presets rather than an exact-size target.'],
+      ['<strong>Languages</strong>', 'Arabic, Urdu and Hindi documents supported; OCR covers 17 languages.', 'Interface in many languages; document-language depth varies by tool.'],
+      ['<strong>Open source</strong>', 'Yes — the full source code is public on GitHub, so the no-upload claim can be checked.', 'No.'],
+    ]) + '\n      <p>Sejda details above are from their public pages, checked in December 2026. Plans and limits can change — check their site for the latest.</p>' },
+    { h: 'When PDFStow is the better pick', html: '      <p>Choose PDFStow when the document is private and you do not want it uploaded, when you hit the hourly free limit elsewhere, or when a form asks for a file under an exact size such as 200KB. It is also built to stay easy on a phone: big tap targets, plain words, no account wall.</p>' },
+    { h: 'When Sejda is the better pick', html: '      <p>Honestly: Sejda\u2019s editor has deeper true-editing features than PDFStow\u2019s field-by-field editor, and its desktop app processes files locally for people who prefer installed software. If you need that editing depth, Sejda is a reasonable choice — just know the online tools upload files and the free plan counts your tasks.</p>' },
+  ],
+  faqs: [
+    { q: 'Is PDFStow free with no hourly limit?', a: 'Yes. The tools are free, with no account, no watermark and no hourly counter. Very large files are limited by your device, not by a plan.' },
+    { q: 'Does Sejda upload my files?', a: 'For most online tools, yes — files are uploaded to Sejda servers for processing and the result is downloaded; their desktop app works locally. PDFStow never uploads: processing happens in your browser.' },
+    { q: 'Is there a Sejda alternative with no sign-up?', a: 'PDFStow is one: merge, split, compress to an exact size, edit, sign, convert and OCR in your browser, with no account and no upload.' },
+  ],
+  related: [['pdf-editor', 'PDF Editor'], ['compress-pdf', 'Compress PDF'], ['merge-pdf', 'Merge PDF'], ['sign-pdf', 'Sign PDF'], ['pdfstow-vs-smallpdf', 'PDFStow vs Smallpdf']],
+  disclaimer: 'Sejda is a trademark of its respective owner. PDFStow is not affiliated with, sponsored by, or endorsed by Sejda. This page is an independent, factual comparison based on publicly available information checked in December 2026; plans, prices and features can change, so check the official site for the latest details. No Sejda logo or copied text is used on this page.',
+});
+
+console.log('comparison pages: 4');
 
 
 /* ---- blog (2026-12-16): index + posts from build/blog-data.js ---- */
@@ -496,10 +554,13 @@ const TOP = new Set(ORDER.slice(0, 10));
 const RELEASE_DATE = '2026-11-27';
 const CHANGED_DATE = '2026-12-25';
 const CHANGED = new Set(['extract-pages', 'edit-pdf', 'pdf-editor', 'pdf-to-jpg', 'watermark-pdf', 'ocr-pdf', 'fill-pdf-form', 'add-qr-code-to-pdf', 'pdf-to-ppt', 'translate-pdf', 'pdf-to-pdfa']);
+const EXPANSION_DATE = '2026-12-26';
+const EXPANDED = new Set(['remove-pages', 'pdf-to-png']);
 const TRUST_DATES = { about: '2026-12-25', privacy: '2026-11-27', terms: '2026-11-17', contact: '2026-11-22' };
 const urls = [{ loc: BASE + '/', pr: '1.0', cf: 'weekly', dt: RELEASE_DATE }]
-  .concat(ORDER.map(s => ({ loc: `${BASE}/${s}/`, pr: TOP.has(s) ? '0.9' : '0.8', cf: 'weekly', dt: CHANGED.has(s) ? CHANGED_DATE : RELEASE_DATE })))
+  .concat(ORDER.map(s => ({ loc: `${BASE}/${s}/`, pr: TOP.has(s) ? '0.9' : '0.8', cf: 'weekly', dt: EXPANDED.has(s) ? EXPANSION_DATE : (CHANGED.has(s) ? CHANGED_DATE : RELEASE_DATE) })))
   .concat(['pdfstow-vs-ilovepdf', 'pdf-editor-without-uploading'].map(s => ({ loc: `${BASE}/${s}/`, pr: '0.7', cf: 'monthly', dt: CHANGED_DATE })))
+  .concat(['pdfstow-vs-smallpdf', 'pdfstow-vs-sejda'].map(s => ({ loc: `${BASE}/${s}/`, pr: '0.7', cf: 'monthly', dt: EXPANSION_DATE })))
   .concat([{ loc: BASE + '/blog/', pr: '0.6', cf: 'weekly', dt: POSTS[0].date }])
   .concat(POSTS.map(p => ({ loc: `${BASE}/blog/${p.slug}/`, pr: '0.6', cf: 'monthly', dt: p.date })))
   .concat(['about', 'privacy', 'terms', 'contact'].map(s => ({ loc: `${BASE}/${s}/`, pr: '0.3', cf: 'monthly', dt: TRUST_DATES[s] })));
@@ -518,6 +579,6 @@ llms = llms.replace('- [About, Privacy and Terms](https://pdfstow.com/trust/): H
 llms = llms.replace('- [Text to PDF](https://pdfstow.com/text-to-pdf/): Turn plain text into a clean PDF.',
   '- [PDF Editor](https://pdfstow.com/pdf-editor/): Edit the words in a PDF line by line, add text, images and a signature — all in one place.');
 llms = llms.replace('https://github.com/safwan-digital/aurelia-pdf', 'https://github.com/safwan-digital/pdfstow');
-llms += '\n- [Fill PDF Form](https://pdfstow.com/fill-pdf-form/): Fill form fields, checkboxes and dropdowns inside a PDF.\n- [Add QR Code to PDF](https://pdfstow.com/add-qr-code-to-pdf/): Stamp a QR code or barcode onto PDF pages.\n- [PDF to PowerPoint](https://pdfstow.com/pdf-to-ppt/): Turn PDF pages into PowerPoint slides with editable text.\n- [Translate PDF](https://pdfstow.com/translate-pdf/): Translate PDF text Arabic, English and more, on-device.\n- [PDF to PDF/A](https://pdfstow.com/pdf-to-pdfa/): Make an archival PDF/A copy for long-term storage.\n';
+llms += '\n- [PDFStow vs Smallpdf](https://pdfstow.com/pdfstow-vs-smallpdf/): Honest comparison — uploads, free daily limits, exact-size compression.\n- [PDFStow vs Sejda](https://pdfstow.com/pdfstow-vs-sejda/): Honest comparison — uploads, free hourly limits, editing depth.\n- [Fill PDF Form](https://pdfstow.com/fill-pdf-form/): Fill form fields, checkboxes and dropdowns inside a PDF.\n- [Add QR Code to PDF](https://pdfstow.com/add-qr-code-to-pdf/): Stamp a QR code or barcode onto PDF pages.\n- [PDF to PowerPoint](https://pdfstow.com/pdf-to-ppt/): Turn PDF pages into PowerPoint slides with editable text.\n- [Translate PDF](https://pdfstow.com/translate-pdf/): Translate PDF text Arabic, English and more, on-device.\n- [PDF to PDF/A](https://pdfstow.com/pdf-to-pdfa/): Make an archival PDF/A copy for long-term storage.\n';
 fs.writeFileSync(path.join(ROOT, 'llms.txt'), llms);
 console.log('llms.txt written');
