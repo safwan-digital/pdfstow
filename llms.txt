@@ -73,6 +73,7 @@ Key facts:
 ## Blog
 
 - [PDFStow Blog](https://pdfstow.com/blog/): Plain-words guides to everyday PDF tasks.
+- [How to compress a PDF to 500KB without uploading](https://pdfstow.com/blog/compress-pdf-to-500kb/): Honest steps for 500KB portal and email limits, and what to do if a file will not fit.
 - [How to edit a PDF without uploading it](https://pdfstow.com/blog/edit-pdf-without-uploading/): Change text fields, add words, images and a signature in your browser, with the honest cover-versus-erase limit.
 - [How to convert JPG to PDF without uploading](https://pdfstow.com/blog/convert-jpg-to-pdf/): Combine one or many JPG and PNG images into a single PDF, with page-size choices and honest quality limits.
 - [How to convert PDF to Word without uploading](https://pdfstow.com/blog/convert-pdf-to-word/): Get editable .docx text back from a PDF, with honest formatting limits and the scanned-PDF OCR fix.

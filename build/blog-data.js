@@ -7,6 +7,39 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'compress-pdf-to-500kb',
+  title:'How to Compress a PDF to 500KB Without Uploading',
+  desc:'Compress a PDF to under 500KB free in your browser, with no upload. Real steps for portal and email limits, plus what to do if it will not fit.',
+  date:'2026-12-26',
+  intro:'To compress a PDF to under 500KB, open PDFStow Compress PDF, add your file, set Target size to Under 500KB, then select Compress PDF and download the smaller copy. The tool steps quality down until the file fits, and it all runs in your browser, so the document is never uploaded.',
+  sections:[
+    {h:'Why 500KB limits show up',ps:[
+      'A 500KB ceiling is common where a file has to travel through a form rather than a person: job and exam applications, visa and ID uploads, school assignments, and support tickets that cap each attachment. The form usually checks one thing only — that the file is at or under the limit. It does not need the file to be exactly 500KB.',
+      'That is good news. Aiming under the limit, instead of at an exact size, lets the tool stop as soon as the file fits, so your pages keep as much sharpness as the limit allows.']},
+    {h:'Step by step: compress to under 500KB',ps:[
+      '1. Open Compress PDF and add your file. It is read on your device; nothing is uploaded and there is no account to create.',
+      '2. Set Target size to Under 500KB. If your form gave a different number, pick the matching preset — under 100KB, 200KB or 1MB — or type your own custom size.',
+      '3. Select Compress PDF. The tool tries step by step, lowering image quality a little each time, until the file fits under 500KB.',
+      '4. Check the before and after sizes shown on screen, then download the smaller PDF.',
+      '5. Open the downloaded copy and read a page or two before you submit it. Check small print, stamps, signatures and any photo detail the reader will need.']},
+    {h:'What changes inside the compressed file',ps:[
+      'To reach a target size, pages are rebuilt as images. Scans and photo-heavy documents usually shrink the most, because their pictures carry the weight. A short, text-only PDF may already be under 500KB, or may only shrink a little — the tool shows the result before you download, so there are no surprises.',
+      'One honest trade-off: because pages become pictures, the text in the compressed copy can no longer be selected or searched. That is fine for an upload form. Keep your original file as the copy you edit, copy text from, or send when someone needs searchable words.']},
+    {h:'If the file will not reach 500KB',ps:[
+      'Some files cannot fit under 500KB without turning unreadable — a long scan packed with photos is the usual case. When that happens, the tool says so plainly and gives you the smallest readable copy instead of pretending the target was hit. Never submit a blurry file just because it passed the size check; a rejected document costs more time than a large one.',
+      'Three real fixes, in order. First, remove pages the form does not need with Remove Pages — extra blank or duplicate pages are pure weight. Second, if only some pages are required, Extract Pages can pull just those into a smaller file. Third, re-scan paper pages at a lower resolution, around 150 to 200 DPI for normal documents, then compress again. Splitting one large document into two uploads also works when the form accepts more than one file.']},
+    {h:'Compressing private documents safely',ps:[
+      'The files that hit 500KB limits are often the private ones: passports, bank statements, certificates, medical reports. Upload-based compressors ask for that document on their servers before they shrink it.',
+      'Here the file never leaves your device, so there is nothing to store, share or leak. Compressing also does not hide anything inside the document — every word stays readable, just smaller. If a detail must be gone before sharing, use Redact PDF first, which truly removes text; the editor only covers words, and a covered detail is still inside the file. Compress after redacting, so the final size is the one you submit.']},
+  ],
+  faqs:[
+    {q:'How do I compress a PDF to under 500KB for free?',a:'Open Compress PDF, add your file, set Target size to Under 500KB, select Compress PDF, check the before and after sizes, and download. It is free, with no account and no watermark.'},
+    {q:'Will the file be exactly 500KB?',a:'No, and it does not need to be. The tool aims for at or under 500KB, which is what upload forms check, and stops as soon as the file fits so pages stay as sharp as possible.'},
+    {q:'Is my document uploaded when I compress it?',a:'No. Compression runs inside your browser on your device. The file is never sent to a server, which matters for passports, statements and certificates.'},
+    {q:'Why will my PDF not go under 500KB?',a:'Long, photo-heavy scans have a floor below which pages turn unreadable. The tool tells you plainly and gives the smallest readable copy. Remove unneeded pages, extract only the required pages, or re-scan at 150 to 200 DPI, then compress again.'},
+    {q:'Can I still copy text from the compressed PDF?',a:'No. Pages are rebuilt as images to reach the target, so text is no longer selectable or searchable. Keep your original for editing and copying; submit the compressed copy.'},
+  ],
+  related:[['compress-pdf','Compress PDF'],['remove-pages','Remove Pages'],['extract-pages','Extract Pages'],['redact-pdf','Redact PDF'],['blog/compress-pdf-to-200kb','Compress a PDF to 200KB guide']]},
 { slug:'edit-pdf-without-uploading',
   title:'How to Edit a PDF Without Uploading It',
   desc:'Edit PDF text, add words, images and a signature free in your browser, with no upload. Real steps, plus the honest cover-versus-erase limit.',
