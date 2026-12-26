@@ -197,7 +197,7 @@ function startErrorTracking(){
 })();
 /* Service worker registration (v4.3.0; moved here from the index.html
    inline init in v4.5.0 so EVERY page that loads app.js — home and
-   all 32 tool pages — registers the same root worker). Guarded to
+   all tool pages — registers the same root worker). Guarded to
    http(s) exactly like the analytics above: on file:// it stays
    silent. The absolute path '/sw.js' matters: on a tool page
    (/merge-pdf/) a relative 'sw.js' would resolve inside the folder

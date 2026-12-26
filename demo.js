@@ -80,7 +80,7 @@
     ]
   };
 
-  /* ================= Data for the other 31 tools =================
+  /* ================= Data for the other tools =================
      files: [name, meta] rows for scene 1 · mid: scene-2 renderer key
      action/verb: scene 3 · out: [name, meta] result cards for scene 4 */
   var T = {

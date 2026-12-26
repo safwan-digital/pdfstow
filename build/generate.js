@@ -185,13 +185,13 @@ const trustThemeScript = `<script>
 const SECTIONS = {
   about: `<section class="glass" id="about">
       <h1>About PDFStow</h1>
-      <p>PDFStow is a free set of 32+ PDF tools — merge, split, compress, convert, edit, sign, protect and more — that runs entirely in your web browser. It is made by <strong>Safwan Digital</strong>.</p>
+      <p>PDFStow is a free set of PDF tools — merge, split, compress, convert, edit, sign, protect and more — that runs entirely in your web browser. It is made by <strong>Safwan Digital</strong>.</p>
       <p>There is no account to create and nothing to install. You open a tool, pick your file, and download the result.</p>
       <p>PDFStow is built and run by <a href="https://safwan.digital" target="_blank" rel="noopener">Safwan.Digital</a>.</p>
       <h2>PDFStow, PDF Stow, pdfstow.com — same thing</h2>
       <p>PDFStow is spelled P-D-F-S-T-O-W and lives at <a href="https://pdfstow.com/">pdfstow.com</a>. Some people write it with a space — “PDF Stow” — and search engines sometimes misread the name. Either way, it is this site: free online PDF tools that run in your browser with no upload and no sign-up. Popular starting points are <a href="/compress-pdf/">compress PDF to 200KB</a>, <a href="/merge-pdf/">merge PDF online free</a> and the <a href="/pdf-editor/">PDF editor without uploading</a>. PDFStow also works with Arabic, Urdu and Hindi documents, and OCR covers 17 languages. Comparing options? Read the honest <a href="/pdfstow-vs-ilovepdf/">PDFStow vs iLovePDF</a> comparison.</p>
       <h2>Questions about PDFStow</h2>
-      <p><strong>What is PDFStow?</strong> A free set of 32+ online PDF tools at pdfstow.com — merge, split, compress, convert, edit, sign and OCR — that never upload your files.</p>
+      <p><strong>What is PDFStow?</strong> A free set of online PDF tools at pdfstow.com — merge, split, compress, convert, edit, sign and OCR — that never upload your files.</p>
       <p><strong>Is PDFStow free?</strong> Yes. All tools are free, with no account, no trial and no watermark.</p>
       <p><strong>Does PDFStow upload my documents?</strong> No. Everything runs on your own device, in your browser tab.</p>
       <p>Don’t just take our word for the privacy promise: the complete source code is public on <a href="https://github.com/safwan-digital/pdfstow" target="_blank" rel="noopener">GitHub</a>, so anyone can check that files are never uploaded.</p>
@@ -242,7 +242,7 @@ const SECTIONS = {
     </section>`
 };
 const TRUST_PAGES = [
-  { slug: 'about', title: 'About PDFStow — Free PDF Tools That Run in Your Browser', desc: 'PDFStow is a free set of 32+ PDF tools that runs entirely in your browser — no uploads, no account. Made by Safwan Digital. Here is how it works.', sections: ['about'] },
+  { slug: 'about', title: 'About PDFStow — Free PDF Tools That Run in Your Browser', desc: 'PDFStow is a free set of PDF tools that runs entirely in your browser — no uploads, no account. Made by Safwan Digital. Here is how it works.', sections: ['about'] },
   { slug: 'privacy', title: 'PDFStow Privacy — Your Files Never Leave Your Device', desc: 'Your files are never uploaded: every PDFStow tool runs 100% in your browser. What the hosting, library and analytics services can see, in plain words.', sections: ['privacy'] },
   { slug: 'terms', title: 'Terms of Use — PDFStow', desc: 'The simple terms for using PDFStow\u2019s free tools: free for personal and business use, only change documents you own, and keep your own copies.', sections: ['terms'] },
   { slug: 'contact', title: 'Contact — PDFStow', desc: 'Questions, feedback or a bug to report? Email PDFStow at info@pdfstow.com, reach out on Instagram at @safwan.digital, or open an issue on GitHub — the full source code is public.', sections: ['contact'] }
@@ -372,9 +372,9 @@ comparePage({
       ['', 'PDFStow', 'iLovePDF'],
       ['<strong>Where files are processed</strong>', 'In your browser, on your device. Files are never uploaded.', 'On iLovePDF servers — you upload the file and download the result.'],
       ['<strong>Account</strong>', 'None. No sign-up for any tool.', 'Free use is offered; Premium is an account plan.'],
-      ['<strong>Price</strong>', 'Free. All 32+ tools, no paid tier, no watermark.', 'Free plan with limited document processing; Premium listed at $5/month billed annually ($60/year) on their pricing page, checked December 2026.'],
+      ['<strong>Price</strong>', 'Free. All tools, no paid tier, no watermark.', 'Free plan with limited document processing; Premium listed at $5/month billed annually ($60/year) on their pricing page, checked December 2026.'],
       ['<strong>Free limits</strong>', 'No task or file-count limits. Very large files are limited by your device, not by a plan.', 'Free plan limits batch sizes and file sizes per task (for example, fewer files per merge or compress task); Premium removes those limits.'],
-      ['<strong>Tools</strong>', '32+ tools: merge, split, compress, edit text, OCR, sign, redact and more. Some Office conversions are text-based Beta.', 'A larger catalog of tools overall.'],
+      ['<strong>Tools</strong>', 'Tools: merge, split, compress, edit text, OCR, sign, redact and more. Some Office conversions are text-based Beta.', 'A larger catalog of tools overall.'],
       ['<strong>Editing existing text</strong>', 'Yes, free — field by field in the PDF Editor. Edits cover the old words; they do not erase them.', 'Edit PDF is included in the free plan, with free-plan file limits.'],
       ['<strong>Open source</strong>', 'Yes — the full source code is public on GitHub, so the no-upload claim can be checked.', 'No.'],
       ['<strong>Ads</strong>', 'No advertising.', 'Premium is sold as ad-free.'],
@@ -384,7 +384,7 @@ comparePage({
     { h: 'The privacy difference, in plain words', html: '      <p>With a server-based tool, your document travels to a company\u2019s computer, is processed there, and comes back. Good companies encrypt that journey and delete files afterwards, but you are trusting their word and their security. With PDFStow there is no journey: the tool code comes to your browser, the work happens on your device, and the file never moves. For everyday documents either way works; for sensitive ones, not uploading is simply one less risk.</p>' },
   ],
   faqs: [
-    { q: 'Is PDFStow really free, with no catch?', a: 'Yes. All 32+ tools are free, with no account, no trial, no watermark and no paid tier. The tools run in your browser, which is also why there are no server costs to pass on.' },
+    { q: 'Is PDFStow really free, with no catch?', a: 'Yes. All tools are free, with no account, no trial, no watermark and no paid tier. The tools run in your browser, which is also why there are no server costs to pass on.' },
     { q: 'Does iLovePDF upload my files?', a: 'Yes — iLovePDF processes documents on its servers, so files are uploaded for processing and the result is downloaded. Their pricing page describes regional file processing and encrypted handling. PDFStow never uploads: processing happens in your browser.' },
     { q: 'Can PDFStow replace iLovePDF for everything?', a: 'For the common jobs — merge, split, compress, convert, edit, sign, OCR — yes for most people. iLovePDF still offers some tools PDFStow does not, such as PDF to PowerPoint, PDF/A and Translate, and server processing for very large files.' },
     { q: 'Which is better for private documents?', a: 'PDFStow, because the file never leaves your device. There is nothing to intercept, store or leak, and the public source code lets anyone check that claim.' },
@@ -511,8 +511,8 @@ console.log('sitemap URLs:', urls.length);
 
 /* ---- llms.txt (draft adapted to the final structure) ---- */
 let llms = fs.readFileSync(path.join(ROOT, 'seo-drafts', 'llms.txt'), 'utf8');
-llms = llms.replace('- [All PDFStow tools](https://pdfstow.com/tools/): The full list of 32+ tools.',
-  '- [All PDFStow tools](https://pdfstow.com/): The home page lists all 32+ tools, with search.');
+llms = llms.replace('- [All PDFStow tools](https://pdfstow.com/tools/): The full list of tools.',
+  '- [All PDFStow tools](https://pdfstow.com/): The home page lists all tools, with search.');
 llms = llms.replace('- [About, Privacy and Terms](https://pdfstow.com/trust/): How PDFStow works, why files are never uploaded, and the terms of use. PDFStow is made by Safwan Digital (safwan.digital). Contact: Instagram @safwan.digital or the GitHub repo.',
   '- [About PDFStow](https://pdfstow.com/about/): What PDFStow is and how it works. PDFStow is made by Safwan Digital (safwan.digital).\n- [Privacy](https://pdfstow.com/privacy/): Why files are never uploaded, and what hosting, library and analytics services can see.\n- [Terms](https://pdfstow.com/terms/): The simple terms of use.\n- [Contact](https://pdfstow.com/contact/): Email info@pdfstow.com, Instagram @safwan.digital or the GitHub repo.');
 llms = llms.replace('- [Text to PDF](https://pdfstow.com/text-to-pdf/): Turn plain text into a clean PDF.',
