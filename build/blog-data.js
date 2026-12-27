@@ -7,6 +7,42 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'sign-pdf-without-uploading',
+  title:'How to Sign a PDF Without Uploading It',
+  desc:'Sign a PDF free in your browser with no upload: draw, type or upload your signature, place it on any page, and add the date. Honest legal limits included.',
+  date:'2026-12-27',
+  intro:'To sign a PDF without uploading it, open PDFStow Sign PDF, add your document, draw, type or upload your signature, drag it onto the right spot on any page, then select Place signature & download. Signing runs inside your browser, so the contract never leaves your device and no account is needed.',
+  sections:[
+    {h:'Why sign in the browser instead of uploading?',ps:[
+      'The PDFs people sign are rarely public. They are job offers, rental agreements, school forms, bank paperwork, consent forms and identity documents. Most online signing tools ask for that file to be uploaded to their servers before you can place a single mark on it, and some keep a copy in an account you never wanted.',
+      'A browser tool works the other way round: the tool comes to your device and the document stays there. Nothing is sent, stored or shared. That matters most for the exact files signing is used on, and it also means signing works the same on a phone, a tablet and a computer, with nothing to install.']},
+    {h:'Step by step: sign a PDF',ps:[
+      '1. Open Sign PDF and add your document. It opens as a page preview on your device; nothing is uploaded.',
+      '2. Create your signature. Draw it with a finger, mouse or stylus, type your name in a signature style, or upload a picture of your real signature.',
+      '3. Page through the preview to the page that needs signing — the last page of a contract, or a specific form page — and drag the signature onto the signature line. The signature image has a transparent background, so no white box lands on the document.',
+      '4. Tick the date option if the form asks for the date next to your name; today\\u2019s date is added beside the signature in one step.',
+      '5. Select Place signature & download, then open the saved copy before you send it. Check the signature sits on the right line, on the right page, and that nothing else on the page moved.']},
+    {h:'Draw, type or upload: which signature is best?',ps:[
+      'Drawing is the closest match to signing paper, and it looks best on a touchscreen. On a mouse it can look shaky; that is normal, and a slightly rough signature is still your signature.',
+      'Typing gives a clean, readable name in a signature style. It suits forms where the receiver mainly needs to read who signed, such as school, office and delivery paperwork.',
+      'Uploading a photo or scan of your real signature gives the most consistent result across documents. Use a clear image on a plain background, and keep that image file private — anyone who has it could place it on a document, which is one more reason signing should happen on your own device rather than on a server that stores it.']},
+    {h:'The honest limit: a signature image is not a certified digital signature',ps:[
+      'This tool stamps your signature image onto the document. That is accepted for many everyday uses, and it is how a large share of signed PDFs in inboxes actually work. But it is not the same as a certified digital signature with identity checks, a tamper-evident seal and an audit trail of who signed and when.',
+      'For regulated, high-value or disputed contracts — property, large loans, court or government filings with strict rules — check what the receiver and the rules that apply to you actually require before signing this way. If they require a certified service, use one. For everyday agreements, forms and letters, a clear signature and date, sent from your own email, is usually what is being asked for.',
+      'One more honest point: signing does not lock the document. Someone with the file could still edit other parts of it afterward. If that matters, protect the signed copy with a password before sending, and share the password through a different channel than the file itself.']},
+    {h:'Before and after you sign',ps:[
+      'Read the document first, all of it, including the pages after the signature line. Signing is agreement, and the time to find a wrong name, date or amount is before your name is on it. If a field is wrong, the PDF Editor can retype a value field by field; remember its edits cover the old words rather than erasing them, so sensitive details that must be gone for good belong in Redact PDF, which truly removes text.',
+      'If the PDF is locked with a password that stops it opening, unlock a file you own first, then sign the unlocked copy. If you also need to fill blanks — a name, an address, a checkbox — fill those in before signing, so the signed copy is the final copy. Keep an unsigned original and the signed version as separate files, named clearly, so you always know which one you sent.']},
+  ],
+  faqs:[
+    {q:'How do I sign a PDF for free?',a:'Open Sign PDF, add your document, draw, type or upload your signature, drag it onto the right page, and select Place signature & download. It is free, with no account and no watermark.'},
+    {q:'Is my document uploaded when I sign it?',a:'No. Signing runs inside your browser on your own device. Contracts and identity documents never leave it, and nothing is stored.'},
+    {q:'Can I sign on a specific page?',a:'Yes. Page through the preview and place the signature on any page, then check the saved copy before sending it.'},
+    {q:'Can I add the date next to my signature?',a:'Yes. One tick adds today\\u2019s date beside the signature when you place it.'},
+    {q:'Is this a legally binding e-signature?',a:'It stamps your signature image onto the document, which is accepted for many everyday uses. It is not a certified digital signature with identity checks and an audit trail, so for regulated or high-value contracts, check the rules that apply to you first.'},
+    {q:'Does signing lock the PDF from editing?',a:'No. Signing places your mark; it does not encrypt the file. Use Protect PDF afterward if the signed copy needs a password.'},
+  ],
+  related:[['sign-pdf','Sign PDF'],['pdf-editor','PDF Editor'],['protect-pdf','Protect PDF'],['redact-pdf','Redact PDF'],['blog/edit-pdf-without-uploading','Edit a PDF without uploading it']]},
 { slug:'compress-pdf-to-500kb',
   title:'How to Compress a PDF to 500KB Without Uploading',
   desc:'Compress a PDF to under 500KB free in your browser, with no upload. Real steps for portal and email limits, plus what to do if it will not fit.',
