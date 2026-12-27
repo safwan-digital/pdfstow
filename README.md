@@ -8,7 +8,7 @@ PDFStow is a complete PDF toolkit in the spirit of the classic online PDF suites
 
 > 🔒 **100% client-side. Your files are never uploaded — everything runs in your browser.** No login, no storage — processing happens entirely on your device. (The honest details — hosting, CDN library loads, the one-time OCR language download — are on the site's Privacy page, `/privacy/`.)
 
-## ✨ 32 working tools
+## ✨ Main tools
 
 **Organize:** Merge · Split · Remove Pages · Extract Pages · Organize/Reorder · Rotate · Crop
 **Optimize:** Compress (3 levels) · Repair · OCR (English, in-browser)
@@ -22,7 +22,7 @@ No mock tools: every card in the app runs a real operation. Honest limits are la
 
 ## 🧪 Tested with real-world files
 
-Every tool was tested against real files downloaded from public sample sources (Mozilla pdf.js test corpus, W3C, Wikimedia, Picsum, calibre demo, Tesseract sample) — **31/31 passed**. Full per-tool table, sources and known limits: [`TEST-REPORT.md`](TEST-REPORT.md).
+Every tool was tested against real files downloaded from public sample sources (Mozilla pdf.js test corpus, W3C, Wikimedia, Picsum, calibre demo, Tesseract sample). Full per-tool table, sources and known limits: [`TEST-REPORT.md`](TEST-REPORT.md).
 
 **Publish checklist:** do not publish unless `node --check app.js` passes and the headless suites (ui-test 20/20, v3-checks 18/18, qc-v41, qc-v412, qc-v42) are all green on the exact files being pushed.
 
