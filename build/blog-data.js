@@ -7,6 +7,39 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'ocr-scanned-pdf-to-text',
+  title:'How to OCR a Scanned PDF to Text Without Uploading',
+  desc:'Turn a scanned PDF into searchable text free in your browser, with no upload. Pick the language, test a few pages first, and get searchable PDF plus text.',
+  date:'2026-12-28',
+  intro:'To OCR a scanned PDF to text without uploading it, open PDFStow OCR PDF, add your scan, pick the document language, set how many pages to read, then select OCR and download the searchable PDF and the plain-text file. Recognition runs in your browser, so the scan never leaves your device.',
+  sections:[
+    {h:'Why a scanned PDF has no text to copy',ps:[
+      'A scanned page is a photograph inside a PDF. You can read it, but your computer cannot: searching finds nothing, copying gives you nothing, and a screen reader has no words to speak. That is why tools that pull text out of a normal PDF return an empty file, or a plain message that the pages look scanned.',
+      'OCR, short for optical character recognition, reads the printed words in that photograph and turns them back into real text. Once that is done, the document can be searched, copied, quoted and converted like any other file.']},
+    {h:'Step by step: OCR a scanned PDF',ps:[
+      '1. Open OCR PDF and add your scanned PDF. It is read on your device; nothing is uploaded and no account is needed.',
+      '2. Pick the document language. Seventeen are supported, including English, Arabic, Urdu, Hindi, Malayalam, Tamil, Bengali, Chinese, Japanese, Korean, Russian, Hebrew, Thai, Spanish, French, German and Turkish. The first use of a language downloads its data once, about 1 to 20 MB depending on the language, then keeps it cached on your device.',
+      '3. Set Max pages to OCR. Five pages is a good first test, and it is the default. If those pages come out clean, run the document again with a higher number to read the rest.',
+      '4. Select OCR and wait for the page-by-page progress. A long or very large scan takes longer, and a computer handles it better than a phone.',
+      '5. Download both results: a searchable PDF you can search and copy from, and a plain-text file with the recognized words, ready to paste into an email or document. Open the text file and check names, numbers and dates before you rely on them.']},
+    {h:'How to get a cleaner result',ps:[
+      'Scan quality decides most of the result. Clear, straight, printed pages read best. Blurry photos, skewed pages, shadows across the words and very small print all lower accuracy, and handwriting is not recognized at all. If a page reads badly, a fresh scan in good light, flat over the page, usually fixes more than any setting.',
+      'Pick the right language before you start. Reading an Arabic or Hindi document with the English setting gives poor text, not because the scan is bad but because the tool is looking for the wrong letters. Mixed-language documents are best read in the language most of the page uses, then checked by eye.']},
+    {h:'The honest limits of OCR',ps:[
+      'OCR is best effort, not a perfect copy. Similar letters and digits can be mixed up, tables and columns lose their layout in the text file, and stamps, logos and signatures are not turned into words. Treat the result as a draft you check, especially for amounts, account numbers, dates and names.',
+      'The searchable PDF is built from the recognized text, so it will not look exactly like the original scan. Keep the original scan as your record copy, and use the OCR results for searching, copying and quoting. OCR also hides nothing: every word it finds becomes easier to search and share, so if a detail must be gone before sending, use Redact PDF on the scan first, which truly removes text; the editor only covers words, and a covered detail can still be inside the file.']},
+    {h:'What to do with the text afterward',ps:[
+      'Once the words are back, the other tools open up. PDF to Text pulls text from PDFs that already have it, PDF to Word turns recognized text into an editable document, and Summarize PDF picks out the key sentences of a long report. If the scan is too big to send, Compress PDF can shrink it after OCR, so you keep the searchable copy and send the smaller one.']},
+  ],
+  faqs:[
+    {q:'How do I turn a scanned PDF into text for free?',a:'Open OCR PDF, add your scan, pick the document language, set how many pages to read, and select OCR. You get a searchable PDF and a plain-text file, free, with no account and no watermark.'},
+    {q:'Is my scanned document uploaded?',a:'No. OCR runs inside your browser on your own device. The scan never leaves it, which matters for IDs, letters, medical forms and contracts. Only the language data is downloaded once and cached.'},
+    {q:'Which languages does OCR support?',a:'17 languages: English, Arabic, Urdu, Hindi, Malayalam, Tamil, Bengali, Chinese, Japanese, Korean, Russian, Hebrew, Thai, Spanish, French, German and Turkish. Pick the document language before running.'},
+    {q:'Why did OCR find little or no text?',a:'The pages may be blank, very blurry, handwritten, or set to the wrong language. OCR reads printed text, so try a clearer, straighter scan and check the language setting.'},
+    {q:'Can OCR read handwriting?',a:'No. It reads printed text. Handwritten notes, signatures and stamps are not turned into words, so check the result by eye where they matter.'},
+    {q:'Why read only 5 pages first?',a:'Five pages is a quick quality test. If the text comes out clean, raise Max pages to OCR and run the full document; if it does not, fix the scan or language first instead of waiting on every page.'},
+  ],
+  related:[['ocr-pdf','OCR PDF'],['pdf-to-text','PDF to Text'],['pdf-to-word','PDF to Word'],['compress-pdf','Compress PDF'],['blog/convert-pdf-to-word','Convert a PDF to Word guide']]},
 { slug:'sign-pdf-without-uploading',
   title:'How to Sign a PDF Without Uploading It',
   desc:'Sign a PDF free in your browser with no upload: draw, type or upload your signature, place it on any page, and add the date. Honest legal limits included.',
