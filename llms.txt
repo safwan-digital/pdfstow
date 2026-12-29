@@ -73,6 +73,7 @@ Key facts:
 ## Blog
 
 - [PDFStow Blog](https://pdfstow.com/blog/): Plain-words guides to everyday PDF tasks.
+- [How to password-protect a PDF without uploading it](https://pdfstow.com/blog/password-protect-pdf-without-uploading/): Lock a PDF with a password in your browser, choose a strong one, and share it safely, with honest limits.
 - [How to OCR a scanned PDF to text without uploading](https://pdfstow.com/blog/ocr-scanned-pdf-to-text/): Make a scanned PDF searchable in 17 languages in your browser, with honest accuracy limits.
 - [How to sign a PDF without uploading it](https://pdfstow.com/blog/sign-pdf-without-uploading/): Draw, type or upload a signature and place it on any page in your browser, with the honest legal limit.
 - [How to compress a PDF to 500KB without uploading](https://pdfstow.com/blog/compress-pdf-to-500kb/): Honest steps for 500KB portal and email limits, and what to do if a file will not fit.

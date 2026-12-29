@@ -7,6 +7,41 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'password-protect-pdf-without-uploading',
+  title:'How to Password-Protect a PDF Without Uploading It',
+  desc:'Lock a PDF with a password free in your browser, with no upload. Choose a strong password, encrypt the file on your device, and share the password safely.',
+  date:'2026-12-29',
+  intro:'To password-protect a PDF without uploading it, open PDFStow Protect PDF, add your file, type a password of at least 8 characters, confirm it, then select Protect PDF and download the encrypted copy. Encryption runs in your browser, so the document never leaves your device.',
+  sections:[
+    {h:'When a password is the right protection',ps:[
+      'A password fits the moment a private document has to travel: a payslip, a bank statement, a signed agreement, an ID copy, or a report sent by email or chat. Anyone who gets the file still needs the password to open it, so a forwarded message or a wrong attachment does not hand over the contents at once.',
+      'It is not a cure for everything inside the file. A password controls who can open the document; it does not remove a name, number or address from the pages. If a detail must be gone even for the person who opens it, redact it first, then protect the cleaned copy.']},
+    {h:'Step by step: protect a PDF with a password',ps:[
+      '1. Open Protect PDF and add your file. You can add more than one PDF if they all need the same password. The files are read on your device; nothing is uploaded and no account is needed.',
+      '2. Type your password in the Password field. It must be at least 8 characters, and the checklist under the field shows what makes it stronger: length, a number, an uppercase letter and a lowercase letter.',
+      '3. Type the same password in Confirm password. The page tells you plainly when the two entries match, so a typing mistake is caught before the file is locked.',
+      '4. Select Protect PDF and wait for the encryption to finish. Your original file is not changed; a new copy is made.',
+      '5. Download the protected copy, whose name ends in -protected.pdf. Open it once yourself and enter the password, to prove the lock works before you send it to anyone.']},
+    {h:'Choosing a password that holds up',ps:[
+      'Length beats cleverness. A short password with symbols is easier to guess than a longer phrase made of ordinary words with a number in it. Avoid names, birthdays, phone numbers and anything printed inside the document itself, because those are the first guesses anyone makes.',
+      'Use a password you do not use elsewhere, and do not reuse the same one for every document you send. If one recipient shares theirs, only that document is exposed. Keep the password in a safe place of your own, because there is no recovery: PDFStow keeps no copy and no back door, and a forgotten password means the file cannot be opened.']},
+    {h:'Sharing the password safely',ps:[
+      'Never send the password in the same message as the file. If that one message is forwarded or the mailbox is opened by someone else, the lock adds nothing. Send the file by email and the password by a different route, such as a phone call or a separate chat, and tell the recipient which document it belongs to.',
+      'Also check the filename before sending. Encryption hides the pages, not the name of the file, so a name like a person and a medical test still tells a story. Rename the copy to something plain if the name itself is private.']},
+    {h:'The honest limits of password protection',ps:[
+      'Protection is real encryption with the password you set, and the protected copy also restricts modifying, copying and annotating. But once a trusted person opens the file, they can read every page, take screenshots and print it. A password controls access; it cannot control what a reader does afterward.',
+      'Protecting also hides nothing that was already in the document. Words covered with a drawn box in an editor are still inside the file, because the editor covers rather than erases. Redact PDF truly removes the text, so the safe order for a sensitive document is: redact what must go, clear hidden details with the Metadata Editor if needed, then protect the final copy with a password.',
+      'If you later need the lock off your own file, Unlock PDF can remove it when you enter the current password. Without that password there is no honest way in, and PDFStow does not try to crack passwords. That is the trade that makes the protection worth having.']},
+  ],
+  faqs:[
+    {q:'How do I add a password to a PDF for free?',a:'Open Protect PDF, add your file, type a password of at least 8 characters, confirm it, and select Protect PDF. The encrypted copy downloads free, with no account and no watermark.'},
+    {q:'Is my document uploaded to add the password?',a:'No. Encryption happens inside your browser on your own device. The file never leaves it, which matters for payslips, statements, IDs and contracts.'},
+    {q:'What if I forget the password?',a:'The file cannot be opened. There is no recovery and no back door, so keep the password somewhere safe and test the protected copy before sending it.'},
+    {q:'Can I protect several PDFs with one password?',a:'Yes. Add more than one file and they are each encrypted with the same password. Use a different password for different recipients where you can.'},
+    {q:'Does a password hide sensitive details inside the PDF?',a:'No. It controls who can open the file, but every detail is still there for whoever opens it. Use Redact PDF to truly remove a detail first; the editor only covers words.'},
+    {q:'How should I send the password to the recipient?',a:'By a different route from the file, such as a phone call or a separate chat. Sending both in one message means anyone who gets that message has everything.'},
+  ],
+  related:[['protect-pdf','Protect PDF'],['redact-pdf','Redact PDF'],['pdf-metadata','PDF Metadata Editor'],['unlock-pdf','Unlock PDF'],['blog/redact-pdf-properly','Redact a PDF properly guide']]},
 { slug:'ocr-scanned-pdf-to-text',
   title:'How to OCR a Scanned PDF to Text Without Uploading',
   desc:'Turn a scanned PDF into searchable text free in your browser, with no upload. Pick the language, test a few pages first, and get searchable PDF plus text.',
