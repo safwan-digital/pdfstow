@@ -7,6 +7,41 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'remove-pages-from-pdf',
+  title:'How to Remove Pages From a PDF Without Uploading',
+  desc:'Delete blank or unwanted pages from a PDF free in your browser, with no upload. Tap the pages or type their numbers, then download the trimmed file.',
+  date:'2026-12-30',
+  intro:'To remove pages from a PDF without uploading it, open PDFStow Remove Pages, add your file, tap the page thumbnails you want to delete, then select Remove pages and download the trimmed copy. The work runs in your browser, so the document never leaves your device and your original stays unchanged.',
+  sections:[
+    {h:'The pages people usually need gone',ps:[
+      'Most PDFs arrive with pages that should not travel with the rest: a blank page from a scan, an old cover sheet, an appendix nobody asked for, a duplicate page, or the one page with details that should not be shared. Sending the whole file anyway is how private pages end up in the wrong inbox.',
+      'Removing those pages is cleaner than explaining them away. The pages that stay keep their original order and quality, because nothing is re-scanned or shrunk. You get a new, trimmed file, and the original on your device is never changed, so a wrong pick costs you nothing but one more run.']},
+    {h:'Step by step: remove pages from a PDF',ps:[
+      '1. Open Remove Pages and add your PDF. It opens as page thumbnails on your device; nothing is uploaded and no account is needed.',
+      '2. Tap the pages you want to delete. Marked pages are shown in the preview before anything happens, so check your picks while you can still change them. On a long document, work through the thumbnails slowly — page numbers in a preview are easy to miscount.',
+      '3. Prefer typing? Open Advanced options and enter the page numbers instead of tapping. This suits a long file where you already know, for example, that pages 2 and 7 are blank.',
+      '4. Select Remove pages. At least one page must stay, so a file can never be emptied by mistake.',
+      '5. Download the trimmed PDF and open it before you send it anywhere. Page through it once, confirm the unwanted pages are gone, and confirm the first and last pages are the ones you expect.']},
+    {h:'Removing blank pages from a scan',ps:[
+      'Scanners love adding blank pages: the back of a sheet, a separator, a page that fed through twice. A blank page looks harmless, but it makes a document look careless and can confuse anyone printing or filing it.',
+      'Tap each blank thumbnail and remove them in one run. The pages that remain keep their original quality, because removing pages does not re-scan, recompress or shrink them. If the scan is also sideways or upside down, Rotate PDF fixes the direction first, and the trimmed, straightened copy is the one to send.']},
+    {h:'Remove, extract, split or organize?',ps:[
+      'Four tools choose pages, and they keep different things. Remove Pages keeps the whole document minus the pages you mark — right when the document is correct except for a few pages. Extract Pages keeps only the pages you pick, as one new file — right when you need a few pages out of a long report.',
+      'Split PDF breaks a document into several files, or one file per page. Organize PDF drags pages into a new order and can also take pages out or add a blank page while you reorder. A simple test: if you are naming the pages to delete, remove; if you are naming the pages to keep, extract.']},
+    {h:'The honest limits of removing pages',ps:[
+      'Removing a page takes that page out of the new file. It does not hide anything on the pages that stay. If a kept page contains a name, number or paragraph that must truly be gone, use Redact PDF, which removes the content itself. Drawing a black box over words in an editor only covers them, and the words can still be inside the file.',
+      'Hidden details can also survive trimming. A title, author name or other file information may still be in the trimmed copy, so check it with the Metadata Editor before sharing if that matters. And if the file is password-locked so it will not open, you will need the password first — Unlock PDF can remove a lock from a file you own when you enter its current password.',
+      'Finally, removing pages usually makes the file a little smaller, simply because there are fewer pages. If it is still too big for an email or an upload limit, run the trimmed copy through Compress PDF next, where you can aim at a target size such as under 200KB. Trim first, compress second, and the smaller file contains only the pages you meant to send.']},
+  ],
+  faqs:[
+    {q:'How do I delete pages from a PDF for free?',a:'Open Remove Pages, add your PDF, tap the pages you want to delete, and select Remove pages. The trimmed copy downloads free, with no account and no watermark.'},
+    {q:'Is my PDF uploaded to remove pages?',a:'No. The work runs inside your browser on your own device. The document never leaves it, which matters for contracts, statements, forms and personal records.'},
+    {q:'Does removing pages change my original file?',a:'No. You download a new PDF without the removed pages. The original stays exactly as it was, so you can run the tool again if you marked the wrong page.'},
+    {q:'Can I type page numbers instead of tapping?',a:'Yes. Enter the page numbers under Advanced options. Typing suits long documents where you already know which pages are blank or unwanted.'},
+    {q:'Can I remove every page?',a:'No. At least one page must stay, so a file can never be emptied by mistake. To keep only a few pages, use Extract Pages instead.'},
+    {q:'Does removing a page hide private details on other pages?',a:'No. It takes whole pages out of the new file, but details on the pages that stay are still there. Use Redact PDF to truly remove a detail; the editor only covers words.'},
+  ],
+  related:[['remove-pages','Remove Pages'],['extract-pages','Extract Pages'],['organize-pdf','Organize PDF'],['redact-pdf','Redact PDF'],['blog/extract-pages-from-pdf','Extract pages from a PDF guide']]},
 { slug:'password-protect-pdf-without-uploading',
   title:'How to Password-Protect a PDF Without Uploading It',
   desc:'Lock a PDF with a password free in your browser, with no upload. Choose a strong password, encrypt the file on your device, and share the password safely.',
