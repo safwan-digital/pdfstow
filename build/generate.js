@@ -159,7 +159,7 @@ ${cspMeta}
 <meta property="og:description" content="${escA(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${BASE}/${slug}/">
-<meta property="og:image" content="${BASE}/og-image.svg?v=2">
+<meta property="og:image" content="${BASE}/og-image.png?v=3">
 <meta property="og:image:alt" content="PDFStow — free online PDF tools that keep your files private">
 <meta name="twitter:image:alt" content="PDFStow — free online PDF tools that keep your files private">
 <script type="application/ld+json">
