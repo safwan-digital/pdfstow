@@ -7,6 +7,40 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'rotate-pdf-pages-without-uploading',
+  title:'How to Rotate PDF Pages Without Uploading Them',
+  desc:'Fix sideways or upside-down PDF pages free in your browser, with no upload. Rotate one page or every page, save it for good, and download the fixed file.',
+  date:'2026-12-31',
+  intro:'To rotate PDF pages without uploading them, open PDFStow Rotate PDF, add your file, tap the rotate button on each sideways page thumbnail until it stands upright, then select Save rotated PDF and download the fixed copy. The rotation is saved into the file itself, and the work runs in your browser, so the document never leaves your device.',
+  sections:[
+    {h:'Why PDF pages end up sideways',ps:[
+      'A sideways page usually starts at a scanner or a phone camera. The sheet went through the feeder the wrong way, the photo was taken in landscape, or a wide table or drawing was meant to be read turned. The words are all there, just facing the wrong way, so every reader must tilt their head or phone.',
+      'Turning the page in your PDF viewer does not fix the file. That setting lasts only on your screen; the next person still gets a sideways page. A real fix saves the new direction into the PDF itself, so it opens the right way up in every app, for every reader, and prints correctly too.']},
+    {h:'Step by step: rotate PDF pages',ps:[
+      '1. Open Rotate PDF and add your file. The pages appear as thumbnails on your device; nothing is uploaded and no account is needed.',
+      '2. Find the pages that are wrong. Tap the rotate button on a page thumbnail to turn just that page 90 degrees. Tap again for another quarter turn: two taps fix an upside-down page, and four taps bring a page back to where it started.',
+      '3. Check each thumbnail before saving. The preview shows the new direction, so you can confirm the top of the page is really at the top and no page was turned too far.',
+      '4. Select Save rotated PDF. Pages you did not touch keep their original position, so a mixed document where only the scanned pages are sideways comes out correct throughout.',
+      '5. Download the fixed copy, whose name ends in -rotated.pdf, and open it before sending it anywhere. Your original file is unchanged, so if one page is still wrong, run the tool again and turn only that page.']},
+    {h:'One page, some pages, or every page?',ps:[
+      'Most documents need the thumbnail method: a few pages are wrong and the rest are fine. Turning only those pages keeps everything else exactly as it was, including wide landscape pages that are meant to be read sideways, such as a large table, a chart or a drawing. Turning those upright makes them harder to read.',
+      'When a whole scan came out turned the same way, rotating every page at once saves tapping each thumbnail. Under Advanced options you can set the angle for rotate-all, 90, 180 or 270 degrees, and name the pages it should apply to, or leave that blank for all pages. A simple test: if you can name the wrong pages, tap their thumbnails; if nearly every page is wrong the same way, rotate all.']},
+    {h:'After rotating: reading, printing and editing',ps:[
+      'A saved rotation helps everywhere the file goes next. It reads upright on a phone without turning the screen, prints on the right edge of the paper, and joins cleanly with other files when you merge PDFs, because every page faces the same way. If the pages are also in the wrong order after a scan, Organize PDF drags them into place, and Remove Pages takes out blank sheets the scanner added.',
+      'Rotating also matters before you edit. Some editing and text-placement tools pause on rotated pages, because stamping new words onto a turned page can land them in the wrong place. Straightening the page first, then editing the upright copy, avoids that whole class of mistake. The same goes for signing: place the signature after the page stands upright, so it sits where you expect.']},
+    {h:'The honest limits of rotating',ps:[
+      'Rotating changes which way a page faces. It does not straighten a crooked scan: if the words themselves run at a slight angle because the sheet fed through unevenly, a quarter turn will not level them, and a fresh scan usually helps more than any setting. It also does not shrink the file, remove pages or change any words.',
+      'It also hides nothing. A rotated page still contains every word it had, now easier to read. If a detail must truly be gone before you share the file, use Redact PDF, which removes the content itself; drawing a box over words in an editor only covers them, and the words can still be inside the file. For a private document, the safe order is: rotate the pages upright, redact what must go, then send the cleaned copy.']},
+  ],
+  faqs:[
+    {q:'How do I rotate a PDF page for free?',a:'Open Rotate PDF, add your file, tap the rotate button on the page thumbnail until it stands upright, and select Save rotated PDF. The fixed copy downloads free, with no account and no watermark.'},
+    {q:'Is my PDF uploaded to rotate the pages?',a:'No. The work runs inside your browser on your own device. The document never leaves it, which matters for contracts, statements, forms and personal records.'},
+    {q:'Does the rotation stay saved in the file?',a:'Yes. The new direction is saved into the PDF itself, so pages open the right way up in every app and print correctly, unlike a viewer setting that lasts only on your screen.'},
+    {q:'Can I rotate just one page?',a:'Yes. Each thumbnail has its own rotate button, and pages you do not touch keep their position. That suits mixed documents where only the scanned pages are sideways.'},
+    {q:'How do I fix an upside-down page?',a:'Tap its rotate button twice. Each tap turns the page 90 degrees, so two taps make a half turn and the page stands upright.'},
+    {q:'Does rotating straighten a crooked scan or hide details?',a:'No. Rotating turns whole pages in quarter turns; it does not level slightly angled words, and it hides nothing. Use Redact PDF to truly remove a detail; the editor only covers words.'},
+  ],
+  related:[['rotate-pdf','Rotate PDF'],['organize-pdf','Organize PDF'],['remove-pages','Remove Pages'],['redact-pdf','Redact PDF'],['blog/remove-pages-from-pdf','Remove pages from a PDF guide']]},
 { slug:'remove-pages-from-pdf',
   title:'How to Remove Pages From a PDF Without Uploading',
   desc:'Delete blank or unwanted pages from a PDF free in your browser, with no upload. Tap the pages or type their numbers, then download the trimmed file.',

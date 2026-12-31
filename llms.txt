@@ -73,6 +73,7 @@ Key facts:
 ## Blog
 
 - [PDFStow Blog](https://pdfstow.com/blog/): Plain-words guides to everyday PDF tasks.
+- [How to rotate PDF pages without uploading them](https://pdfstow.com/blog/rotate-pdf-pages-without-uploading/): Fix sideways or upside-down pages in your browser and save the direction for good, with honest limits.
 - [How to remove pages from a PDF without uploading](https://pdfstow.com/blog/remove-pages-from-pdf/): Delete blank or unwanted pages in your browser, with honest limits on what removing does not hide.
 - [How to password-protect a PDF without uploading it](https://pdfstow.com/blog/password-protect-pdf-without-uploading/): Lock a PDF with a password in your browser, choose a strong one, and share it safely, with honest limits.
 - [How to OCR a scanned PDF to text without uploading](https://pdfstow.com/blog/ocr-scanned-pdf-to-text/): Make a scanned PDF searchable in 17 languages in your browser, with honest accuracy limits.
