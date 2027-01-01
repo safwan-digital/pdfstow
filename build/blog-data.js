@@ -7,6 +7,40 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'add-page-numbers-to-pdf',
+  title:'How to Add Page Numbers to a PDF Without Uploading',
+  desc:'Stamp page numbers on every PDF page free in your browser, with no upload. Pick the corner and style, set the starting number, and download the file.',
+  date:'2027-01-01',
+  intro:'To add page numbers to a PDF without uploading it, open PDFStow Add Page Numbers, add your file, tap a square to choose where the numbers sit, pick the style, then select Add Page Numbers and download the numbered copy. The stamping runs in your browser, so the document never leaves your device.',
+  sections:[
+    {h:'Why page numbers still matter',ps:[
+      'A PDF without page numbers is hard to talk about. A teacher cannot say "see page 12", a client cannot point to the clause on page 7, and printed pages that slip out of order cannot be put back with confidence. Scanned documents, merged files and reports exported from other apps often arrive with no numbers at all, or with numbers that stop halfway through.',
+      'Stamping numbers onto the pages themselves fixes this for every reader. Unlike the page count your PDF viewer shows, stamped numbers print, travel with the file, and stay correct when someone shares a single page. The job takes under a minute, and your original file is never changed.']},
+    {h:'Step by step: add page numbers to a PDF',ps:[
+      '1. Open Add Page Numbers and add your PDF. It opens on your device; nothing is uploaded and no account is needed.',
+      '2. Tap a square in the position grid to choose where numbers go. There are nine positions, from top-left to bottom-right. The sentence under the grid tells you exactly where the first number will land, so read it before you continue.',
+      '3. Pick the number style: just the number (1, 2, 3), "Page 1" style, or "1 / 14" with the total page count. The total style helps readers know nothing is missing.',
+      '4. Set the starting number if the file continues another document. A second volume can start at 51 instead of 1, so the two files read as one set.',
+      '5. Select Add Page Numbers, then download the numbered copy and open it. Check the first page, a middle page and the last page before you send it anywhere.']},
+    {h:'Choosing position and style',ps:[
+      'Bottom-center is the classic choice for reports and assignments, because it sits clear of headings and footers. Bottom-right suits documents that will be printed and bound on the left. Top corners work when the bottom of each page already carries a footer, a signature line or a stamp.',
+      'For style, match the document. A short handout needs only the plain number. A long report reads better as "Page 1", which cannot be confused with a figure or a date. Use "1 / 14" when completeness matters, such as a contract, an application or exam material, because the reader can see at once that every page is present. Whatever you pick, keep one style through the whole file; mixed numbering looks careless.']},
+    {h:'Numbering after merging or organizing',ps:[
+      'Page numbers belong near the end of your workflow. If you still need to merge files, reorder pages with Organize PDF, or remove blank scanned pages, do that first and stamp numbers last. Numbering first and then rearranging leaves pages wearing numbers that no longer match their place, which is worse than no numbers at all.',
+      'The same order applies to covers. This tool stamps every page, including the first, so it cannot skip a cover page. If a cover must stay clean, a practical workaround is to keep the cover as a separate file, number the main document starting at 1, and merge the cover in front afterwards. The cover then has no number and the content starts at page 1, as most readers expect.']},
+    {h:'The honest limits of page numbering',ps:[
+      'Stamped numbers are drawn onto each page as part of its content. They do not update themselves: if you later remove or add pages, the numbers after that point will be wrong, and you should stamp a fresh copy from the unnumbered original. Keep that original somewhere safe for exactly this reason.',
+      'Numbering also hides nothing and protects nothing. Every word on every page is still there, now easier to find. If a detail must truly be gone before sharing, use Redact PDF, which removes the content itself; drawing a box over words in an editor only covers them. And if the file should only open for the right person, add a password with Protect PDF after numbering, so the final shared copy is both numbered and locked.']},
+  ],
+  faqs:[
+    {q:'How do I add page numbers to a PDF for free?',a:'Open Add Page Numbers, add your file, tap a square to choose the position, pick the style, and select Add Page Numbers. The numbered copy downloads free, with no account and no watermark.'},
+    {q:'Is my PDF uploaded to add page numbers?',a:'No. The stamping runs inside your browser on your own device. The document never leaves it, which matters for contracts, reports, assignments and personal records.'},
+    {q:'Can I start numbering from a number other than 1?',a:'Yes. Set the starting number to any value, which is useful when this file continues another document or volume.'},
+    {q:'Can I skip the first page, like a cover?',a:'Not in this tool; numbers are stamped on every page. As a workaround, number the main document first, then merge an unnumbered cover in front of it.'},
+    {q:'Which page number styles are there?',a:'Three: the plain number (1, 2, 3), "Page 1" style, and "1 / 14" showing the total, which helps readers confirm no page is missing.'},
+    {q:'Do the numbers update if I change the pages later?',a:'No. Numbers are stamped onto the pages, so adding or removing pages afterwards makes later numbers wrong. Stamp a fresh copy from your unnumbered original instead.'},
+  ],
+  related:[['page-numbers','Add Page Numbers'],['organize-pdf','Organize PDF'],['merge-pdf','Merge PDF'],['watermark-pdf','Watermark PDF'],['blog/merge-pdf-files-without-uploading','Merge PDF files guide']]},
 { slug:'rotate-pdf-pages-without-uploading',
   title:'How to Rotate PDF Pages Without Uploading Them',
   desc:'Fix sideways or upside-down PDF pages free in your browser, with no upload. Rotate one page or every page, save it for good, and download the fixed file.',
