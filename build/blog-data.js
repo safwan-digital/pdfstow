@@ -7,6 +7,40 @@
    faqs[{q,a}], related[[slug,label]] internal links.
    Copy law: plain words, US spelling, honest limits, no emojis. */
 module.exports = [
+{ slug:'add-watermark-to-pdf',
+  title:'How to Add a Watermark to a PDF Without Uploading',
+  desc:'Stamp DRAFT, CONFIDENTIAL or your name across every PDF page free in your browser, with no upload. Choose the position, strength and size, then download.',
+  date:'2027-01-02',
+  intro:'To add a watermark to a PDF without uploading it, open PDFStow Watermark PDF, add your file, type a word like DRAFT or CONFIDENTIAL, tap a square to choose where it sits, set the strength, then select Add watermark and download. The stamping runs in your browser, so the document never leaves your device.',
+  sections:[
+    {h:'Why watermark a PDF before you share it',ps:[
+      'A watermark tells the reader how to treat a document before they read a single line. DRAFT says the numbers may still change. CONFIDENTIAL says the file should not travel further. SAMPLE, DO NOT COPY, or your own name or company name says whose work this is. Put that word on every page and the message cannot be separated from the document, even if one page is printed or shared on its own.',
+      'This matters most for files that leave your hands: a proposal, a price list that is not final, study notes, or a portfolio. A note in the email can be lost when the file is forwarded. A watermark in the pages travels with it.']},
+    {h:'Step by step: add a watermark to a PDF',ps:[
+      '1. Open Watermark PDF and add your file. It opens on your device; nothing is uploaded and no account is needed. You can add more than one PDF and stamp them with the same watermark in one run.',
+      '2. Type your watermark text, for example CONFIDENTIAL. Short words work best, because they stay readable at a large size without covering the page.',
+      '3. Tap a square in the position grid to choose where the watermark sits. The sentence under the grid confirms the spot, for example the center of every page. In the center the word is angled across the page, the classic draft look. In a corner it stays out of the way of the text.',
+      '4. Set the strength and font size. Clear is the recommended strength for most documents: easy to see, still easy to read through. Faint suits a name or brand mark. Strong suits a warning that must not be missed.',
+      '5. Select Add watermark, check the preview of page 1, then download the stamped copy. Open a middle page too before you send it, especially if some pages are dense tables or small print.']},
+    {h:'Choosing the word, position and strength',ps:[
+      'Match the word to the job. DRAFT stops old figures being quoted as final. CONFIDENTIAL suits named readers only. Your name or company name keeps credit attached to shared work. Avoid long sentences; a watermark is a label, not a paragraph.',
+      'The angled center stamp is the clearest signal and hardest to crop out. A corner stamp is gentler for documents read closely. Test readability: notice it at a glance, then forget it while reading. If small print fights the stamp, lower the strength or move it to a corner.']},
+    {h:'Watermark last, after the document is finished',ps:[
+      'Watermark near the end. Merge, organize, remove blank sheets and add page numbers first, then stamp the finished document, so your final check shows exactly what the reader receives.',
+      'Keep the clean original. The watermark becomes part of each page, so treat the stamped copy as the sharing copy and the original as your master. When the draft becomes final, share a fresh copy from the master instead of trying to clean the stamped one. If the document also needs a password, add it with Protect PDF after watermarking, so the shared copy is both labeled and locked.']},
+    {h:'The honest limits of a watermark',ps:[
+      'A watermark is a clear label, not a lock and not a hiding place. Every word under it is still there and still readable, which is the point. It does not stop copying, printing or forwarding, and a determined person with the right software can rebuild a page without it. What it does well is remove doubt: nobody can honestly say they did not know the document was a draft, confidential, or yours.',
+      'If a detail must truly be gone before sharing, a watermark is the wrong tool. Use Redact PDF, which removes the content itself; drawing a box over words in an editor only covers them, and the words can still be inside the file. This tool also stamps text only, not a logo image, so type your brand or company name instead. And if the file should only open for the right person, that is a password job, not a watermark job.']},
+  ],
+  faqs:[
+    {q:'How do I add a watermark to a PDF for free?',a:'Open Watermark PDF, add your file, type the watermark text, tap a square to choose its position, set the strength, and select Add watermark. The stamped copy downloads free, with no account and no extra watermark added by the tool.'},
+    {q:'Is my PDF uploaded to add a watermark?',a:'No. The stamping runs inside your browser on your own device. The document never leaves it, which matters for drafts, proposals and confidential files.'},
+    {q:'What words can I use as a watermark?',a:'Any word or short phrase. DRAFT and CONFIDENTIAL are the most common, followed by a name or company name, SAMPLE and DO NOT COPY. Short text stays readable at a large size.'},
+    {q:'Can someone remove the watermark?',a:'It is stamped into each page as part of its content, not a separate layer a reader can simply delete. It is still a label rather than a lock, so keep your clean original and use a password if the file must only open for the right person.'},
+    {q:'Can I use my logo as the watermark?',a:'This tool stamps text. Type your brand or company name and it renders in a bold, clean style across every page.'},
+    {q:'Does a watermark hide or protect the text under it?',a:'No. The text stays readable by design. To truly remove a detail use Redact PDF, which removes the content itself; an editor box only covers words. To control who can open the file, use Protect PDF.'},
+  ],
+  related:[['watermark-pdf','Watermark PDF'],['page-numbers','Add Page Numbers'],['protect-pdf','Protect PDF'],['redact-pdf','Redact PDF'],['blog/add-page-numbers-to-pdf','Add page numbers guide']]},
 { slug:'add-page-numbers-to-pdf',
   title:'How to Add Page Numbers to a PDF Without Uploading',
   desc:'Stamp page numbers on every PDF page free in your browser, with no upload. Pick the corner and style, set the starting number, and download the file.',
